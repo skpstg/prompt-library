@@ -1,0 +1,31 @@
+# Contributing
+
+## Where things go
+
+| You are adding | Put it in | Start from |
+|---|---|---|
+| Always-on rules for a repo (AGENTS.md content) | `instructions/base/` or `instructions/stacks/` | `instructions/base/general.md` |
+| Skill — task know-how, a slash command, a generator or a playbook | `plugins/<pack>/skills/<name>/SKILL.md` | `templates/skill/SKILL.md` |
+| Subagent — a specialist the main agent delegates to | `plugins/<pack>/agents/<name>.md` | `templates/agent.md` |
+
+Packs are grouped by audience. `core` is for everyone. To add a pack (e.g. `frontend`), create
+`plugins/<pack>/.claude-plugin/plugin.json` and add an entry to `.claude-plugin/marketplace.json`.
+The entry `name` and the `plugin.json` `name` must match.
+
+Write slash commands as skills with `disable-model-invocation: true`, not as `.claude/commands/` or
+`.prompt.md` files: skills work in Claude Code and every Copilot surface, prompt files do not.
+
+## Quality bar
+
+- Used on a real repository before it is marked `status: tested`. Say where in the PR.
+- Reviewed by someone in the role it targets.
+- No contradictory rules. Read the prompt as the model would: if two rules can both apply, which wins?
+- `last_verified` is updated whenever someone re-checks the prompt against current tools.
+
+## Before opening a PR
+
+```bash
+claude plugin validate .
+```
+
+It must end with `✔ Validation passed`.

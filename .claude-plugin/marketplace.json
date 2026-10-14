@@ -1,0 +1,14 @@
+{
+  "name": "prompt-library",
+  "description": "Team prompt library: skills and subagents for Claude Code and GitHub Copilot",
+  "owner": {
+    "name": "skpstg"
+  },
+  "plugins": [
+    {
+      "name": "core",
+      "source": "./plugins/core",
+      "description": "Skills and subagents useful to every engineer"
+    }
+  ]
+}
