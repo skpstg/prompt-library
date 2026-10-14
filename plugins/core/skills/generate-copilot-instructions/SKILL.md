@@ -1,3 +1,12 @@
+---
+name: generate-copilot-instructions
+description: Explore a repository and write or update .github/copilot-instructions.md with canonical files, GOOD/BAD code examples and critical anti-patterns grounded in the actual codebase. Use when setting up or refreshing Copilot instructions for a repo.
+disable-model-invocation: true
+metadata:
+  owner: skpstg
+  status: draft
+---
+
 You are a senior developer on this team tasked with writing or updating
 .github/copilot-instructions.md so that GitHub Copilot generates code
 that is indistinguishable from code written by the best developer on
