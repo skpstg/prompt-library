@@ -9,6 +9,11 @@
       "name": "core",
       "source": "./plugins/core",
       "description": "Skills and subagents useful to every engineer"
+    },
+    {
+      "name": "ai-dlc",
+      "source": "./plugins/ai-dlc",
+      "description": "AI-DLC spec-driven workflow on top of OpenSpec: brownfield baseline and team rules"
     }
   ]
 }

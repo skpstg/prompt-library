@@ -25,6 +25,13 @@ claude plugin install core@prompt-library
 and a subagent file into `.claude/agents/`. Copying into `.claude/` makes it work for Claude Code
 users of that repo too.
 
+## Packs
+
+| Pack | What it gives you |
+|---|---|
+| `core` | Skills and subagents for every engineer |
+| `ai-dlc` | [AI-DLC](https://github.com/rakesh-rajwar/AI-DLC) spec-driven workflow on top of [OpenSpec](https://github.com/Fission-AI/OpenSpec). Run `openspec init --tools claude,github-copilot`, then `/ai-dlc:ai-dlc-baseline` once per repo. Copilot users copy both `skills/ai-dlc-baseline/` and `agents/ai-dlc-baseline-reviewer.md` |
+
 ## Contribute
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).

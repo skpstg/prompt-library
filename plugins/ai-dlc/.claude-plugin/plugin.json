@@ -1,0 +1,8 @@
+{
+  "name": "ai-dlc",
+  "version": "0.1.0",
+  "description": "AI-DLC spec-driven workflow on top of OpenSpec: brownfield baseline and team rules",
+  "author": {
+    "name": "skpstg"
+  }
+}
