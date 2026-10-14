@@ -28,4 +28,4 @@ Write slash commands as skills with `disable-model-invocation: true`, not as `.c
 claude plugin validate .
 ```
 
-It must end with `✔ Validation passed`.
+It must end with `✔ Validation passed`. Then run every script in `tests/`; each must print `PASS`.

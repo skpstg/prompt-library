@@ -1,0 +1,22 @@
+
+# AI-DLC: from prompt-library plugins/ai-dlc
+context: |
+  AI-DLC: before proposing a change, read ai-dlc/architecture.md, ai-dlc/domain-model.md,
+  ai-dlc/business-rules.md, ai-dlc/conventions.md and ai-dlc/learnings.md where they exist,
+  and say whether the request is new or a variation of existing behavior.
+  Ask the user instead of guessing whenever something is unclear.
+
+rules:
+  proposal:
+    - 'Enhancement: start Why with one user-story sentence: "As a <role>, I can <capability>, so that <benefit>."'
+    - 'Bug fix: start Why with "Bug:", then state expected behavior, actual behavior, root cause, and the business rule or requirement it violates (if any).'
+    - A bug fix that needs an architecture or domain-model change is an enhancement; tell the user and propose it as one.
+    - One change per independently deliverable story. If the request holds several, propose the first and list the rest under What Changes as follow-up changes.
+  tasks:
+    - If ai-dlc/test-coverage.md marks the affected area as untested, task 1.1 is a characterization test that captures current behavior before anything changes.
+    - A task that changes structure, entities, business rules or test coverage also updates the matching ai-dlc/ doc.
+
+operations:
+  archive:
+    guidance:
+      - 'If the proposal Why starts with "Bug:", append to ai-dlc/learnings.md: date, change name, root cause, and why it was not caught. Otherwise append only if something surprising was learned that the specs do not record. State the decision either way. Never edit past entries.'
