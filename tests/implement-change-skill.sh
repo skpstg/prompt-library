@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Checks the implement-change skill meets its agreed requirements.
+set -euo pipefail
+
+DIR="$(cd "$(dirname "$0")/.." && pwd)/plugins/core/skills/implement-change"
+SKILL="$DIR/SKILL.md"
+RULES="$DIR/code-rules.md"
+
+fail() { echo "FAIL: $1"; exit 1; }
+has() { [ -f "$1" ] && grep -qF -- "$2" "$1" || fail "$1 does not contain: $2"; }
+line() { grep -nF -- "$2" "$1" | head -1 | cut -d: -f1; }
+before() { has "$1" "$2"; has "$1" "$3"; [ "$(line "$1" "$2")" -lt "$(line "$1" "$3")" ] || fail "$1: '$2' must come before '$3'"; }
+
+[ -f "$SKILL" ] || fail "missing $SKILL"
+has "$SKILL" "name: implement-change"
+has "$SKILL" "description: "
+# Every relative markdown link must resolve.
+for link in $(grep -o '](\.\{0,2\}[^)#:]*\.md)' "$SKILL" | sed 's/^](//; s/)$//'); do
+  [ -f "$DIR/$link" ] || fail "$SKILL links to missing $link"
+done
+
+# Model-invocable.
+! grep -qF "disable-model-invocation" "$SKILL" || fail "skill must be model-invocable"
+
+# Starts only from an approved plan made by plan-change.
+has "$SKILL" "(../plan-change/SKILL.md)"
+has "$SKILL" "plans/<slug>.md"
+has "$SKILL" "approved on"
+
+# No assumptions: keep going while the plan answers everything, otherwise ask with the question tool.
+has "$SKILL" "(../update-codebase-docs/writing-rules.md)"
+has "$SKILL" "Never make a decision yourself"
+has "$SKILL" "AskUserQuestion"
+! grep -qiF "open question" "$SKILL" "$RULES" || fail "questions must be asked, not listed"
+
+# Re-plan in place: ask, then record the answer in the plan.
+has "$SKILL" "Stop and re-plan if"
+has "$SKILL" "## Decisions"
+has "$SKILL" "Update the plan"
+
+# Test order: protect existing behaviour, then new failing tests, then code, then refactor.
+before "$SKILL" "**Protect existing behaviour.**" "**Add the new tests.**"
+before "$SKILL" "**Add the new tests.**" "**Change the code.**"
+before "$SKILL" "**Change the code.**" "**Refactor.**"
+has "$SKILL" "Fails today because"
+has "$SKILL" "Never edit, skip or loosen a test"
+
+# Every line follows checkable code rules.
+has "$SKILL" "(code-rules.md)"
+for rule in "maps to a plan step" "nearest existing convention" "without \"and\"" \
+            "named constant" "entry point" "empty \`catch\`" "has a caller" \
+            "commented-out code" "new dependency"; do
+  has "$RULES" "$rule"
+done
+
+# Runs every static check and test the repo has before handing back.
+has "$SKILL" "every static check and test the repo has"
+
+# The user commits.
+has "$SKILL" "Do not commit"
+
+echo PASS
