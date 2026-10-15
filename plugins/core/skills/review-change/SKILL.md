@@ -38,10 +38,10 @@ metadata:
    from `git diff --numstat <base>`, plus the lines of each untracked file. If a `plans/<slug>.md`
    from [plan-change](../plan-change/SKILL.md) covers this change, use it. If more than one might,
    ask which.
-2. **Review.** Delegate to the [review-change-reviewer](../../agents/review-change-reviewer.md)
-   subagent. Send only the base commit and the plan's path, if there is one. If you cannot
-   delegate, follow that file's instructions yourself and set `Reviewer: main agent (not
-   independent)` in the report.
+2. **Review.** Delegate to a subagent. Send it the full text of [reviewer.md](reviewer.md) and of
+   the [code rules](../implement-change/code-rules.md), the base commit and the plan's path, if
+   there is one. Nothing else. If you cannot delegate, follow reviewer.md yourself and set
+   `Reviewer: main agent (not independent)` in the report.
 3. **Decide the verdict.** `REQUEST_CHANGES` if there is any `[Blocker]`. Otherwise `COMMENT` if
    there is any `[Question]`. Otherwise `APPROVE`.
 4. **Report.** Write the review in the chat in this format, with findings grouped by file and most
@@ -51,7 +51,7 @@ metadata:
    ## Verdict: APPROVE | REQUEST_CHANGES | COMMENT
    - Size: <N> changed lines, <focused | over 400: consider splitting it>
    - Plan: <plans/<slug>.md | none>
-   - Reviewer: <review-change-reviewer | main agent (not independent)>
+   - Reviewer: <subagent | main agent (not independent)>
    - Not checked: <from the reviewer, or None>
 
    <2–3 sentences: what the change does well and the main concerns.>

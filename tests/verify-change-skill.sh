@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Checks the verify-change skill and its tester subagent meet their agreed requirements.
+# Checks the verify-change skill and its tester instructions meet their agreed requirements.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIR="$ROOT/plugins/core/skills/verify-change"
 SKILL="$DIR/SKILL.md"
 TEMPLATE="$DIR/test-plan-template.md"
-AGENT="$ROOT/plugins/core/agents/verify-change-tester.md"
+TESTER="$DIR/tester.md"
 
 fail() { echo "FAIL: $1"; exit 1; }
 has() { [ -f "$1" ] && grep -qF -- "$2" "$1" || fail "$1 does not contain: $2"; }
@@ -61,8 +61,10 @@ has "$SKILL" "browser tool"
 has "$SKILL" "Do not fall back"
 has "$SKILL" "production"
 
-# The code-blind tester runs one scenario at a time; the test plan is updated after each.
-has "$SKILL" "verify-change-tester"
+# A new code-blind tester subagent per scenario, one at a time; the test plan is updated after each.
+has "$SKILL" "(tester.md)"
+has "$SKILL" "full text of"
+has "$SKILL" "new subagent"
 has "$SKILL" "one scenario at a time"
 has "$SKILL" "after each scenario"
 # Without the tester, the main agent runs it under the same rules and says so.
@@ -79,25 +81,22 @@ for field in "Status:" "## Scope" "## Environment" "Tester:" "Result:" "Actual:"
   has "$TEMPLATE" "$field"
 done
 
-# Tester subagent: code-blind by tool restriction, keeps the browser MCP tools.
-[ -f "$AGENT" ] || fail "missing $AGENT"
-has "$AGENT" "name: verify-change-tester"
-has "$AGENT" "description: "
-! grep -q "^tools:" "$AGENT" || fail "an allow-list would drop the browser MCP tools; use disallowedTools"
-for tool in Read Grep Glob LSP Bash PowerShell Edit Write NotebookEdit WebFetch WebSearch; do
-  grep -q "^disallowedTools:.*\b$tool\b" "$AGENT" || fail "tester must disallow $tool"
-done
+# Tester instructions in the skill folder, no custom subagent: code-blind by instruction.
+[ -f "$TESTER" ] || fail "missing $TESTER"
+! grep -qF "verify-change-tester" "$SKILL" "$TEMPLATE" "$ROOT/README.md" \
+  || fail "the removed subagent must not be mentioned"
+has "$TESTER" "Do not read files, search the code or run commands"
 # Acts and judges only through what a user can perceive.
 for rule in "visible text" "CSS" "data-testid" "JavaScript" "API" "deep URL"; do
-  has "$AGENT" "$rule"
+  has "$TESTER" "$rule"
 done
 # Setup may use documented routes; console and network are evidence, never the verdict.
-has "$AGENT" "documented"
-has "$AGENT" "never decides"
+has "$TESTER" "documented"
+has "$TESTER" "never decides"
 # Retries a failure once; returns a structured result.
-has "$AGENT" "Retry once"
+has "$TESTER" "Retry once"
 for field in "Result:" "Actual:" "Screenshot:" "Reproduced on retry:" "Evidence:"; do
-  has "$AGENT" "$field"
+  has "$TESTER" "$field"
 done
 
 # Listed for users.

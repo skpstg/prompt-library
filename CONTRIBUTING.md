@@ -6,7 +6,6 @@
 |---|---|---|
 | Always-on rules for a repo (AGENTS.md content) | `instructions/base/` or `instructions/stacks/` | `instructions/base/general.md` |
 | Skill — task know-how, a slash command, a generator or a playbook | `plugins/<pack>/skills/<name>/SKILL.md` | `templates/skill/SKILL.md` |
-| Subagent — a specialist the main agent delegates to | `plugins/<pack>/agents/<name>.md` | `templates/agent.md` |
 
 Packs are grouped by audience. `core` is for everyone. To add a pack (e.g. `frontend`), create
 `plugins/<pack>/.claude-plugin/plugin.json` and add an entry to `.claude-plugin/marketplace.json`.
