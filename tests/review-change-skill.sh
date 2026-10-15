@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Checks the review-change skill and its reviewer subagent meet their agreed requirements.
+# Checks the review-change skill and its reviewer instructions meet their agreed requirements.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIR="$ROOT/plugins/core/skills/review-change"
 SKILL="$DIR/SKILL.md"
-AGENT="$ROOT/plugins/core/agents/review-change-reviewer.md"
+REVIEWER="$DIR/reviewer.md"
 RULES="$ROOT/plugins/core/skills/implement-change/code-rules.md"
 
 fail() { echo "FAIL: $1"; exit 1; }
@@ -44,25 +44,24 @@ has "$RULES" "returns a value"
 has "$RULES" "named like a query"
 has "$RULES" "one caller"
 has "$RULES" "Never swallow an error"
-! grep -qiF "result type" "$RULES" "$SKILL" "$AGENT" || fail "Result types were not agreed"
+! grep -qiF "result type" "$RULES" "$SKILL" "$REVIEWER" || fail "Result types were not agreed"
 
-# An independent reviewer subagent that cannot edit.
-[ -f "$AGENT" ] || fail "missing $AGENT"
-has "$AGENT" "name: review-change-reviewer"
-has "$SKILL" "(../../agents/review-change-reviewer.md)"
-grep -qE '^disallowedTools:.*\bEdit\b' "$AGENT" || fail "reviewer must not have Edit"
-grep -qE '^disallowedTools:.*\bWrite\b' "$AGENT" || fail "reviewer must not have Write"
-has "$AGENT" "code-rules.md"
-has "$AGENT" "Review only changed lines"
-has "$AGENT" "linter or formatter"
-has "$AGENT" "Verify each finding"
+# An independent reviewer subagent, briefed from a file in the skill folder; no custom subagent.
+[ -f "$REVIEWER" ] || fail "missing $REVIEWER"
+has "$SKILL" "(reviewer.md)"
+has "$SKILL" "full text of"
+has "$REVIEWER" "Do not change any file"
+has "$REVIEWER" "code rules you were given"
+has "$REVIEWER" "Review only changed lines"
+has "$REVIEWER" "linter or formatter"
+has "$REVIEWER" "Verify each finding"
 
 # Tags, with a before/after for every Blocker.
 for tag in "[Blocker]" "[Suggestion]" "[Question]" "[Nit]"; do
-  has "$AGENT" "$tag"
+  has "$REVIEWER" "$tag"
   has "$SKILL" "$tag"
 done
-has "$AGENT" "Before/After"
+has "$REVIEWER" "Before/After"
 
 # Verdict follows from the tags; size is checked.
 has "$SKILL" "REQUEST_CHANGES"
@@ -83,6 +82,6 @@ has "$SKILL" "Do not commit"
 
 # Listed in the README, with what Copilot users copy.
 has "$ROOT/README.md" "review-change"
-has "$ROOT/README.md" "agents/review-change-reviewer.md"
+! grep -qF "review-change-reviewer" "$ROOT/README.md" || fail "README must not mention the removed subagent"
 
 echo PASS

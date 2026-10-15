@@ -39,8 +39,9 @@ metadata:
    where the codebase disagrees with itself.
 6. **`ai-dlc/test-coverage.md`**: coverage by module, test types present, and high-risk untested
    areas. Call out every business rule from step 4 that has no test. Do not write tests.
-7. **Independent check.** Delegate to the `ai-dlc-baseline-reviewer` subagent. If you cannot, run the
-   same check yourself and tell the user it was a self-check. Resolve each doubtful claim with the
+7. **Independent check.** Delegate to a subagent: send it the full text of
+   [reviewer.md](reviewer.md). If you cannot, run the same check yourself and tell the user it was
+   a self-check. Resolve each doubtful claim with the
    user and correct the docs.
 8. **Sign-off.** Ask the user to review every doc in `ai-dlc/`. Only after they explicitly confirm,
    create `ai-dlc/ACCEPTED.md` containing: `Baseline accepted as ground truth on <YYYY-MM-DD>.`

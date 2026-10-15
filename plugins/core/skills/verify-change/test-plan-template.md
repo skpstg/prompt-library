@@ -8,7 +8,7 @@ user would not know. Never write a password or other secret.
 # Verification: <Change title>
 Status: draft | approved on YYYY-MM-DD | run on YYYY-MM-DD
 Plan: [<slug>.md](<slug>.md) | None
-Tester: verify-change-tester | main agent (not code-blind)
+Tester: subagent | main agent (not code-blind)
 
 ## Scope
 Base: <merge-base commit> on <default branch>. Head: <commit> plus uncommitted and untracked changes.

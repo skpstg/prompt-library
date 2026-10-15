@@ -1,7 +1,7 @@
 {
   "name": "core",
   "version": "0.1.0",
-  "description": "Skills and subagents useful to every engineer",
+  "description": "Skills useful to every engineer",
   "author": {
     "name": "skpstg"
   }

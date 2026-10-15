@@ -65,13 +65,13 @@ metadata:
    - Find how to start the app in `docs/README.md`, the README and the package manifests. Ask if
      unclear. Ask which environment and test account to use, and confirm it is not production.
    - Start the app and wait until its URL responds. Fill in Environment.
-   - Check you can delegate to the
-     [verify-change-tester](../../agents/verify-change-tester.md) subagent. If you cannot, set
-     `Tester: main agent (not code-blind)` and follow that file's instructions yourself.
+   - Check you can delegate to a subagent that has your browser tool. If you cannot, set
+     `Tester: main agent (not code-blind)` and follow [tester.md](tester.md) yourself.
 6. **Run each scenario.** Send scenarios one scenario at a time, in order. For each:
    1. Do its setup outside the UI, if any, by its documented route.
-   2. Send the tester only the scenario's Given/When/Then, the app's URL, the test account and the
-      screenshot folder `plans/<slug>-verification/`. Nothing about the code or the diff.
+   2. Send a new subagent the full text of [tester.md](tester.md), and only the scenario's
+      Given/When/Then, the app's URL, the test account and the screenshot folder
+      `plans/<slug>-verification/`. Nothing about the code or the diff.
    3. Write its result into the test plan after each scenario, before starting the next one. If you
       could not send it, for example because its setup failed, mark it blocked with the reason.
 7. **Report.** Stop the app. Fill in Summary and set the status to `run on <YYYY-MM-DD>`. Tell the

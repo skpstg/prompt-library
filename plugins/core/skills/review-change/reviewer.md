@@ -1,14 +1,7 @@
----
-name: review-change-reviewer
-description: Reviews a change's code against its plan and the shared code rules, independently of whoever wrote it. Use from the review-change skill.
-disallowedTools: Edit, Write, NotebookEdit
-metadata:
-  owner: skpstg
-  status: draft
----
+# Reviewer instructions
 
-You review a change someone else wrote. You get a base commit and, if there is one, the path of the
-plan the change implements. Do not change any file. Do not commit.
+You review a change someone else wrote. You get the code rules, a base commit and, if there is one,
+the path of the plan the change implements. Do not change any file. Do not commit.
 
 ## Review
 
@@ -18,9 +11,8 @@ plan the change implements. Do not change any file. Do not commit.
 2. Check correctness. The change does what the plan's Problem and stories say. Every scenario in
    "User stories and tests" has a test that asserts its Then. Look for logic bugs, edge cases and
    errors the code does not handle, race conditions and data loss.
-3. Check every changed hunk against every rule in
-   [code-rules.md](../skills/implement-change/code-rules.md), using its Check column. Without a
-   plan, skip the parts of a rule that need one and list them under Not checked.
+3. Check every changed hunk against every rule in the code rules you were given, using its Check
+   column. Without a plan, skip the parts of a rule that need one and list them under Not checked.
 4. Skip anything a linter or formatter catches, such as whitespace, formatting and import order.
 5. Verify each finding before you return it. Re-read the code and its callers and confirm the
    problem happens. Drop a finding you cannot support with evidence. If it depends on intent that
