@@ -4,7 +4,7 @@ set -euo pipefail
 
 DIR="$(cd "$(dirname "$0")/.." && pwd)/plugins/core/skills/implement-change"
 SKILL="$DIR/SKILL.md"
-RULES="$DIR/code-rules.md"
+RULES="$DIR/../_shared/code-rules.md"
 
 fail() { echo "FAIL: $1"; exit 1; }
 has() { [ -f "$1" ] && grep -qF -- "$2" "$1" || fail "$1 does not contain: $2"; }
@@ -23,12 +23,12 @@ done
 ! grep -qF "disable-model-invocation" "$SKILL" || fail "skill must be model-invocable"
 
 # Starts only from an approved plan made by plan-change.
-has "$SKILL" "(../plan-change/SKILL.md)"
+has "$SKILL" "plan-change"
 has "$SKILL" "plans/<slug>.md"
 has "$SKILL" "approved on"
 
 # No assumptions: keep going while the plan answers everything, otherwise ask with the question tool.
-has "$SKILL" "(../update-codebase-docs/writing-rules.md)"
+has "$SKILL" "(../_shared/writing-rules.md)"
 has "$SKILL" "Never make a decision yourself"
 has "$SKILL" "AskUserQuestion"
 ! grep -qiF "open question" "$SKILL" "$RULES" || fail "questions must be asked, not listed"
@@ -51,7 +51,7 @@ before "$SKILL" "reproduces it and see it fail" "Then fix the code"
 has "$SKILL" "[Re-plan](#re-plan)"
 
 # Every line follows checkable code rules.
-has "$SKILL" "(code-rules.md)"
+has "$SKILL" "(../_shared/code-rules.md)"
 for rule in "maps to a plan step" "nearest existing convention" "without \"and\"" \
             "named constant" "entry point" "empty \`catch\`" "has a caller" \
             "commented-out code" "new dependency"; do

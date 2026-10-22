@@ -8,20 +8,20 @@ metadata:
 
 ## When to use
 
-- After changing a web app, usually with [implement-change](../implement-change/SKILL.md), to check
+- After changing a web app, usually with implement-change, to check
   the change works for a user in a real browser.
 
 ## When NOT to use
 
 - For anything that is not a web app.
-- To fix what fails. Failures go back to [implement-change](../implement-change/SKILL.md) as
+- To fix what fails. Failures go back to implement-change as
   feedback items.
 - To write or run automated tests. That is part of implement-change.
 
 ## Rules
 
 - Follow the "No assumptions" and "Certainty" rules in the
-  [writing rules](../update-codebase-docs/writing-rules.md).
+  [writing rules](../_shared/writing-rules.md).
 - Never make a decision yourself. When something is unclear or you would have to choose, stop and
   ask with your ask-the-user tool (`AskUserQuestion` in Claude Code) and wait for the answer.
 - Run only the scenarios in the test plan. Do not explore beyond them.
@@ -39,7 +39,7 @@ metadata:
    `git merge-base <default branch> HEAD`. The changes are `git diff <base>`, which covers commits
    on the branch and uncommitted changes, plus untracked files from
    `git ls-files --others --exclude-standard`. If a `plans/<slug>.md` from
-   [plan-change](../plan-change/SKILL.md) covers this change, read it. If more than one might,
+   plan-change covers this change, read it. If more than one might,
    ask which. If there are no changes yet and the plan is approved, the changes are the files and
    symbols the plan's Context and Steps name; this lets the test plan be approved before any code
    changes.
@@ -96,11 +96,12 @@ metadata:
    3. Write its result into the test plan after each scenario, before starting the next one. If you
       could not send it, for example because its setup failed, mark it blocked with the reason.
 7. **Report.** Stop the app. Delete the login state and the working folder. If you learned how to
-   start the app, its URL, environment or a setup route, record it in the "Run and test" section of
-   `docs/README.md` with [update-codebase-docs](../update-codebase-docs/SKILL.md), never a secret.
+   start the app, its URL, environment or a setup route, record it, never a secret: if
+   the update-codebase-docs skill is installed, in the "Run and test" section of `docs/README.md`
+   with it; otherwise in your report.
    Fill in Summary and set the status to `run on <YYYY-MM-DD>`. Tell the user the test plan's path,
    how many scenarios passed, failed and were blocked, and each failure in one line. Failures go
-   back to [implement-change](../implement-change/SKILL.md) as feedback items.
+   back to implement-change as feedback items.
    Do not change code. Do not commit.
 
 ## Known failure modes

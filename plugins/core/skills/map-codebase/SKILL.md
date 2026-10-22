@@ -8,7 +8,7 @@ metadata:
 
 ## Rules
 
-- Follow the [writing rules](../update-codebase-docs/writing-rules.md).
+- Follow the [writing rules](../_shared/writing-rules.md).
 - Write only under `docs/`, in the [structure](structure.md). Create a file only when you have a
   verified fact for it.
 

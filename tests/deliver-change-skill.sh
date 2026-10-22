@@ -22,7 +22,7 @@ done
 ! grep -qF "disable-model-invocation" "$SKILL" || fail "skill must be model-invocable"
 
 # No assumptions: ask with the question tool and wait.
-has "$SKILL" "(../update-codebase-docs/writing-rules.md)"
+has "$SKILL" "(../_shared/writing-rules.md)"
 has "$SKILL" "Never make a decision yourself"
 has "$SKILL" "AskUserQuestion"
 
@@ -31,7 +31,7 @@ has "$SKILL" "approved on"
 has "$SKILL" "(../plan-change/SKILL.md)"
 has "$SKILL" "plans/<slug>-verification.md"
 
-# Runs the existing skills in order.
+# Runs the existing skills in order, so they must be installed with it.
 has "$SKILL" "(../implement-change/SKILL.md)"
 has "$SKILL" "(../verify-change/SKILL.md)"
 has "$SKILL" "(../review-change/SKILL.md)"

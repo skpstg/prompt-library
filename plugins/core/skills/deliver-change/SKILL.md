@@ -9,6 +9,8 @@ metadata:
 ## When to use
 
 - After [plan-change](../plan-change/SKILL.md), when the user wants the whole loop run for them.
+  implement-change, verify-change and review-change must be installed alongside this skill; it
+  runs them.
 
 ## When NOT to use
 
@@ -20,7 +22,7 @@ metadata:
 ## Rules
 
 - Follow the "No assumptions" and "Certainty" rules in the
-  [writing rules](../update-codebase-docs/writing-rules.md).
+  [writing rules](../_shared/writing-rules.md).
 - Never make a decision yourself. The plan, the approved test plan and these rules settle the loop.
   For anything else, ask with your ask-the-user tool (`AskUserQuestion` in Claude Code,
   `askQuestions` in GitHub Copilot) and wait. When a stage returns a Question block, ask the user,

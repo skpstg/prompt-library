@@ -22,12 +22,14 @@ done
 # Model-invocable.
 ! grep -qF "disable-model-invocation" "$SKILL" || fail "skill must be model-invocable"
 
-# Uses the docs skills: map-codebase when docs/ is missing, update-codebase-docs for new facts.
-has "$SKILL" "(../map-codebase/SKILL.md)"
-has "$SKILL" "(../update-codebase-docs/SKILL.md)"
+# Uses the docs skills when installed: map-codebase when docs/ is missing, update-codebase-docs for new
+# facts. Without them, it plans without docs and lists the facts in its report.
+has "$SKILL" "the map-codebase skill is installed"
+has "$SKILL" "the update-codebase-docs skill is installed"
+has "$SKILL" "Otherwise list them in your final report"
 
 # No assumptions and no decisions without the user: ask with the question tool and wait.
-has "$SKILL" "(../update-codebase-docs/writing-rules.md)"
+has "$SKILL" "(../_shared/writing-rules.md)"
 has "$SKILL" "Never make a decision yourself"
 has "$SKILL" "AskUserQuestion"
 ! grep -qiF "open question" "$SKILL" "$TEMPLATE" || fail "questions must be asked, not listed"

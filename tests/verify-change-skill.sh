@@ -28,7 +28,7 @@ done
 has "$SKILL" "web app"
 
 # No assumptions: ask with the question tool and wait.
-has "$SKILL" "(../update-codebase-docs/writing-rules.md)"
+has "$SKILL" "(../_shared/writing-rules.md)"
 has "$SKILL" "Never make a decision yourself"
 has "$SKILL" "AskUserQuestion"
 ! grep -qiF "open question" "$SKILL" "$TEMPLATE" || fail "questions must be asked, not listed"
@@ -37,7 +37,7 @@ has "$SKILL" "AskUserQuestion"
 has "$SKILL" "git merge-base"
 has "$SKILL" "untracked"
 has "$SKILL" "plans/<slug>.md"
-has "$SKILL" "(../plan-change/SKILL.md)"
+has "$SKILL" "plan-change"
 # Changed code that a user can reach is in scope as regression; the user gives each expected outcome.
 has "$SKILL" "Regression"
 has "$SKILL" "Ask the user for the expected outcome"
@@ -74,7 +74,8 @@ has "$SKILL" "Delete the login state"
 has "$TEMPLATE" "Login:"
 # How to run the app is recorded once, in docs/README.md.
 has "$SKILL" "Run and test"
-has "$SKILL" "(../update-codebase-docs/SKILL.md)"
+has "$SKILL" "the update-codebase-docs skill is installed"
+has "$SKILL" "otherwise in your report"
 # Before any code changes, the test plan is scoped from the plan; a later diff outside it is added.
 has "$SKILL" "the plan's Context and Steps"
 has "$SKILL" "outside its Scope"

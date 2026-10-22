@@ -16,6 +16,13 @@ The entry `name` and the `plugin.json` `name` must match.
 Write slash commands as skills with `disable-model-invocation: true`, not as `.claude/commands/` or
 `.prompt.md` files: skills work in Claude Code and every Copilot surface, prompt files do not.
 
+A skill folder holds only that skill's files. A file several skills need lives once in
+`plugins/<pack>/skills/_shared/` (no `SKILL.md`, so it is not a skill), and skills link to it as
+`../_shared/<file>`. Never copy it into a skill. Name other skills in plain text, not as links,
+and when a skill calls another one, say what to do when it is not installed. deliver-change is
+the exception: it runs other skills, and says which must be installed. `tests/library-layout.sh`
+checks all of this.
+
 ## Quality bar
 
 - Used on a real repository before it is marked `status: tested`. Say where in the PR.

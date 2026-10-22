@@ -13,12 +13,12 @@ metadata:
 ## When NOT to use
 
 - To implement. This skill ends when the user approves the plan.
-- To document a codebase without a change in mind. Use [map-codebase](../map-codebase/SKILL.md).
+- To document a codebase without a change in mind. Use map-codebase.
 
 ## Rules
 
 - Follow the "No assumptions" and "Certainty" rules in the
-  [writing rules](../update-codebase-docs/writing-rules.md) for every fact in the plan.
+  [writing rules](../_shared/writing-rules.md) for every fact in the plan.
 - Never make a decision yourself. The user makes every decision: what the problem is, what "done"
   means, what is out of scope, which behaviour changes and which must stay, the direction of the
   fix or design, which approach, and how to test it. This holds even when there is only one option
@@ -36,8 +36,9 @@ metadata:
 
 - If `docs/README.md` exists, read it and the docs it indexes that touch this change. Use them as
   the starting map. Verify any statement before the plan relies on it.
-- If it does not exist, ask the user whether to run [map-codebase](../map-codebase/SKILL.md) first
-  or plan without docs. If they choose map-codebase, follow it, then continue here.
+- If it does not exist and the map-codebase skill is installed, ask the user whether to run
+  map-codebase first or plan without docs. If they choose map-codebase, follow it, then continue
+  here. If it is not installed, plan without docs.
 
 ## Steps
 
@@ -54,9 +55,10 @@ metadata:
    - what else the change could break: data, APIs, other modules, deployment
 
    Note each verified, non-obvious fact that `docs/` is missing or gets wrong.
-3. **Record the new facts.** If `docs/README.md` exists, follow
-   [update-codebase-docs](../update-codebase-docs/SKILL.md) with them. If the user chose to plan
-   without docs, list them in your final report and suggest `/map-codebase`.
+3. **Record the new facts.** If `docs/README.md` exists and
+   the update-codebase-docs skill is installed, follow it with them.
+   Otherwise list them in your final report, and if `docs/README.md` does not exist, suggest
+   `/map-codebase`.
 4. **Write the stories and tests.** Show the user the behaviours the change touches, split into
    those the requirement changes and those that must stay, and ask them to confirm the split. Then
    start `plans/<slug>.md` from the [plan template](plan-template.md) with a short kebab-case slug,
