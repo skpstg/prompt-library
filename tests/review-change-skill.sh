@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIR="$ROOT/plugins/core/skills/review-change"
 SKILL="$DIR/SKILL.md"
 REVIEWER="$DIR/reviewer.md"
-RULES="$ROOT/plugins/core/skills/implement-change/code-rules.md"
+RULES="$ROOT/plugins/core/skills/_shared/code-rules.md"
 
 fail() { echo "FAIL: $1"; exit 1; }
 has() { [ -f "$1" ] && grep -qF -- "$2" "$1" || fail "$1 does not contain: $2"; }
@@ -25,7 +25,7 @@ done
 ! grep -qF "disable-model-invocation" "$SKILL" || fail "skill must be model-invocable"
 
 # No assumptions: ask with the question tool and wait.
-has "$SKILL" "(../update-codebase-docs/writing-rules.md)"
+has "$SKILL" "(../_shared/writing-rules.md)"
 has "$SKILL" "Never make a decision yourself"
 has "$SKILL" "AskUserQuestion"
 
@@ -33,10 +33,10 @@ has "$SKILL" "AskUserQuestion"
 has "$SKILL" "git merge-base"
 has "$SKILL" "untracked"
 has "$SKILL" "plans/<slug>.md"
-has "$SKILL" "(../plan-change/SKILL.md)"
+has "$SKILL" "plan-change"
 
 # One rulebook: the review checks the same code rules implement-change follows.
-has "$SKILL" "(../implement-change/code-rules.md)"
+has "$SKILL" "(../_shared/code-rules.md)"
 has "$RULES" "early return"
 has "$RULES" "deepens"
 has "$RULES" "more than 2 levels"

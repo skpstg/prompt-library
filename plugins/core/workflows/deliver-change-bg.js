@@ -166,7 +166,7 @@ async function finish(status, stillFailing) {
 
 try {
   phase('Setup')
-  const setup = await stage(`Find the installed core plugin that provides the skills core:verify-change, core:review-change and core:implement-change. Return, copied exactly, the full text of verify-change's tester.md, review-change's reviewer.md and implement-change's code-rules.md. Then do core:review-change step 1 only far enough to return the base commit (git merge-base <default branch> HEAD).`, 'Setup', SETUP)
+  const setup = await stage(`Find the installed core plugin that provides the skills core:verify-change, core:review-change and core:implement-change. Return, copied exactly, the full text of verify-change's tester.md, review-change's reviewer.md and the core plugin's skills/_shared/code-rules.md. Then do core:review-change step 1 only far enough to return the base commit (git merge-base <default branch> HEAD).`, 'Setup', SETUP)
   let items = []
   for (let round = 0; ; round++) {
     phase('Implement')

@@ -29,7 +29,7 @@ done
 # The script starts the code-blind testers and the independent reviewer itself.
 has "$WF" "tester.md"
 has "$WF" "reviewer.md"
-has "$WF" "code-rules.md"
+has "$WF" "_shared/code-rules.md"
 
 # Same loop rules: 3 shared rounds, Blockers only, whole test plan after a fix.
 has "$WF" "MAX_ROUNDS = 3"

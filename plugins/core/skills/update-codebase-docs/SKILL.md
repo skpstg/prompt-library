@@ -18,7 +18,7 @@ metadata:
 
 ## Rules
 
-- Follow the [writing rules](writing-rules.md).
+- Follow the [writing rules](../_shared/writing-rules.md).
 - Never create a file. Only edit files that already exist under `docs/`. If a fact has no home in
   them, list it in your report and suggest `/map-codebase`.
 - Only edit files under `docs/`. If you notice drift in other docs, tell the user.

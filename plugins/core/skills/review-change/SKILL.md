@@ -8,23 +8,23 @@ metadata:
 
 ## When to use
 
-- After a change, usually after [implement-change](../implement-change/SKILL.md) and
-  [verify-change](../verify-change/SKILL.md), to review its code before it is committed or merged.
+- After a change, usually after implement-change and
+  verify-change, to review its code before it is committed or merged.
 
 ## When NOT to use
 
 - To fix the findings. The user decides what to do with them, for example fixing them with
-  [implement-change](../implement-change/SKILL.md).
+  implement-change.
 - For style a linter or formatter catches.
 
 ## Rules
 
 - Follow the "No assumptions" and "Certainty" rules in the
-  [writing rules](../update-codebase-docs/writing-rules.md).
+  [writing rules](../_shared/writing-rules.md).
 - Never make a decision yourself. When something about the scope is unclear, stop and ask with your
   ask-the-user tool (`AskUserQuestion` in Claude Code) and wait for the answer. Doubts about the
   code's intent are `[Question]` findings for the author.
-- Review against the [code rules](../implement-change/code-rules.md) that implement-change follows.
+- Review against the [code rules](../_shared/code-rules.md) that implement-change follows.
   Do not add rules of your own.
 - Report in the chat only. Do not write a file or post PR comments unless the user then asks.
   Do not change code. Do not commit.
@@ -36,10 +36,10 @@ metadata:
    on the branch and uncommitted changes, plus untracked files from
    `git ls-files --others --exclude-standard`. Count the changed lines: added plus removed lines
    from `git diff --numstat <base>`, plus the lines of each untracked file. If a `plans/<slug>.md`
-   from [plan-change](../plan-change/SKILL.md) covers this change, use it. If more than one might,
+   from plan-change covers this change, use it. If more than one might,
    ask which.
 2. **Review.** Delegate to a subagent. Send it the full text of [reviewer.md](reviewer.md) and of
-   the [code rules](../implement-change/code-rules.md), the base commit and the plan's path, if
+   the [code rules](../_shared/code-rules.md), the base commit and the plan's path, if
    there is one. Nothing else. If you cannot delegate, follow reviewer.md yourself and set
    `Reviewer: main agent (not independent)` in the report.
 3. **Decide the verdict.** `REQUEST_CHANGES` if there is any `[Blocker]`. Otherwise `COMMENT` if

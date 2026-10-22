@@ -8,23 +8,23 @@ metadata:
 
 ## When to use
 
-- To implement a fix or feature whose plan the user approved with [plan-change](../plan-change/SKILL.md).
+- To implement a fix or feature whose plan the user approved with plan-change.
 - To fix a feedback item on such a change. See [Feedback items](#feedback-items).
 
 ## When NOT to use
 
-- When there is no approved plan. Follow [plan-change](../plan-change/SKILL.md) first.
+- When there is no approved plan. Follow plan-change first.
 - To commit, push or open a PR. The user asks for that when they are satisfied.
 
 ## Rules
 
 - Follow the "No assumptions" and "Certainty" rules in the
-  [writing rules](../update-codebase-docs/writing-rules.md).
+  [writing rules](../_shared/writing-rules.md).
 - Never make a decision yourself. While the plan answers everything, keep going. When you would
   have to assume something or choose between options the plan does not decide, stop and ask with
   your ask-the-user tool (`AskUserQuestion` in Claude Code). Present the options with evidence,
   mark the one you recommend and why, and wait for the answer.
-- Change only what the plan's Steps name. Every changed line follows the [code rules](code-rules.md).
+- Change only what the plan's Steps name. Every changed line follows the [code rules](../_shared/code-rules.md).
 - Never edit, skip or loosen a test to make it pass, unless the plan lists it under "Existing tests
   to update".
 - Do not commit.
@@ -32,7 +32,7 @@ metadata:
 ## Before starting
 
 1. Read `plans/<slug>.md`. Its status must be `approved on <YYYY-MM-DD>`. If not, stop and tell
-   the user to approve it or plan it with [plan-change](../plan-change/SKILL.md).
+   the user to approve it or plan it with plan-change.
 2. Read the code the plan's Context names, and `docs/README.md` with the docs it indexes that
    touch this change, if they exist.
 3. Find every static check and test the repo has: test suites, linters, type checkers, formatter
@@ -56,7 +56,7 @@ Follow the plan's Steps in order. After each step, run the tests it names and th
    import error or a broken fixture, fix the test. If it passes, re-plan.
 3. **Change the code.** One plan step at a time. Before adding a function, search the repo for one
    that already does it and reuse it. Write the least code that makes the step's tests pass.
-   Check the step's diff against every [code rule](code-rules.md).
+   Check the step's diff against every [code rule](../_shared/code-rules.md).
 4. **Refactor.** Only if the plan has a refactoring step. One change at a time, with no change to
    behaviour or tests. Every test passes after each change.
 5. **Check everything.** Run every static check and test the repo has, as found in "Before
@@ -69,8 +69,8 @@ Follow the plan's Steps in order. After each step, run the tests it names and th
 
 ## Feedback items
 
-A feedback item is a failed scenario from [verify-change](../verify-change/SKILL.md) or a
-`[Blocker]` from [review-change](../review-change/SKILL.md) on a change made from the plan. Do
+A feedback item is a failed scenario from verify-change or a
+`[Blocker]` from review-change on a change made from the plan. Do
 "Before starting", then for each item:
 
 1. If its fix needs a file, behaviour or choice the plan does not cover, [Re-plan](#re-plan).
