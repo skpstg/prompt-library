@@ -57,4 +57,4 @@ Simulate a real engineering team with subagents instead of doing everything in o
 - Every non-cheap decision (per §1) gets its rationale recorded where it will be found later — the commit message body or PR description, not just chat. Chat history is not durable project memory.
 - When a change makes existing documentation inaccurate — README, architecture notes, code comments, this file itself — update it in the same change. Stale docs are a defect to fix, not a follow-up task to defer.
 - Don't create new standalone docs, changelogs, or decision logs unless the user asks for one; keep what already exists accurate instead of growing new documentation surface area.
-- Ask every subagent that explores code to report verified, non-obvious facts that `docs/` is missing or gets wrong, with evidence. If `docs/README.md` exists, record them with the update-codebase-docs skill.
+- Ask every subagent that explores code to report verified, non-obvious facts that `ai-workspace/context/` is missing or gets wrong, with evidence. If `ai-workspace/context/README.md` exists, record them with the update-codebase-docs skill.

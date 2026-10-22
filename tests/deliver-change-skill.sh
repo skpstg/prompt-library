@@ -29,7 +29,7 @@ has "$SKILL" "AskUserQuestion"
 # Starts only from an approved plan and, for a web app change, an approved test plan.
 has "$SKILL" "approved on"
 has "$SKILL" "(../plan-change/SKILL.md)"
-has "$SKILL" "plans/<slug>-verification.md"
+has "$SKILL" "test-plan.md"
 
 # Runs the existing skills in order, so they must be installed with it.
 has "$SKILL" "(../implement-change/SKILL.md)"
@@ -57,7 +57,7 @@ has "$SKILL" "relaunch"
 has "$SKILL" "## Decisions"
 
 # Records the outcome in the plan and never commits.
-has "$SKILL" "## Delivery log"
+has "$SKILL" "delivery-log.md"
 has "$SKILL" "Do not commit"
 
 echo PASS

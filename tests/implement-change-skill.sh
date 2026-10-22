@@ -24,7 +24,7 @@ done
 
 # Starts only from an approved plan made by plan-change.
 has "$SKILL" "plan-change"
-has "$SKILL" "plans/<slug>.md"
+has "$SKILL" "plan.md"
 has "$SKILL" "approved on"
 
 # No assumptions: keep going while the plan answers everything, otherwise ask with the question tool.

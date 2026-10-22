@@ -39,6 +39,19 @@ for dir in "$ROOT"/plugins/*/skills/*/; do
 done
 grep -qF "must be installed" "$ROOT/plugins/core/skills/deliver-change/SKILL.md" \
   || fail "deliver-change must say which skills it needs"
+# Everything the skills write lives under ai-workspace/, with one folder per change and no dates.
+WS="$ROOT/plugins/core/skills/_shared/workspace.md"
+for text in "ai-workspace/context/" "ai-workspace/changes/<change>/" "<TICKET>-<slug>" "no date" \
+            "ticket ID first" "ask which" "round-<N>/" "newest"; do
+  grep -qF -- "$text" "$WS" || fail "$WS does not contain: $text"
+done
+for skill in map-codebase update-codebase-docs plan-change implement-change verify-change review-change deliver-change; do
+  grep -qF "(../_shared/workspace.md)" "$ROOT/plugins/core/skills/$skill/SKILL.md" || fail "$skill must link the workspace layout"
+done
+! grep -rnE '(^|[ `(])(docs|plans)/' "$ROOT/plugins/core/skills" "$ROOT/plugins/core/workflows" "$ROOT/plugins/core/hooks" \
+  || fail "a skill, workflow or hook still names docs/ or plans/"
+grep -qF "ai-workspace/context/README.md" "$ROOT/instructions/base/general.md" || fail "general.md must name ai-workspace/context/"
+grep -qF "ai-workspace/" "$ROOT/README.md" || fail "README.md must describe ai-workspace/"
 grep -qF "skills/_shared/" "$ROOT/CONTRIBUTING.md" || fail "CONTRIBUTING.md does not say where shared files go"
 grep -qF "plus \`_shared/\`" "$ROOT/README.md" || fail "README.md must tell Copilot users to copy _shared/"
 

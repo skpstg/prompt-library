@@ -32,7 +32,7 @@ has "$SKILL" "AskUserQuestion"
 # Scope: the branch since main plus uncommitted and untracked changes, and the plan if there is one.
 has "$SKILL" "git merge-base"
 has "$SKILL" "untracked"
-has "$SKILL" "plans/<slug>.md"
+has "$SKILL" "plan.md"
 has "$SKILL" "plan-change"
 
 # One rulebook: the review checks the same code rules implement-change follows.
@@ -86,7 +86,8 @@ before "$SKILL" "**Decide the verdict.**" "**Report.**"
 
 # Report only, in the chat; nothing written, fixed or committed.
 has "$SKILL" "in the chat"
-has "$SKILL" "Do not write a file"
+has "$SKILL" "round-<N>/review.md"
+has "$SKILL" "Write no other file"
 has "$SKILL" "Do not change code"
 has "$SKILL" "Do not commit"
 

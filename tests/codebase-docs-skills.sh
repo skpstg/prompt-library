@@ -38,18 +38,18 @@ for word in "Question block" "options" "evidence" "recommend" "stop"; do
   has "$RULES" "$word"
 done
 
-# Facts any exploring agent finds reach docs/: a portable rule and a Claude Code hook on Agent.
+# Facts any exploring agent finds reach ai-workspace/context/: a portable rule and a Claude Code hook on Agent.
 ROOT="$(cd "$SKILLS/../../.." && pwd)"
 has "$ROOT/instructions/base/general.md" "update-codebase-docs"
 HOOKS="$ROOT/plugins/core/hooks/hooks.json"
-for word in "PostToolUse" "\"matcher\": \"Agent\"" "additionalContext" "update-codebase-docs"; do
+for word in "PostToolUse" "\"matcher\": \"Agent\"" "additionalContext" "update-codebase-docs" "ai-workspace/context/README.md"; do
   has "$HOOKS" "$word"
 done
 python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$HOOKS" || fail "$HOOKS is not valid JSON"
 
-# The agreed docs/ structure.
-for path in docs/README.md docs/modules/ docs/flows/ docs/reuse.md docs/change-maps.md \
-            docs/glossary.md docs/decisions/; do
+# The agreed ai-workspace/context/ structure.
+for path in README.md modules/ flows/ reuse.md change-maps.md glossary.md decisions/; do
+  path="ai-workspace/context/$path"
   has "$MAP/structure.md" "$path"
 done
 

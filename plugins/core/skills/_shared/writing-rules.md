@@ -1,4 +1,4 @@
-# Writing rules for docs/
+# Writing rules
 
 ## No assumptions
 

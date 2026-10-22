@@ -1,6 +1,6 @@
 ---
 name: review-change
-description: Review a change's code before it is committed or merged. Scopes the branch's changes since the default branch plus uncommitted ones, and the plan from plan-change if there is one. An independent reviewer subagent checks correctness against the plan and every line against the shared code rules, and verifies each finding. Reports tagged findings ([Blocker], [Suggestion], [Question], [Nit]) and a verdict in the chat. Never fixes anything. Use when asked to review or code-review a change, branch or diff.
+description: Review a change's code before it is committed or merged. Scopes the branch's changes since the default branch plus uncommitted ones, and the plan from plan-change if there is one. An independent reviewer subagent checks correctness against the plan and every line against the shared code rules, and verifies each finding. Reports tagged findings ([Blocker], [Suggestion], [Question], [Nit]) and a verdict in the chat, and saves them in the change folder's round-<N>/review.md when there is one. Never fixes anything. Use when asked to review or code-review a change, branch or diff.
 metadata:
   owner: skpstg
   status: draft
@@ -26,8 +26,9 @@ metadata:
   code's intent are `[Question]` findings for the author.
 - Review against the [code rules](../_shared/code-rules.md) that implement-change follows.
   Do not add rules of your own.
-- Report in the chat only. Do not write a file or post PR comments unless the user then asks.
-  Do not change code. Do not commit.
+- Report in the chat. If the change has a folder in the [workspace layout](../_shared/workspace.md),
+  also save the report as its `round-<N>/review.md`. Write no other file, and post no PR comments
+  unless the user then asks. Do not change code. Do not commit.
 
 ## Steps
 
@@ -35,9 +36,8 @@ metadata:
    `git merge-base <default branch> HEAD`. The changes are `git diff <base>`, which covers commits
    on the branch and uncommitted changes, plus untracked files from
    `git ls-files --others --exclude-standard`. Count the changed lines: added plus removed lines
-   from `git diff --numstat <base>`, plus the lines of each untracked file. If a `plans/<slug>.md`
-   from plan-change covers this change, use it. If more than one might,
-   ask which.
+   from `git diff --numstat <base>`, plus the lines of each untracked file. Find the change folder as the
+   workspace layout says, and use its `plan.md` from plan-change if there is one.
 2. **Review.** Delegate to a subagent. Send it the full text of [reviewer.md](reviewer.md) and of
    the [code rules](../_shared/code-rules.md), the base commit and the plan's path, if
    there is one. Nothing else. If you cannot delegate, follow reviewer.md yourself and set
@@ -50,7 +50,7 @@ metadata:
    ````markdown
    ## Verdict: APPROVE | REQUEST_CHANGES | COMMENT
    - Size: <N> changed lines, <focused | over 400: consider splitting it>
-   - Plan: <plans/<slug>.md | none>
+   - Plan: <ai-workspace/changes/<change>/plan.md | none>
    - Reviewer: <subagent | main agent (not independent)>
    - Traced: <from the reviewer, or None>
    - Callers checked: <from the reviewer, or None>
@@ -66,7 +66,8 @@ metadata:
    *Suggested change:* <for a [Blocker], the before and after as code blocks>
    ````
 
-   Write "No findings" when there are none.
+   Write "No findings" when there are none. If the change has a folder, save the same text as
+   `round-<N>/review.md`, with N as the workspace layout says.
 
 ## Known failure modes
 
