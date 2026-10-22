@@ -4,9 +4,11 @@
 
 - Never assume. If you are unsure about anything — a fact, what a term means, where a fact belongs,
   what the user wants — stop and ask the user before continuing.
-- Ask with your ask-the-user tool (`AskUserQuestion` in Claude Code) and wait for the answer. Only
+- Ask with your ask-the-user tool (`AskUserQuestion` in Claude Code, `askQuestions` in Github Copilot) and wait for the answer. Only
   if you have no such tool, ask in chat and wait. Do not collect questions into a list for later.
-- A subagent cannot ask the user. It returns what it is unsure about, and you ask.
+- A subagent or workflow agent cannot reach the user. Instead of deciding, it stops and returns a
+  Question block: the question, the options with the evidence for each, and the one it recommends
+  and why. The agent that started it asks the user and passes the answer back.
 - If the user cannot confirm a fact, leave it out.
 
 ## Certainty

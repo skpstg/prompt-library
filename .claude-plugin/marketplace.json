@@ -8,7 +8,7 @@
     {
       "name": "core",
       "source": "./plugins/core",
-      "description": "Skills useful to every engineer"
+      "description": "Skills, a background workflow and a hook useful to every engineer"
     },
     {
       "name": "ai-dlc",

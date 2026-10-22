@@ -45,6 +45,11 @@ before "$SKILL" "**Change the code.**" "**Refactor.**"
 has "$SKILL" "Fails today because"
 has "$SKILL" "Never edit, skip or loosen a test"
 
+# Feedback from the verifier or reviewer is reproduced in a test before the fix; outside the plan, re-plan.
+has "$SKILL" "feedback item"
+before "$SKILL" "reproduces it and see it fail" "Then fix the code"
+has "$SKILL" "[Re-plan](#re-plan)"
+
 # Every line follows checkable code rules.
 has "$SKILL" "(code-rules.md)"
 for rule in "maps to a plan step" "nearest existing convention" "without \"and\"" \

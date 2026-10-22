@@ -60,6 +60,26 @@ before "$SKILL" "**Run each scenario.**" "**Report.**"
 has "$SKILL" "browser tool"
 has "$SKILL" "Do not fall back"
 has "$SKILL" "production"
+# The browser is a CLI: the installed one, default Playwright CLI, installed only after approval.
+has "$SKILL" "playwright-cli"
+has "$SKILL" "agent-browser"
+has "$SKILL" "npm install -g @playwright/cli@latest"
+has "$SKILL" "after the user approves"
+has "$SKILL" "outside the repo"
+# Login is handed to the user once; the saved state lives outside the repo and is deleted at the end.
+has "$SKILL" "--headed"
+has "$SKILL" "state-save"
+has "$SKILL" "mktemp -d"
+has "$SKILL" "Delete the login state"
+has "$TEMPLATE" "Login:"
+# How to run the app is recorded once, in docs/README.md.
+has "$SKILL" "Run and test"
+has "$SKILL" "(../update-codebase-docs/SKILL.md)"
+# Before any code changes, the test plan is scoped from the plan; a later diff outside it is added.
+has "$SKILL" "the plan's Context and Steps"
+has "$SKILL" "outside its Scope"
+# A second run for the same change reuses the approved test plan.
+has "$SKILL" "re-run every scenario"
 
 # A new code-blind tester subagent per scenario, one at a time; the test plan is updated after each.
 has "$SKILL" "(tester.md)"
@@ -70,7 +90,9 @@ has "$SKILL" "after each scenario"
 # Without the tester, the main agent runs it under the same rules and says so.
 has "$SKILL" "not code-blind"
 
-# Reports, never fixes.
+# Reports, never fixes; failures go back to implement-change as feedback items.
+has "$SKILL" "as feedback items"
+! grep -qF "as a re-plan" "$SKILL" || fail "failures are feedback items, not a re-plan"
 has "$SKILL" "Do not change code"
 has "$SKILL" "Do not commit"
 
@@ -85,7 +107,15 @@ done
 [ -f "$TESTER" ] || fail "missing $TESTER"
 ! grep -qF "verify-change-tester" "$SKILL" "$TEMPLATE" "$ROOT/README.md" \
   || fail "the removed subagent must not be mentioned"
-has "$TESTER" "Do not read files, search the code or run commands"
+has "$TESTER" "Run only \`playwright-cli\` or \`agent-browser\` commands"
+has "$TESTER" "Do not read files or search the code"
+# Commands that would let the tester see past the screen.
+for cmd in "\`eval\`" "\`run-code\`" "\`route\`" "\`addinitscript\`" "\`get html\`" "\`read\`"; do
+  has "$TESTER" "$cmd"
+done
+# Starts from the saved login unless the scenario's Given says logged out.
+has "$TESTER" "state-load"
+has "$TESTER" "logged out"
 # Acts and judges only through what a user can perceive.
 for rule in "visible text" "CSS" "data-testid" "JavaScript" "API" "deep URL"; do
   has "$TESTER" "$rule"
