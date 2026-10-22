@@ -1,6 +1,6 @@
 ---
 name: implement-change
-description: Implement an approved plan from plans/<slug>.md, test first. Adds the tests that protect existing behaviour and sees them pass, adds the new tests and sees them fail for the stated reason, then changes the code one plan step at a time under checkable code rules. Runs every static check and test the repo has. Fixes feedback items (a failed verify-change scenario or a review-change [Blocker]) the same way: a test that reproduces it first. Never assumes; asks the user and records each new decision in the plan. Does not commit. Use when asked to implement, build or fix something that has an approved plan, or to fix verifier or reviewer feedback on it.
+description: Implement an approved plan from ai-workspace/changes/<change>/plan.md, test first. Adds the tests that protect existing behaviour and sees them pass, adds the new tests and sees them fail for the stated reason, then changes the code one plan step at a time under checkable code rules. Runs every static check and test the repo has. Fixes feedback items (a failed verify-change scenario or a review-change [Blocker]) the same way: a test that reproduces it first. Never assumes; asks the user and records each new decision in the plan. Does not commit. Use when asked to implement, build or fix something that has an approved plan, or to fix verifier or reviewer feedback on it.
 metadata:
   owner: skpstg
   status: draft
@@ -31,9 +31,10 @@ metadata:
 
 ## Before starting
 
-1. Read `plans/<slug>.md`. Its status must be `approved on <YYYY-MM-DD>`. If not, stop and tell
+1. Find the change folder as the [workspace layout](../_shared/workspace.md) says, and read its
+   `plan.md`. Its status must be `approved on <YYYY-MM-DD>`. If not, stop and tell
    the user to approve it or plan it with plan-change.
-2. Read the code the plan's Context names, and `docs/README.md` with the docs it indexes that
+2. Read the code the plan's Context names, and `ai-workspace/context/README.md` with the docs it indexes that
    touch this change, if they exist.
 3. Find every static check and test the repo has: test suites, linters, type checkers, formatter
    checks, build. Look in the package manifests, build files, CI config and pre-commit config. If

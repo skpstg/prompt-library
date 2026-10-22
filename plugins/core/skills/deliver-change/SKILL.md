@@ -1,6 +1,6 @@
 ---
 name: deliver-change
-description: Deliver an approved plan end to end. Gets the browser test plan approved before any code changes, then loops implement-change (test first), verify-change (in a real browser) and review-change, sending failed scenarios and review Blockers back to the implementer, until the verifier and the reviewer both pass or 3 rounds are used, then hands to the user. Asks the user every decision. Records a Delivery log in the plan. Does not commit. Use when asked to deliver, build and verify, or take an approved plan to done. In Claude Code, /core:deliver-change-bg runs the same loop in the background.
+description: Deliver an approved plan end to end. Gets the browser test plan approved before any code changes, then loops implement-change (test first), verify-change (in a real browser) and review-change, sending failed scenarios and review Blockers back to the implementer, until the verifier and the reviewer both pass or 3 rounds are used, then hands to the user. Asks the user every decision. Records a delivery log in the change folder. Does not commit. Use when asked to deliver, build and verify, or take an approved plan to done. In Claude Code, /core:deliver-change-bg runs the same loop in the background.
 metadata:
   owner: skpstg
   status: draft
@@ -36,13 +36,14 @@ metadata:
 
 ## Before starting
 
-1. Read `plans/<slug>.md`. Its status must be `approved on <YYYY-MM-DD>`. If not, stop and tell
+1. Find the change folder as the [workspace layout](../_shared/workspace.md) says, and read its
+   `plan.md`. Its status must be `approved on <YYYY-MM-DD>`. If not, stop and tell
    the user to approve it or plan it with [plan-change](../plan-change/SKILL.md).
 2. Get the browser test plan approved before any code changes: follow
    [verify-change](../verify-change/SKILL.md) steps 1 to 4, which scope it from the plan. Skip this
-   if `plans/<slug>-verification.md` is already approved. If verify-change finds no page reaches
+   if the folder's `test-plan.md` is already approved. If verify-change finds no page reaches
    the change, browser verification is not applicable: note the reason and skip Verify below.
-3. Add a `## Delivery log` to the plan, in the format below.
+3. Start the folder's `delivery-log.md` in the format below.
 
 ## Steps
 
@@ -58,21 +59,21 @@ metadata:
    to implement-change as in its Feedback items section, then go back to step 2.
    After every fix, verification re-runs the whole approved test plan, then the review runs again.
 5. **Finish.** Delete the login state and the working folder. Write the last round and the Result
-   into the Delivery log. Tell the user the result, the open findings and the plan's path. Do not
+   into the Delivery log. Tell the user the result, the open findings and the delivery log's path. Do not
    commit.
 
 ## Delivery log
 
 ````markdown
-## Delivery log
-Browser verification: plans/<slug>-verification.md | not applicable: <reason>
+# Delivery log
+Browser verification: test-plan.md | not applicable: <reason>
 
-### Round <n>
-- Verifier: <passed, failed and blocked counts; each failure in one line>
-- Reviewer: <verdict; each [Blocker] in one line>
+## Round <n>
+- Verifier: round-<N>/verification.md: <passed, failed and blocked counts; each failure in one line>
+- Reviewer: round-<N>/review.md: <verdict; each [Blocker] in one line>
 - Fixed: <each feedback item: the test that reproduces it, the files changed>
 
-### Result
+## Result
 <Passed in round <n> | Handed to the user after 3 rounds: what still fails and why>
 Open for the user: <each [Suggestion], [Nit] and unanswered [Question], or None>
 ````
@@ -84,7 +85,7 @@ user, so all questions come before it starts or stop it.
 
 1. Do Before starting. Then do verify-change step 5, Prepare, here: choose the browser tool, create
    the working folder, start the app and hand the login to the user.
-2. Launch the workflow with `args`: `slug`, `web` (false when browser verification is not
+2. Launch the workflow with `args`: `change` (the change folder's name), `web` (false when browser verification is not
    applicable), `tool`, `workDir`, `loginState` (or null) and `answers: []`.
 3. When it returns `status: 'question'`, ask the user its Question block with your ask-the-user
    tool and record the answer in the plan's `## Decisions`. Then relaunch the same run with the

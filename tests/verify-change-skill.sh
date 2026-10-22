@@ -36,17 +36,18 @@ has "$SKILL" "AskUserQuestion"
 # Scope: the branch since main plus uncommitted and untracked changes, and the plan if there is one.
 has "$SKILL" "git merge-base"
 has "$SKILL" "untracked"
-has "$SKILL" "plans/<slug>.md"
+has "$SKILL" "plan.md"
 has "$SKILL" "plan-change"
 # Changed code that a user can reach is in scope as regression; the user gives each expected outcome.
 has "$SKILL" "Regression"
 has "$SKILL" "Ask the user for the expected outcome"
 
 # The skill writes its own test plan from a template, next to the plan and linked from it.
-has "$SKILL" "plans/<slug>-verification.md"
-has "$SKILL" "plans/<slug>-verification/"
+has "$SKILL" "test-plan.md"
+has "$SKILL" "round-<N>/verification.md"
+has "$SKILL" "round-<N>/screenshots/"
+has "$TEMPLATE" "# Round results"
 has "$SKILL" "(test-plan-template.md)"
-has "$SKILL" "Link it from"
 # Only the test plan's scenarios run; nothing exploratory.
 has "$SKILL" "Run only the scenarios in the test plan"
 
@@ -72,7 +73,7 @@ has "$SKILL" "state-save"
 has "$SKILL" "mktemp -d"
 has "$SKILL" "Delete the login state"
 has "$TEMPLATE" "Login:"
-# How to run the app is recorded once, in docs/README.md.
+# How to run the app is recorded once, in ai-workspace/context/README.md.
 has "$SKILL" "Run and test"
 has "$SKILL" "the update-codebase-docs skill is installed"
 has "$SKILL" "otherwise in your report"

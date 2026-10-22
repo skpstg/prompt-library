@@ -1,6 +1,6 @@
 ---
 name: map-codebase
-description: Survey a repository and write onboarding docs under docs/ — overview and codemap, module notes, key flows, reuse catalogue, change maps for rules spread across files, glossary and decision records — or refresh existing ones. Documents only verified facts. Use when asked to document a codebase, write onboarding or architecture docs for it, or refresh its docs/.
+description: Survey a repository and write onboarding docs under ai-workspace/context/ — overview and codemap, module notes, key flows, reuse catalogue, change maps for rules spread across files, glossary and decision records — or refresh existing ones. Documents only verified facts. Use when asked to document a codebase, write onboarding or architecture docs for it, or refresh them.
 metadata:
   owner: skpstg
   status: draft
@@ -9,12 +9,12 @@ metadata:
 ## Rules
 
 - Follow the [writing rules](../_shared/writing-rules.md).
-- Write only under `docs/`, in the [structure](structure.md). Create a file only when you have a
-  verified fact for it.
+- Write only under `ai-workspace/context/` (see the [workspace layout](../_shared/workspace.md)), in
+  the [structure](structure.md). Create a file only when you have a verified fact for it.
 
 ## Before starting
 
-- If `docs/` exists, this is a refresh. Check every statement in it against the code. Fix or delete
+- If `ai-workspace/context/` exists, this is a refresh. Check every statement in it against the code. Fix or delete
   the ones that are wrong and keep the rest.
 - Read other docs in the repo (README, contributing guides, AGENTS.md) as leads to verify, not as
   facts.

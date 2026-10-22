@@ -30,6 +30,9 @@ done
 has "$WF" "tester.md"
 has "$WF" "reviewer.md"
 has "$WF" "_shared/code-rules.md"
+# Paths follow the workspace layout.
+has "$WF" 'ai-workspace/changes/${change}'
+has "$WF" "round-<N>/verification.md"
 
 # Same loop rules: 3 shared rounds, Blockers only, whole test plan after a fix.
 has "$WF" "MAX_ROUNDS = 3"

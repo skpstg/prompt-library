@@ -35,7 +35,9 @@ has "$SKILL" "AskUserQuestion"
 ! grep -qiF "open question" "$SKILL" "$TEMPLATE" || fail "questions must be asked, not listed"
 
 # Writes the plan to plans/<slug>.md from the template, and stops at the approved plan.
-has "$SKILL" "plans/<slug>.md"
+has "$SKILL" "plan.md"
+# Creates the change folder, asking for the ticket ID.
+has "$SKILL" "ticket ID"
 has "$SKILL" "(plan-template.md)"
 has "$SKILL" "Do not implement"
 has "$SKILL" "Do not commit"

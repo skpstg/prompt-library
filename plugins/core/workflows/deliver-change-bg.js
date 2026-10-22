@@ -1,7 +1,7 @@
 export const meta = {
   name: 'deliver-change-bg',
   description: 'Implement, verify in a browser and review an approved plan in the background, sending failed scenarios and Blockers back to the implementer for at most 3 rounds',
-  whenToUse: 'After the deliver-change skill\'s Before starting and Prepare. Args: { slug, web, tool, workDir, loginState, answers }',
+  whenToUse: 'After the deliver-change skill\'s Before starting and Prepare. Args: { change, web, tool, workDir, loginState, answers }',
   phases: [
     { title: 'Setup' },
     { title: 'Implement' },
@@ -14,11 +14,12 @@ export const meta = {
 // Runs the deliver-change skill's Steps. Agents cannot ask the user, so every question stops the
 // run; the session asks, records the answer and relaunches with it added to args.answers.
 const MAX_ROUNDS = 3
-const { slug, web, tool, workDir, loginState } = args
+const { change, web, tool, workDir, loginState } = args
 const answers = args.answers || []
-const PLAN = `plans/${slug}.md`
-const TEST_PLAN = `plans/${slug}-verification.md`
-const CANNOT_ASK = 'You cannot ask the user. Where a skill says to ask, follow the Question block rule in its writing rules instead: stop and return status "question" with the Question block. Do not commit. In docsFacts, list each verified, non-obvious fact about the codebase that docs/ is missing or gets wrong, with its evidence.'
+const DIR = `ai-workspace/changes/${change}`
+const PLAN = `${DIR}/plan.md`
+const TEST_PLAN = `${DIR}/test-plan.md`
+const CANNOT_ASK = 'You cannot ask the user. Where a skill says to ask, follow the Question block rule in its writing rules instead: stop and return status "question" with the Question block. Do not commit. In docsFacts, list each verified, non-obvious fact about the codebase that ai-workspace/context/ is missing or gets wrong, with its evidence.'
 
 const STAGE_FIELDS = {
   status: { type: 'string', enum: ['done', 'question'] },
@@ -130,7 +131,7 @@ async function verify(setup, log) {
       const result = await agent(testerPrompt(setup, prep, scenario, `round${log.round}-${i + 1}`), { phase: 'Verify', label: `tester: ${scenario.name}`, schema: TESTER })
       results.push({ scenario: scenario.name, ...(result || { result: 'blocked', actual: 'The tester returned nothing.' }) })
     }
-    await stage(`Use the Skill tool to run core:verify-change for ${PLAN}: write these results into ${TEST_PLAN} as its step 6 says, then do its step 7, but keep ${workDir} and the login state; the session deletes them at the end.\n\n${JSON.stringify(results, null, 2)}`, 'Verify', STAGE)
+    await stage(`Use the Skill tool to run core:verify-change for ${PLAN}: write these results into ${DIR}/round-<N>/verification.md as its steps 5 and 6 say, then do its step 7, but keep ${workDir} and the login state; the session deletes them at the end.\n\n${JSON.stringify(results, null, 2)}`, 'Verify', STAGE)
     log.verifier = results.map((r) => `${r.scenario}: ${r.result}${r.result === 'pass' ? '' : `: ${r.actual}`}`)
     const blocked = results.filter((r) => r.result === 'blocked')
     if (!blocked.length) {
@@ -145,6 +146,7 @@ async function verify(setup, log) {
 async function review(setup, log) {
   const result = await agent(`${setup.reviewerText}\n\n## Code rules\n\n${setup.codeRulesText}\n\nBase commit: ${setup.baseCommit}\nPlan: ${PLAN}`, { phase: 'Review', label: 'reviewer', schema: REVIEW })
   if (!result) throw new Stop({ status: 'failed', reason: 'The reviewer returned nothing.', rounds })
+  await stage(`Save this review as ${DIR}/round-<N>/review.md, with N as the core plugin's skills/_shared/workspace.md says, in core:review-change's report format. Change no other file.\n\n${JSON.stringify(result, null, 2)}`, 'Review', STAGE)
   const tagged = (tag) => result.findings.filter((f) => f.tag === tag)
   openForUser.push(...tagged('[Suggestion]').map(describe), ...tagged('[Nit]').map(describe))
   const items = tagged('[Blocker]').map(describe)
@@ -159,7 +161,7 @@ async function review(setup, log) {
 async function finish(status, stillFailing) {
   phase('Docs')
   if (facts.length) {
-    await stage(`If docs/README.md exists, use the Skill tool to run core:update-codebase-docs with these facts found during this run. Otherwise return them in the summary.\n\n${list(facts)}`, 'Docs', STAGE)
+    await stage(`If ai-workspace/context/README.md exists, use the Skill tool to run core:update-codebase-docs with these facts found during this run. Otherwise return them in the summary.\n\n${list(facts)}`, 'Docs', STAGE)
   }
   return { status, rounds, stillFailing, openForUser: [...new Set(openForUser)] }
 }
