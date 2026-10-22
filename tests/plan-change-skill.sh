@@ -56,6 +56,6 @@ has "$SKILL" "Do not discuss code changes until the user approves"
 before "$SKILL" "**Write the stories and tests.**" "**Choose the direction.**"
 before "$TEMPLATE" "## User stories and tests" "## Steps"
 # Refactoring only after existing behaviour is protected and the new tests are written.
-has "$SKILL" "Refactor only after"
+has "$SKILL" "Always plan to refactor only after"
 
 echo PASS

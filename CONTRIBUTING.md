@@ -6,6 +6,8 @@
 |---|---|---|
 | Always-on rules for a repo (AGENTS.md content) | `instructions/base/` or `instructions/stacks/` | `instructions/base/general.md` |
 | Skill — task know-how, a slash command, a generator or a playbook | `plugins/<pack>/skills/<name>/SKILL.md` | `templates/skill/SKILL.md` |
+| Workflow — a background run of skills (Claude Code only); keep the steps in a skill and have the workflow run it | `plugins/<pack>/workflows/<name>.js` | `plugins/core/workflows/deliver-change-bg.js` |
+| Hook (Claude Code only) | `plugins/<pack>/hooks/hooks.json` | `plugins/core/hooks/hooks.json` |
 
 Packs are grouped by audience. `core` is for everyone. To add a pack (e.g. `frontend`), create
 `plugins/<pack>/.claude-plugin/plugin.json` and add an entry to `.claude-plugin/marketplace.json`.

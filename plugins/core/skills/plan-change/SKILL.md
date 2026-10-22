@@ -1,6 +1,6 @@
 ---
 name: plan-change
-description: Plan a bug fix or feature before any code changes, test first. Explores the code, records new facts in docs/, writes user stories with Given/When/Then scenarios and the failing and regression tests to add, gets them approved, then plans the code change. The user makes every decision; never assumes. Writes the approved plan to plans/<slug>.md. Use when asked to plan a fix, a feature or any other code change.
+description: Plan a bug fix or feature before any code changes, test first. Explores the code, records new facts in docs/, writes user stories with Given/When/Then scenarios and the failing and regression tests to add, gets them approved, then plans the code change. The user makes every decision; never assumes. Use when asked to plan a fix, a feature or any other code change.
 metadata:
   owner: skpstg
   status: draft
@@ -23,11 +23,11 @@ metadata:
   means, what is out of scope, which behaviour changes and which must stay, the direction of the
   fix or design, which approach, and how to test it. This holds even when there is only one option
   or you are confident. Present the options with evidence and trade-offs, mark the one you
-  recommend and why, and ask with your ask-the-user tool (`AskUserQuestion` in Claude Code). Wait
+  recommend and why, and ask with your ask-the-user tool (`AskUserQuestion` in Claude Code, `askQuestions` in Github Copilot). Wait
   for the answer.
 - If anything is unclear or in doubt at any step, stop and ask before continuing.
 - Tests come first. Do not discuss code changes until the user approves the stories and tests.
-- Refactor only after the tests that protect existing behaviour and the tests for the new behaviour
+- Always plan to refactor only after the tests that protect existing behaviour and the tests for the new behaviour
   are in place, and only if the user asked for it.
 - Do not change code, tests or config. Write only `plans/<slug>.md` and, through the docs skills,
   `docs/`.

@@ -32,6 +32,19 @@ has "$UPDATE/writing-rules.md" "Only write facts you verified"
 has "$UPDATE/writing-rules.md" "Never assume"
 has "$UPDATE/writing-rules.md" "AskUserQuestion"
 ! grep -qiF "open question" "$MAP"/*.md "$UPDATE"/*.md || fail "questions must be asked, not listed"
+# An agent that cannot ask returns a Question block and stops, so every skill also works as a subagent.
+for word in "Question block" "options" "evidence" "recommend" "stop"; do
+  has "$UPDATE/writing-rules.md" "$word"
+done
+
+# Facts any exploring agent finds reach docs/: a portable rule and a Claude Code hook on Agent.
+ROOT="$(cd "$SKILLS/../../.." && pwd)"
+has "$ROOT/instructions/base/general.md" "update-codebase-docs"
+HOOKS="$ROOT/plugins/core/hooks/hooks.json"
+for word in "PostToolUse" "\"matcher\": \"Agent\"" "additionalContext" "update-codebase-docs"; do
+  has "$HOOKS" "$word"
+done
+python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$HOOKS" || fail "$HOOKS is not valid JSON"
 
 # The agreed docs/ structure.
 for path in docs/README.md docs/modules/ docs/flows/ docs/reuse.md docs/change-maps.md \

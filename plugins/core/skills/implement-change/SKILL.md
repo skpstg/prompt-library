@@ -1,6 +1,6 @@
 ---
 name: implement-change
-description: Implement an approved plan from plans/<slug>.md, test first. Adds the tests that protect existing behaviour and sees them pass, adds the new tests and sees them fail for the stated reason, then changes the code one plan step at a time under checkable code rules. Runs every static check and test the repo has. Never assumes; asks the user and records each new decision in the plan. Does not commit. Use when asked to implement, build or fix something that has an approved plan.
+description: Implement an approved plan from plans/<slug>.md, test first. Adds the tests that protect existing behaviour and sees them pass, adds the new tests and sees them fail for the stated reason, then changes the code one plan step at a time under checkable code rules. Runs every static check and test the repo has. Fixes feedback items (a failed verify-change scenario or a review-change [Blocker]) the same way: a test that reproduces it first. Never assumes; asks the user and records each new decision in the plan. Does not commit. Use when asked to implement, build or fix something that has an approved plan, or to fix verifier or reviewer feedback on it.
 metadata:
   owner: skpstg
   status: draft
@@ -9,6 +9,7 @@ metadata:
 ## When to use
 
 - To implement a fix or feature whose plan the user approved with [plan-change](../plan-change/SKILL.md).
+- To fix a feedback item on such a change. See [Feedback items](#feedback-items).
 
 ## When NOT to use
 
@@ -65,6 +66,19 @@ Follow the plan's Steps in order. After each step, run the tests it names and th
    passing output; the result of every check; every re-plan and the decision recorded; anything
    you noticed but did not change. Do not commit. Tell the user the change is ready for them to
    review and commit.
+
+## Feedback items
+
+A feedback item is a failed scenario from [verify-change](../verify-change/SKILL.md) or a
+`[Blocker]` from [review-change](../review-change/SKILL.md) on a change made from the plan. Do
+"Before starting", then for each item:
+
+1. If its fix needs a file, behaviour or choice the plan does not cover, [Re-plan](#re-plan).
+2. Add an automated test that reproduces it and see it fail for the reason the item gives. If the
+   item is a plan scenario without a test, add that test. If it is a broken code rule, no test can
+   reproduce it; go to step 3 with every test passing.
+3. Then fix the code, as in Steps 3 and 5.
+4. Report as in Step 6, per item instead of per plan step.
 
 ## Re-plan
 

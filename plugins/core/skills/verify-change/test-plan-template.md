@@ -12,6 +12,7 @@ Tester: subagent | main agent (not code-blind)
 
 ## Scope
 Base: <merge-base commit> on <default branch>. Head: <commit> plus uncommitted and untracked changes.
+<Or, before any code changes: Planned from plans/<slug>.md Context and Steps.>
 
 | Changed file: symbol | Reaches the user through | Scenario |
 |---|---|---|
@@ -22,8 +23,8 @@ browser".>
 ## Environment
 URL: <app URL>
 Started with: <command>
-Browser and viewport: <browser tool, browser, size>
-Test account: <user name or role; never the password>
+Browser tool and viewport: <playwright-cli | agent-browser>, <size>
+Login: <handed to the user, logged in as <role> | not needed; never the password>
 
 ## Summary
 | Scenario | Source | Result |
