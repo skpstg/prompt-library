@@ -52,6 +52,8 @@ metadata:
    - Size: <N> changed lines, <focused | over 400: consider splitting it>
    - Plan: <plans/<slug>.md | none>
    - Reviewer: <subagent | main agent (not independent)>
+   - Traced: <from the reviewer, or None>
+   - Callers checked: <from the reviewer, or None>
    - Not checked: <from the reviewer, or None>
 
    <2–3 sentences: what the change does well and the main concerns.>

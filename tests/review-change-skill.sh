@@ -56,6 +56,16 @@ has "$REVIEWER" "Review only changed lines"
 has "$REVIEWER" "linter or formatter"
 has "$REVIEWER" "Verify each finding"
 
+# Correctness is a procedure: a fixed edge-case list, every caller checked, and the trace reported.
+has "$REVIEWER" "null or missing, empty, one item, boundary values"
+has "$REVIEWER" "including callers the diff does not touch"
+! grep -qF "for context only" "$REVIEWER" || fail "callers must be checked, not read for context only"
+has "$REVIEWER" "the wrong result"
+for field in "Traced:" "Callers checked:"; do
+  has "$REVIEWER" "$field"
+  has "$SKILL" "$field"
+done
+
 # Tags, with a before/after for every Blocker.
 for tag in "[Blocker]" "[Suggestion]" "[Question]" "[Nit]"; do
   has "$REVIEWER" "$tag"
