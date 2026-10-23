@@ -37,3 +37,16 @@ claude plugin validate .
 ```
 
 It must end with `✔ Validation passed`. Then run every script in `tests/`; each must print `PASS`.
+
+If the PR changes a skill, also run its pack's behavioural evals. Every case must pass:
+
+```bash
+claude plugin eval plugins/<pack> --scaffold --trust-plugin --allow-tools Bash Write Edit
+```
+
+Each case runs 3 times with the plugin and 3 times without it, so a full run costs a few dollars
+on your account; add `--case '<skill>-*'` while iterating. A new skill needs at least one case under
+`plugins/<pack>/evals/<skill>/<case>/`: a `prompt.md`, a `case.yaml` whose `scaffold_script` builds
+the fixture repo (shared repos are in `evals/_fixtures/repos.sh`), and `graders/`. The sandbox blocks
+`/usr/bin/git` on macOS, so each prompt says to use the Command Line Tools git instead.
+`tests/evals-layout.sh` checks all of this.
