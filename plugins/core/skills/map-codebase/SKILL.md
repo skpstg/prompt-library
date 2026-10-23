@@ -25,7 +25,8 @@ metadata:
    which modules import which. Read the imports; do not infer from names. Do not go deep yet.
 2. **Check with the user.** Show the module list and the scenarios that look most important. Ask,
    with your ask-the-user tool, which flows matter most and, for a large repo, which areas to cover
-   first.
+   first. Ask even when the repo is small, unless the user already said. Write nothing until they
+   answer.
 3. **Go deep, one module at a time.** Delegate a module to a subagent where available; it returns
    facts with evidence and writes nothing. For each module find:
    - what it owns and what nearby code it does not own
