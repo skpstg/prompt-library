@@ -55,7 +55,7 @@ done
 DECISIONS="$ROOT/plugins/core/skills/_shared/decisions.md"
 for text in "## Ask the user" "## Decide yourself" "## When both apply" "even when there is only one option" \
             "an API, a schema" "A new dependency, a deletion" "shared, external or production" \
-            "leaves this session" "commit, push, pull request" "Plan approval does not cover" \
+            "leaves this session" "commit, push, pull request" "Plan approval never covers" \
             "the plan or an existing convention" "small local edit" "so the user can overrule you" \
             "If a choice fits both lists, or you cannot tell which it fits, ask"; do
   grep -qF -- "$text" "$DECISIONS" || fail "$DECISIONS does not contain: $text"
@@ -67,12 +67,16 @@ for text in "Never make a decision yourself" "every decision" "asks before any d
   ! grep -rqF "$text" "$ROOT/plugins/core/skills" "$ROOT/README.md" || fail "a skill or the README still says: $text"
 done
 ! grep -rnEi 'decide (anything|yourself)|only if you (feel )?unsure' "$ROOT/plugins/core/skills" "$ROOT/README.md" \
-  --include=SKILL.md --include=README.md | grep -v '_shared/decisions.md' \
+  --include=SKILL.md --include=README.md \
   || fail "a skill or the README lets the agent decide by feel instead of linking the decision rules"
 grep -qF "requirements, scope or acceptance" "$ROOT/instructions/base/general.md" \
   || fail "general.md must put requirements, scope and acceptance on the ask-first list"
-grep -qF "(plugins/core/skills/_shared/decisions.md)" "$ROOT/instructions/base/general.md" \
-  || fail "general.md must point to the decision rules"
+# general.md is copied into other repos, so it carries the rules itself instead of linking a path.
+! grep -qF "_shared/decisions.md" "$ROOT/instructions/base/general.md" || fail "general.md must not link a path that dangles in other repos"
+for text in "the plan or an existing convention settles it" "undoing it is a small local edit" "name the plan line or file you followed" \
+            "which approach" "leaves this session"; do
+  grep -qF -- "$text" "$ROOT/instructions/base/general.md" || fail "general.md does not contain: $text"
+done
 # The result of a delivery names the choices the agent took from a convention.
 grep -qF "choice you took from a convention" "$ROOT/plugins/core/skills/deliver-change/SKILL.md" \
   || fail "deliver-change's delivery log must record choices taken from a convention"
