@@ -48,6 +48,21 @@ done
 for skill in map-codebase update-codebase-docs plan-change implement-change verify-change review-change deliver-change; do
   grep -qF "(../_shared/workspace.md)" "$ROOT/plugins/core/skills/$skill/SKILL.md" || fail "$skill must link the workspace layout"
 done
+# One decision rule says what an agent asks the user and what it decides itself. The lifecycle skills
+# link it, none says the agent never decides, and the always-on rules and the README agree with it.
+DECISIONS="$ROOT/plugins/core/skills/_shared/decisions.md"
+for text in "## Ask the user" "## Decide yourself" "## When both apply" "even when there is only one option" \
+            "commit, push, pull request" "existing convention" "small local edit"; do
+  grep -qF -- "$text" "$DECISIONS" || fail "$DECISIONS does not contain: $text"
+done
+for skill in plan-change implement-change verify-change review-change deliver-change; do
+  grep -qF "(../_shared/decisions.md)" "$ROOT/plugins/core/skills/$skill/SKILL.md" || fail "$skill must link the decision rules"
+done
+for text in "Never make a decision yourself" "every decision" "asks before any decision"; do
+  ! grep -rqF "$text" "$ROOT/plugins/core/skills" "$ROOT/README.md" || fail "a skill or the README still says: $text"
+done
+grep -qF "requirements, scope or acceptance" "$ROOT/instructions/base/general.md" \
+  || fail "general.md must put requirements, scope and acceptance on the ask-first list"
 ! grep -rnE '(^|[ `(])(docs|plans)/' "$ROOT/plugins/core/skills" "$ROOT/plugins/core/workflows" "$ROOT/plugins/core/hooks" \
   || fail "a skill, workflow or hook still names docs/ or plans/"
 grep -qF "ai-workspace/context/README.md" "$ROOT/instructions/base/general.md" || fail "general.md must name ai-workspace/context/"

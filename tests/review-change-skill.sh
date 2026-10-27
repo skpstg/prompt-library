@@ -24,9 +24,9 @@ done
 # Model-invocable.
 ! grep -qF "disable-model-invocation" "$SKILL" || fail "skill must be model-invocable"
 
-# No assumptions: ask with the question tool and wait.
+# No assumptions: follow the decision rules; ask with the question tool and wait.
 has "$SKILL" "(../_shared/writing-rules.md)"
-has "$SKILL" "Never make a decision yourself"
+has "$SKILL" "(../_shared/decisions.md)"
 has "$SKILL" "AskUserQuestion"
 
 # Scope: the branch since main plus uncommitted and untracked changes, and the plan if there is one.

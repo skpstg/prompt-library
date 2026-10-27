@@ -9,7 +9,7 @@ These apply to every project unless that project's own instructions explicitly o
 - If evidence is missing or conflicting on anything — big or small — HALT and ask the user rather than guess or fill the gap with an assumption.
 - Once you have sufficient evidence, classify the decision before acting on it:
   - **Cheap + reversible** (naming, formatting, which existing helper/pattern to reuse, ordering of independent steps): proceed on the evidence, no separate approval step needed.
-  - **Expensive, hard to reverse, or architecturally load-bearing** (schema/API/contract changes, new dependencies, deleting anything, touching shared/external/prod state): HALT and ask first before acting, even at high confidence and even with solid evidence in hand.
+  - **Expensive, hard to reverse, or architecturally load-bearing** (requirements, scope or acceptance criteria; schema/API/contract changes, new dependencies, deleting anything, touching shared/external/prod state): HALT and ask first before acting, even at high confidence and even with solid evidence in hand.
 - State the rationale for every non-cheap decision in chat before acting, and repeat it in the commit message body — not just visible in the diff.
 
 ## 2. Comprehension Before Action

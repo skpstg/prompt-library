@@ -21,9 +21,9 @@ metadata:
 
 - Follow the "No assumptions" and "Certainty" rules in the
   [writing rules](../_shared/writing-rules.md).
-- Never make a decision yourself. When something about the scope is unclear, stop and ask with your
-  ask-the-user tool (`AskUserQuestion` in Claude Code) and wait for the answer. Doubts about the
-  code's intent are `[Question]` findings for the author.
+- Follow the [decision rules](../_shared/decisions.md). When something about the scope is unclear,
+  stop and ask with your ask-the-user tool (`AskUserQuestion` in Claude Code) and wait for the
+  answer. Doubts about the code's intent are `[Question]` findings for the author.
 - Review against the [code rules](../_shared/code-rules.md) that implement-change follows.
   Do not add rules of your own.
 - Report in the chat. If the change has a folder in the [workspace layout](../_shared/workspace.md),

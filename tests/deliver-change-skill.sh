@@ -21,9 +21,9 @@ done
 # Model-invocable.
 ! grep -qF "disable-model-invocation" "$SKILL" || fail "skill must be model-invocable"
 
-# No assumptions: ask with the question tool and wait.
+# No assumptions: follow the decision rules; ask with the question tool and wait.
 has "$SKILL" "(../_shared/writing-rules.md)"
-has "$SKILL" "Never make a decision yourself"
+has "$SKILL" "(../_shared/decisions.md)"
 has "$SKILL" "AskUserQuestion"
 
 # Starts only from an approved plan and, for a web app change, an approved test plan.
