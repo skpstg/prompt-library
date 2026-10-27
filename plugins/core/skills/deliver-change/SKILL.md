@@ -25,7 +25,7 @@ metadata:
   [writing rules](../_shared/writing-rules.md).
 - Follow the [decision rules](../_shared/decisions.md). The plan, the approved test plan and these
   rules settle the loop. For any other choice on the ask list, ask with your ask-the-user tool
-  (`AskUserQuestion` in Claude Code, `askQuestions` in GitHub Copilot) and wait. When a stage
+  (`AskUserQuestion` in Claude Code) and wait. When a stage
   returns a Question block, ask the user, record the answer in the plan's `## Decisions`, and give
   it back to that stage.
 - Only these go back to the implementer without the user: failed scenarios and `[Blocker]`

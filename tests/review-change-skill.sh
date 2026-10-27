@@ -91,7 +91,7 @@ has "$SKILL" "Write no other file"
 has "$SKILL" "Do not change code"
 has "$SKILL" "Do not commit"
 
-# Listed in the README, with what Copilot users copy.
+# Listed in the README.
 has "$ROOT/README.md" "review-change"
 ! grep -qF "review-change-reviewer" "$ROOT/README.md" || fail "README must not mention the removed subagent"
 

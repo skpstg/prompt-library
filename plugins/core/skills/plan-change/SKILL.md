@@ -24,7 +24,7 @@ metadata:
   the direction of the fix or design, which approach, and how to test it. Ask about each of them
   even when there is only one option or you are confident. Present the options with evidence and
   trade-offs, mark the one you recommend and why, and ask with your ask-the-user tool
-  (`AskUserQuestion` in Claude Code, `askQuestions` in Github Copilot). Wait for the answer.
+  (`AskUserQuestion` in Claude Code). Wait for the answer.
 - If anything is unclear or in doubt at any step, stop and ask before continuing.
 - Tests come first. Do not discuss code changes until the user approves the stories and tests.
 - Always plan to refactor only after the tests that protect existing behaviour and the tests for the new behaviour

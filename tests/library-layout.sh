@@ -68,6 +68,8 @@ grep -qF "requirements, scope or acceptance" "$ROOT/instructions/base/general.md
 grep -qF "ai-workspace/context/README.md" "$ROOT/instructions/base/general.md" || fail "general.md must name ai-workspace/context/"
 grep -qF "ai-workspace/" "$ROOT/README.md" || fail "README.md must describe ai-workspace/"
 grep -qF "skills/_shared/" "$ROOT/CONTRIBUTING.md" || fail "CONTRIBUTING.md does not say where shared files go"
-grep -qF "plus \`_shared/\`" "$ROOT/README.md" || fail "README.md must tell Copilot users to copy _shared/"
+# Claude Code is the only supported runtime: no Copilot copy instructions or Copilot-only tool names.
+! grep -qF "GitHub Copilot" "$ROOT/README.md" || fail "README.md still has Copilot instructions"
+! grep -rqF "askQuestions" "$ROOT/plugins/core/skills" || fail "a skill still names the Copilot question tool"
 
 echo PASS
