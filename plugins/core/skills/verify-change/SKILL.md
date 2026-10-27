@@ -23,7 +23,7 @@ metadata:
 - Follow the "No assumptions" and "Certainty" rules in the
   [writing rules](../_shared/writing-rules.md).
 - Follow the [decision rules](../_shared/decisions.md). When something is unclear or you would have
-  to make a choice they do not settle, stop and ask with your ask-the-user tool
+  to make a choice the decision rules do not settle, stop and ask with your ask-the-user tool
   (`AskUserQuestion` in Claude Code) and wait for the answer.
 - Run only the scenarios in the test plan. Do not explore beyond them.
 - Test only through a browser tool: Playwright CLI (`playwright-cli`) or `agent-browser`. Do not

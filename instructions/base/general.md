@@ -7,7 +7,7 @@ These apply to every project unless that project's own instructions explicitly o
 - Every decision must rest on concrete evidence — existing code, tests, observed runtime behavior, docs, or explicit user instruction. Never guess. This applies to every decision, no matter how small — there is no low-stakes exception to the evidence requirement.
 - Evidence quality, highest trust first: (1) observed behavior / passing tests, (2) current code, (3) the user's direct statement, (4) docs, (5) comments/docstrings — these may be stale, verify before trusting.
 - If evidence is missing or conflicting on anything — big or small — HALT and ask the user rather than guess or fill the gap with an assumption.
-- Once you have sufficient evidence, classify the decision before acting on it:
+- Once you have sufficient evidence, classify the decision before acting on it. The prompt library's [decision rules](plugins/core/skills/_shared/decisions.md) say exactly which choices you ask about and which you take yourself; where they differ from this summary, they win:
   - **Cheap + reversible** (naming, formatting, which existing helper/pattern to reuse, ordering of independent steps): proceed on the evidence, no separate approval step needed.
   - **Expensive, hard to reverse, or architecturally load-bearing** (requirements, scope or acceptance criteria; schema/API/contract changes, new dependencies, deleting anything, touching shared/external/prod state): HALT and ask first before acting, even at high confidence and even with solid evidence in hand.
 - State the rationale for every non-cheap decision in chat before acting, and repeat it in the commit message body — not just visible in the diff.
