@@ -1,6 +1,6 @@
 ---
 name: deliver-change
-description: Deliver an approved plan end to end. Gets the browser test plan approved before any code changes, then loops implement-change (test first), verify-change (in a real browser) and review-change, sending failed scenarios and review Blockers back to the implementer, until the verifier and the reviewer both pass or 3 rounds are used, then hands to the user. Asks the user every decision. Records a delivery log in the change folder. Does not commit. Use when asked to deliver, build and verify, or take an approved plan to done. In Claude Code, /core:deliver-change-bg runs the same loop in the background.
+description: Deliver an approved plan end to end. Gets the browser test plan approved before any code changes, then loops implement-change (test first), verify-change (in a real browser) and review-change, sending failed scenarios and review Blockers back to the implementer, until the verifier and the reviewer both pass or 3 rounds are used, then hands to the user. Asks the user about each choice that is theirs. Records a delivery log in the change folder. Does not commit. Use when asked to deliver, build and verify, or take an approved plan to done. In Claude Code, /core:deliver-change-bg runs the same loop in the background.
 metadata:
   owner: skpstg
   status: draft
@@ -23,10 +23,11 @@ metadata:
 
 - Follow the "No assumptions" and "Certainty" rules in the
   [writing rules](../_shared/writing-rules.md).
-- Never make a decision yourself. The plan, the approved test plan and these rules settle the loop.
-  For anything else, ask with your ask-the-user tool (`AskUserQuestion` in Claude Code,
-  `askQuestions` in GitHub Copilot) and wait. When a stage returns a Question block, ask the user,
-  record the answer in the plan's `## Decisions`, and give it back to that stage.
+- Follow the [decision rules](../_shared/decisions.md). The plan, the approved test plan and these
+  rules settle the loop. For any other choice on the ask list, ask with your ask-the-user tool
+  (`AskUserQuestion` in Claude Code, `askQuestions` in GitHub Copilot) and wait. When a stage
+  returns a Question block, ask the user, record the answer in the plan's `## Decisions`, and give
+  it back to that stage.
 - Only these go back to the implementer without the user: failed scenarios and `[Blocker]`
   findings. Ask the user about each `[Question]`; if the answer needs a change, it goes back too.
   Each `[Suggestion]` and `[Nit]` goes in the Delivery log for the user to decide.

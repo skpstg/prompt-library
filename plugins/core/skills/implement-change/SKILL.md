@@ -1,6 +1,6 @@
 ---
 name: implement-change
-description: Implement an approved plan from ai-workspace/changes/<change>/plan.md, test first. Adds the tests that protect existing behaviour and sees them pass, adds the new tests and sees them fail for the stated reason, then changes the code one plan step at a time under checkable code rules. Runs every static check and test the repo has. Fixes feedback items (a failed verify-change scenario or a review-change [Blocker]) the same way: a test that reproduces it first. Never assumes; asks the user and records each new decision in the plan. Does not commit. Use when asked to implement, build or fix something that has an approved plan, or to fix verifier or reviewer feedback on it.
+description: Implement an approved plan from ai-workspace/changes/<change>/plan.md, test first. Adds the tests that protect existing behaviour and sees them pass, adds the new tests and sees them fail for the stated reason, then changes the code one plan step at a time under checkable code rules. Runs every static check and test the repo has. Fixes feedback items (a failed verify-change scenario or a review-change [Blocker]) the same way: a test that reproduces it first. Never assumes; asks the user about any choice the plan and the code's conventions do not settle and records the answer in the plan. Does not commit. Use when asked to implement, build or fix something that has an approved plan, or to fix verifier or reviewer feedback on it.
 metadata:
   owner: skpstg
   status: draft
@@ -20,10 +20,10 @@ metadata:
 
 - Follow the "No assumptions" and "Certainty" rules in the
   [writing rules](../_shared/writing-rules.md).
-- Never make a decision yourself. While the plan answers everything, keep going. When you would
-  have to assume something or choose between options the plan does not decide, stop and ask with
-  your ask-the-user tool (`AskUserQuestion` in Claude Code). Present the options with evidence,
-  mark the one you recommend and why, and wait for the answer.
+- Follow the [decision rules](../_shared/decisions.md). While the plan or an existing convention
+  answers a choice, keep going. When you would have to assume something or choose between options
+  they do not settle, stop and ask with your ask-the-user tool (`AskUserQuestion` in Claude Code).
+  Present the options with evidence, mark the one you recommend and why, and wait for the answer.
 - Change only what the plan's Steps name. Every changed line follows the [code rules](../_shared/code-rules.md).
 - Never edit, skip or loosen a test to make it pass, unless the plan lists it under "Existing tests
   to update".
@@ -96,7 +96,7 @@ plan says, or the work needs a file, behaviour or choice the plan does not cover
 
 ## Known failure modes
 
-- Treating a small choice, like a name, an error type or where a helper goes, as not a decision. If
-  neither the plan nor an existing convention settles it, ask.
+- Choosing a name, an error type or where a helper goes when neither the plan nor an existing
+  convention settles it. Ask.
 - Making a failing test pass by changing the test instead of the code.
 - Cleaning up code next to the change. It is out of scope unless the plan includes it.
