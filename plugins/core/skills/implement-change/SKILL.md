@@ -65,7 +65,7 @@ Follow the plan's Steps in order. After each step, run the tests it names and th
    your change broke; if the fix is not in the plan, re-plan.
 6. **Report:** the base commit; per plan step, the files changed and each test's failing and then
    passing output; the result of every check; every re-plan and the decision recorded; anything
-   you noticed but did not change. Under "Choices from conventions", list
+   you noticed but did not change; and, under "Conventions followed", one line per choice:
    each choice you took from a convention, with the file you followed, so the user can overrule it.
    Do not commit. Tell the user the change is ready for them to review and commit.
 

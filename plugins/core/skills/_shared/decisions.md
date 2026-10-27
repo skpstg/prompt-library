@@ -7,8 +7,7 @@ nor decide what is theirs.
 ## Ask the user
 
 Ask about each of these, even when there is only one option or you are confident, unless the
-approved plan already decides it. Plan approval does not cover the last item: it never
-authorises an outward action. Ask as the writing rules say, and wait for the answer.
+approved plan already decides it. Ask as the writing rules say, and wait for the answer.
 
 - What the problem is, what "done" means, what is out of scope.
 - Which behaviour changes and which must stay.
@@ -18,7 +17,7 @@ authorises an outward action. Ask as the writing rules say, and wait for the ans
 - A new dependency, a deletion, or any touch of shared, external or production state.
 - Anything the plan or an existing convention does not settle.
 - Anything that leaves this session: a commit, push, pull request, comment or message to other
-  people.
+  people. Plan approval never covers this; it never authorises an outward action.
 
 ## Decide yourself
 

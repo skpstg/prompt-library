@@ -35,7 +35,7 @@ has "$WF" 'ai-workspace/changes/${change}'
 has "$WF" "round-<N>/verification.md"
 
 # The result carries the choices agents took from a convention, so the user can overrule them.
-has "$WF" "conventionChoices"
+has "$WF" "conventionChoices: [...new Set(conventionChoices)]"
 
 # Same loop rules: 3 shared rounds, Blockers only, whole test plan after a fix.
 has "$WF" "MAX_ROUNDS = 3"
