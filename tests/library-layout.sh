@@ -49,10 +49,15 @@ for skill in map-codebase update-codebase-docs plan-change implement-change veri
   grep -qF "(../_shared/workspace.md)" "$ROOT/plugins/core/skills/$skill/SKILL.md" || fail "$skill must link the workspace layout"
 done
 # One decision rule says what an agent asks the user and what it decides itself. The lifecycle skills
-# link it, none says the agent never decides, and the always-on rules and the README agree with it.
+# link it, none says the agent may decide anything or asks only when unsure, and the always-on rules
+# and the README agree with it. These are string checks: they pin the wording, and the evals under
+# plugins/core/evals/ show an agent follows it.
 DECISIONS="$ROOT/plugins/core/skills/_shared/decisions.md"
 for text in "## Ask the user" "## Decide yourself" "## When both apply" "even when there is only one option" \
-            "commit, push, pull request" "existing convention" "small local edit"; do
+            "an API, a schema" "A new dependency, a deletion" "shared, external or production" \
+            "leaves this session" "commit, push, pull request" "Plan approval does not cover" \
+            "the plan or an existing convention" "small local edit" "so the user can overrule you" \
+            "If a choice fits both lists, or you cannot tell which it fits, ask"; do
   grep -qF -- "$text" "$DECISIONS" || fail "$DECISIONS does not contain: $text"
 done
 for skill in plan-change implement-change verify-change review-change deliver-change; do
@@ -61,15 +66,25 @@ done
 for text in "Never make a decision yourself" "every decision" "asks before any decision"; do
   ! grep -rqF "$text" "$ROOT/plugins/core/skills" "$ROOT/README.md" || fail "a skill or the README still says: $text"
 done
+! grep -rnEi 'decide (anything|yourself)|only if you (feel )?unsure' "$ROOT/plugins/core/skills" "$ROOT/README.md" \
+  --include=SKILL.md --include=README.md | grep -v '_shared/decisions.md' \
+  || fail "a skill or the README lets the agent decide by feel instead of linking the decision rules"
 grep -qF "requirements, scope or acceptance" "$ROOT/instructions/base/general.md" \
   || fail "general.md must put requirements, scope and acceptance on the ask-first list"
+grep -qF "(plugins/core/skills/_shared/decisions.md)" "$ROOT/instructions/base/general.md" \
+  || fail "general.md must point to the decision rules"
+# The result of a delivery names the choices the agent took from a convention.
+grep -qF "choice you took from a convention" "$ROOT/plugins/core/skills/deliver-change/SKILL.md" \
+  || fail "deliver-change's delivery log must record choices taken from a convention"
 ! grep -rnE '(^|[ `(])(docs|plans)/' "$ROOT/plugins/core/skills" "$ROOT/plugins/core/workflows" "$ROOT/plugins/core/hooks" \
   || fail "a skill, workflow or hook still names docs/ or plans/"
 grep -qF "ai-workspace/context/README.md" "$ROOT/instructions/base/general.md" || fail "general.md must name ai-workspace/context/"
 grep -qF "ai-workspace/" "$ROOT/README.md" || fail "README.md must describe ai-workspace/"
 grep -qF "skills/_shared/" "$ROOT/CONTRIBUTING.md" || fail "CONTRIBUTING.md does not say where shared files go"
 # Claude Code is the only supported runtime: no Copilot copy instructions or Copilot-only tool names.
-! grep -qF "GitHub Copilot" "$ROOT/README.md" || fail "README.md still has Copilot instructions"
+! grep -qF "GitHub Copilot" "$ROOT/README.md" "$ROOT/.claude-plugin/marketplace.json" || fail "README.md or marketplace.json still has Copilot instructions"
+! grep -qiF "Copilot surface" "$ROOT/CONTRIBUTING.md" || fail "CONTRIBUTING.md still says skills work in Copilot"
+! grep -qiF "required by Copilot" "$ROOT/templates/skill/SKILL.md" || fail "the skill template still says Copilot requires fields"
 ! grep -rqF "askQuestions" "$ROOT/plugins/core/skills" || fail "a skill still names the Copilot question tool"
 
 echo PASS

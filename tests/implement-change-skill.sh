@@ -62,6 +62,9 @@ done
 # Runs every static check and test the repo has before handing back.
 has "$SKILL" "every static check and test the repo has"
 
+# The report names each choice taken from a convention, with the file followed, so the user can overrule it.
+has "$SKILL" "each choice you took from a convention, with the file you followed"
+
 # The user commits.
 has "$SKILL" "Do not commit"
 

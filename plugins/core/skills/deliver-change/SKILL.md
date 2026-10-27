@@ -25,9 +25,8 @@ metadata:
   [writing rules](../_shared/writing-rules.md).
 - Follow the [decision rules](../_shared/decisions.md). The plan, the approved test plan and these
   rules settle the loop. For any other choice on the ask list, ask with your ask-the-user tool
-  (`AskUserQuestion` in Claude Code) and wait. When a stage
-  returns a Question block, ask the user, record the answer in the plan's `## Decisions`, and give
-  it back to that stage.
+  (`AskUserQuestion` in Claude Code) and wait. When a stage returns a Question block, ask the user,
+  record the answer in the plan's `## Decisions`, and give it back to that stage.
 - Only these go back to the implementer without the user: failed scenarios and `[Blocker]`
   findings. Ask the user about each `[Question]`; if the answer needs a change, it goes back too.
   Each `[Suggestion]` and `[Nit]` goes in the Delivery log for the user to decide.
@@ -73,6 +72,7 @@ Browser verification: test-plan.md | not applicable: <reason>
 - Verifier: round-<N>/verification.md: <passed, failed and blocked counts; each failure in one line>
 - Reviewer: round-<N>/review.md: <verdict; each [Blocker] in one line>
 - Fixed: <each feedback item: the test that reproduces it, the files changed>
+- Conventions followed: <each choice you took from a convention, with the file you followed>
 
 ## Result
 <Passed in round <n> | Handed to the user after 3 rounds: what still fails and why>
