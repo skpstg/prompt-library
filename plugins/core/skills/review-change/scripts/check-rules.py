@@ -108,8 +108,6 @@ def check(repo, base):
         s = content.strip()
         if re.search(r"except\s*:\s*pass", s) or re.search(r"catch\s*\([^)]*\)\s*\{\s*\}", s):
             findings.append(f"{path}:{ln}: [Blocker] error swallowing (empty catch/except: pass)")
-        if re.search(r"catch\s*\([^)]*\)\s*\{\s*\}", s):
-            pass
 
     # Rule 14: nesting depth > 2 (indentation >= 12 spaces)
     for path, ln, content in added:
@@ -171,9 +169,9 @@ def main():
     findings = check(repo, base)
     if findings:
         for f in findings:
-            print(f)
+            sys.stdout.write(f + "\n")
         sys.exit(1)
-    print("No mechanical blockers found.")
+    sys.stdout.write("No mechanical blockers found.\n")
     sys.exit(0)
 
 
