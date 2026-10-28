@@ -19,10 +19,10 @@ metadata:
 
 - Follow the "No assumptions" and "Certainty" rules in the
   [writing rules](../_shared/writing-rules.md) for every fact in the plan.
-- Follow the [decision rules](../_shared/decisions.md). In this skill the user decides everything
-  on its ask list, plus the direction of the fix or design and how to test it. Ask about each of
-  them even when there is only one option or you are confident. Present the options with evidence and
-  trade-offs, mark the one you recommend and why, and ask with your ask-the-user tool
+- Follow the [decision rules](../_shared/decisions.md): decide only what they say is yours; ask about
+  everything else. In this skill the user also decides the direction of the fix or design and how
+  to test it. Ask about each of them even when there is only one option or you are confident.
+  Present the options with evidence and trade-offs, mark the one you recommend and why, and ask with your ask-the-user tool
   (`AskUserQuestion` in Claude Code). Wait for the answer.
 - If anything is unclear or in doubt at any step, stop and ask before continuing.
 - Tests come first. Do not discuss code changes until the user approves the stories and tests.

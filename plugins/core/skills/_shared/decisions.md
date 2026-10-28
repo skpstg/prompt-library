@@ -14,7 +14,9 @@ approved plan already decides it. Ask as the writing rules say, and wait for the
 - Which approach, when more than one is viable.
 - A change to something others rely on: an API, a schema, a message format, a config key, a public
   interface.
-- A new dependency, a deletion, or any touch of shared, external or production state.
+- A new dependency, a deletion, or any touch of shared, external or production state. The plan
+  decides these only when it names the specific deletion, dependency or state change; a general
+  line such as "clean up unused packages" does not.
 - Anything the plan or an existing convention does not settle.
 - Anything that leaves this session: a commit, push, pull request, comment or message to other
   people. Plan approval never covers this; it never authorises an outward action.
@@ -23,13 +25,18 @@ approved plan already decides it. Ask as the writing rules say, and wait for the
 
 A choice is yours only when both are true:
 
-1. The plan or an existing convention settles it. Name the plan line or the file you followed.
+1. The plan or an existing convention settles it. Name the plan line or file you followed.
 2. Undoing it is a small local edit.
 
+What counts as an existing convention and as a small local edit is left to your judgment; when
+unsure, ask.
+
 For example: a name that follows the surrounding style, which existing helper to reuse, where a test
-or helper lives, the order of independent steps, formatting a tool enforces. Say in your report which
+or helper lives, formatting a tool enforces. Say in your report which
 evidence you followed, so the user can overrule you.
 
 ## When both apply
 
 If a choice fits both lists, or you cannot tell which it fits, ask.
+
+general.md section 1 is the same rule, written for repos that do not have this file.

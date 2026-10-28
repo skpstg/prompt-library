@@ -62,6 +62,7 @@ for text in "## Ask the user" "## Decide yourself" "## When both apply" "even wh
 done
 for skill in plan-change implement-change verify-change review-change deliver-change; do
   grep -qF "(../_shared/decisions.md)" "$ROOT/plugins/core/skills/$skill/SKILL.md" || fail "$skill must link the decision rules"
+  grep -qF "decide only what they say is yours; ask about" "$ROOT/plugins/core/skills/$skill/SKILL.md" || fail "$skill must use the one-sentence decision rule"
 done
 for text in "Never make a decision yourself" "every decision" "asks before any decision"; do
   ! grep -rqF "$text" "$ROOT/plugins/core/skills" "$ROOT/README.md" || fail "a skill or the README still says: $text"
@@ -77,6 +78,22 @@ for text in "the plan or an existing convention settles it" "undoing it is a sma
             "which approach" "leaves this session"; do
   grep -qF -- "$text" "$ROOT/instructions/base/general.md" || fail "general.md does not contain: $text"
 done
+# An approved plan decides a deletion, a dependency or a state change only when it names that specific one.
+for f in "$DECISIONS" "$ROOT/instructions/base/general.md"; do
+  grep -qF "names the specific deletion, dependency or state change" "$f" || fail "$f must require the plan to name the specific deletion, dependency or state change"
+  ! grep -qF "order of independent steps" "$f" && ! grep -qF "ordering of independent steps" "$f" || fail "$f still lists step order as the agent's choice"
+done
+# The multi-agent team line is an explicit exception to the ask-first rule.
+grep -qF "exception to the ask-first rule in section 1" "$ROOT/instructions/base/general.md" || fail "general.md must name standing up a team as an exception to section 1"
+# general.md and decisions.md carry the same rule: shared phrases appear in both, and decisions.md says so.
+for text in "the plan or an existing convention" "small local edit" "the plan line or file you followed" \
+            "even when there is only one option" "names the specific deletion, dependency or state change" "Plan approval never covers"; do
+  for f in "$DECISIONS" "$ROOT/instructions/base/general.md"; do
+    grep -qF -- "$text" "$f" || fail "$f does not contain the shared phrase: $text"
+  done
+done
+grep -qF "general.md section 1 is the same rule" "$DECISIONS" || fail "decisions.md must say general.md section 1 is the same rule"
+grep -qF "left to your judgment" "$DECISIONS" || fail "decisions.md must say what counts as a convention and a small edit is left to judgment"
 # The result of a delivery names the choices the agent took from a convention.
 grep -qF "choice you took from a convention" "$ROOT/plugins/core/skills/deliver-change/SKILL.md" \
   || fail "deliver-change's delivery log must record choices taken from a convention"

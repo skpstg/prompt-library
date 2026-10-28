@@ -19,21 +19,24 @@ const answers = args.answers || []
 const DIR = `ai-workspace/changes/${change}`
 const PLAN = `${DIR}/plan.md`
 const TEST_PLAN = `${DIR}/test-plan.md`
-const CANNOT_ASK = 'You cannot ask the user. Where a skill says to ask, follow the Question block rule in its writing rules instead: stop and return status "question" with the Question block. Do not commit. In conventionChoices, list each choice you took from a convention, with the file you followed. In docsFacts, list each verified, non-obvious fact about the codebase that ai-workspace/context/ is missing or gets wrong, with its evidence.'
+const CANNOT_ASK = 'You cannot ask the user. Where a skill says to ask, follow the Question block rule in its writing rules instead: stop and return status "question" with the Question block. Do not commit. In docsFacts, list each verified, non-obvious fact about the codebase that ai-workspace/context/ is missing or gets wrong, with its evidence.'
 
 const STAGE_FIELDS = {
   status: { type: 'string', enum: ['done', 'question'] },
   question: { type: 'string', description: 'The Question block, when status is question' },
   summary: { type: 'string' },
   docsFacts: { type: 'array', items: { type: 'string' } },
-  conventionChoices: { type: 'array', items: { type: 'string' }, description: 'Each choice taken from a convention, with the file followed' },
 }
-const stageSchema = (fields) => ({
+const stageSchema = (fields, required = []) => ({
   type: 'object',
-  required: ['status', 'summary', 'docsFacts'],
+  required: ['status', 'summary', 'docsFacts', ...required],
   properties: { ...STAGE_FIELDS, ...fields },
 })
 const STAGE = stageSchema({})
+const IMPLEMENT = stageSchema(
+  { conventionChoices: { type: 'array', items: { type: 'string' }, description: 'Each choice taken from a convention, with the file followed' } },
+  ['conventionChoices'],
+)
 const SETUP = stageSchema({
   testerText: { type: 'string' },
   reviewerText: { type: 'string' },
@@ -92,7 +95,6 @@ class Stop {
 const rounds = []
 const facts = []
 const openForUser = []
-const conventionChoices = []
 let asked = 0
 
 const list = (items) => items.map((item) => `- ${item}`).join('\n')
@@ -115,7 +117,6 @@ async function stage(task, phaseTitle, schema) {
   }
   if (!result) throw new Stop({ status: 'failed', reason: `A ${phaseTitle} agent returned nothing.`, rounds })
   facts.push(...result.docsFacts)
-  conventionChoices.push(...(result.conventionChoices || []))
   return result
 }
 
@@ -166,7 +167,7 @@ async function finish(status, stillFailing) {
   if (facts.length) {
     await stage(`If ai-workspace/context/README.md exists, use the Skill tool to run core:update-codebase-docs with these facts found during this run. Otherwise return them in the summary.\n\n${list(facts)}`, 'Docs', STAGE)
   }
-  return { status, rounds, stillFailing, openForUser: [...new Set(openForUser)], conventionChoices: [...new Set(conventionChoices)] }
+  return { status, rounds, stillFailing, openForUser: [...new Set(openForUser)] }
 }
 
 try {
@@ -179,7 +180,9 @@ try {
     const implementTask = round === 0
       ? `Use the Skill tool to run core:implement-change for ${PLAN}.`
       : `Use the Skill tool to run core:implement-change for ${PLAN}, following its Feedback items section for these items:\n${list(items)}`
-    log.implement = (await stage(implementTask, 'Implement', STAGE)).summary
+    const implemented = await stage(`${implementTask} In conventionChoices, list each choice you took from a convention, with the file you followed.`, 'Implement', IMPLEMENT)
+    log.implement = implemented.summary
+    log.conventionChoices = implemented.conventionChoices
     items = web ? await verify(setup, log) : []
     if (!items.length) {
       phase('Review')

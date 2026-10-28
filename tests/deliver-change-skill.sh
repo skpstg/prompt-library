@@ -59,5 +59,8 @@ has "$SKILL" "## Decisions"
 # Records the outcome in the plan and never commits.
 has "$SKILL" "delivery-log.md"
 has "$SKILL" "Do not commit"
+# The background run puts each round's conventionChoices where the foreground run does.
+has "$SKILL" "conventionChoices"
+has "$SKILL" "\"Conventions followed\" line"
 
 echo PASS

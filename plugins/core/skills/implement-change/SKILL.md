@@ -20,10 +20,10 @@ metadata:
 
 - Follow the "No assumptions" and "Certainty" rules in the
   [writing rules](../_shared/writing-rules.md).
-- Follow the [decision rules](../_shared/decisions.md). While the plan or an existing convention
-  answers a choice, keep going. When you would have to assume something or choose between options
-  they do not settle, stop and ask with your ask-the-user tool (`AskUserQuestion` in Claude Code).
-  Present the options with evidence, mark the one you recommend and why, and wait for the answer.
+- Follow the [decision rules](../_shared/decisions.md): decide only what they say is yours; ask about
+  everything else with
+  your ask-the-user tool (`AskUserQuestion` in Claude Code). Present the options with evidence,
+  mark the one you recommend and why, and wait for the answer.
 - Change only what the plan's Steps name. Every changed line follows the [code rules](../_shared/code-rules.md).
 - Never edit, skip or loosen a test to make it pass, unless the plan lists it under "Existing tests
   to update".
@@ -65,8 +65,8 @@ Follow the plan's Steps in order. After each step, run the tests it names and th
    your change broke; if the fix is not in the plan, re-plan.
 6. **Report:** the base commit; per plan step, the files changed and each test's failing and then
    passing output; the result of every check; every re-plan and the decision recorded; anything
-   you noticed but did not change; and, under "Conventions followed", one line per choice:
-   each choice you took from a convention, with the file you followed, so the user can overrule it.
+   you noticed but did not change; and, under "Conventions followed", one line per
+   convention followed, with the file you followed, so the user can overrule it.
    Do not commit. Tell the user the change is ready for them to review and commit.
 
 ## Feedback items
