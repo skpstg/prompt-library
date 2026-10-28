@@ -32,6 +32,8 @@ metadata:
 
 ## Steps
 
+0. **Deterministic check.** Run `plugins/core/skills/review-change/scripts/check-rules.py <base>` before any LLM delegation. If it exits non-zero, report its findings as blockers and stop; do not delegate.
+
 1. **Find the changes.** Find the repo's default branch (ask if unsure) and its base:
    `git merge-base <default branch> HEAD`. The changes are `git diff <base>`, which covers commits
    on the branch and uncommitted changes, plus untracked files from
