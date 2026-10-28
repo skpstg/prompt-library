@@ -104,6 +104,7 @@ grep -qF "ai-workspace/" "$ROOT/README.md" || fail "README.md must describe ai-w
 grep -qF "skills/_shared/" "$ROOT/CONTRIBUTING.md" || fail "CONTRIBUTING.md does not say where shared files go"
 # Claude Code is the only supported runtime: no Copilot copy instructions or Copilot-only tool names.
 ! grep -qF "GitHub Copilot" "$ROOT/README.md" "$ROOT/.claude-plugin/marketplace.json" || fail "README.md or marketplace.json still has Copilot instructions"
+! grep -rqiF "copilot" "$ROOT/README.md" "$ROOT/plugins/ai-dlc" || fail "README.md or the ai-dlc pack still mentions Copilot"
 ! grep -qiF "Copilot surface" "$ROOT/CONTRIBUTING.md" || fail "CONTRIBUTING.md still says skills work in Copilot"
 ! grep -qiF "required by Copilot" "$ROOT/templates/skill/SKILL.md" || fail "the skill template still says Copilot requires fields"
 ! grep -rqF "askQuestions" "$ROOT/plugins/core/skills" || fail "a skill still names the Copilot question tool"
