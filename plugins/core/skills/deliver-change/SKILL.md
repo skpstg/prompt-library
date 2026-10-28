@@ -23,9 +23,10 @@ metadata:
 
 - Follow the "No assumptions" and "Certainty" rules in the
   [writing rules](../_shared/writing-rules.md).
-- Follow the [decision rules](../_shared/decisions.md). The plan, the approved test plan and these
-  rules settle the loop. For any other choice on the ask list, ask with your ask-the-user tool
-  (`AskUserQuestion` in Claude Code) and wait. When a stage returns a Question block, ask the user,
+- Follow the [decision rules](../_shared/decisions.md): decide only what they say is yours; ask about
+  everything else. The plan, the approved test plan and these
+  rules settle the loop. Ask with your ask-the-user tool (`AskUserQuestion` in Claude Code) and
+  wait. When a stage returns a Question block, ask the user,
   record the answer in the plan's `## Decisions`, and give it back to that stage.
 - Only these go back to the implementer without the user: failed scenarios and `[Blocker]`
   findings. Ask the user about each `[Question]`; if the answer needs a change, it goes back too.
@@ -91,7 +92,8 @@ user, so all questions come before it starts or stop it.
 3. When it returns `status: 'question'`, ask the user its Question block with your ask-the-user
    tool and record the answer in the plan's `## Decisions`. Then relaunch the same run with the
    same `args` and the answer added to the end of `answers`. Finished agents are reused.
-4. When it returns `passed` or `handed off`, write its rounds into the Delivery log. Then do
+4. When it returns `passed` or `handed off`, write its rounds into the Delivery log, each round's `conventionChoices` on that round's
+   "Conventions followed" line. Then do
    verify-change step 7's clean-up: stop the app, delete the login state and the working folder,
    and record how to run the app. Report as in step 5.
 

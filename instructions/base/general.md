@@ -8,8 +8,15 @@ These apply to every project unless that project's own instructions explicitly o
 - Evidence quality, highest trust first: (1) observed behavior / passing tests, (2) current code, (3) the user's direct statement, (4) docs, (5) comments/docstrings — these may be stale, verify before trusting.
 - If evidence is missing or conflicting on anything — big or small — HALT and ask the user rather than guess or fill the gap with an assumption.
 - Once you have sufficient evidence, classify the decision before acting on it:
-  - **Cheap + reversible**: a choice is yours only when the plan or an existing convention settles it AND undoing it is a small local edit (naming that follows the surrounding style, which existing helper to reuse, ordering of independent steps, formatting a tool enforces). Proceed, and name the plan line or file you followed so the user can overrule you. If it also fits the list below, or you cannot tell, ask.
-  - **Everything else — HALT and ask first**, even at high confidence, even with only one option and solid evidence in hand, unless the approved plan already decides it: requirements, scope or acceptance criteria; which behaviour changes and which must stay; which approach, when more than one is viable; schema/API/contract changes; new dependencies, deleting anything, touching shared/external/prod state; anything the plan or an existing convention does not settle. Anything that leaves this session (a commit, push, pull request, comment or message to other people) is always asked, even if the plan is approved.
+  - **Cheap + reversible**: a choice is yours only when the plan or an existing convention settles it AND undoing it is a small local edit (naming that follows the surrounding style, which existing helper to reuse, formatting a tool enforces). What counts as a convention and as a small edit is left to your judgment; when unsure, ask. Proceed, and name the plan line or file you followed so the user can overrule you. If it also fits the list below, or you cannot tell, ask.
+  - **Everything else — HALT and ask first**, even when there is only one option and you are confident with solid evidence in hand, unless the approved plan already decides it. Ask about:
+    - requirements, scope or acceptance criteria;
+    - which behaviour changes and which must stay;
+    - which approach, when more than one is viable;
+    - schema/API/contract changes: anything others rely on;
+    - a new dependency, a deletion, or touching shared, external or production state (the plan decides these only when it names the specific deletion, dependency or state change; a general line such as "clean up unused packages" does not);
+    - anything the plan or an existing convention does not settle.
+  - **Anything that leaves this session** (a commit, push, pull request, comment or message to other people) is always asked. Plan approval never covers this; it never authorises an outward action.
 - State the rationale for every non-cheap decision in chat before acting, and repeat it in the commit message body — not just visible in the diff.
 
 ## 2. Comprehension Before Action
@@ -26,7 +33,7 @@ Simulate a real engineering team with subagents instead of doing everything in o
 - **Developer(s)** — one implementation agent per unit of work; split by domain (backend/frontend/infra/etc.) only when the task genuinely spans domains. A single-file fix gets one developer, not a fabricated team.
 - **Reviewer** — an independent agent that did NOT write the code reviews it. Self-review is never sufficient for a non-trivial change.
 - **QA** — a separate independent agent verifies the result against acceptance criteria (runs tests, exercises the feature) rather than trusting the developer's or reviewer's word.
-- Standing up a multi-agent team is a non-cheap decision — state the rationale in chat before acting (per §1) and proceed without waiting for approval.
+- Standing up a multi-agent team is an exception to the ask-first rule in section 1: state the rationale in chat before acting and proceed without waiting for approval.
 
 ## 4. Verification, Testing, and Git Discipline
 
