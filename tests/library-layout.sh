@@ -105,6 +105,7 @@ grep -qF "skills/_shared/" "$ROOT/CONTRIBUTING.md" || fail "CONTRIBUTING.md does
 # Claude Code is the only supported runtime: no Copilot copy instructions or Copilot-only tool names.
 ! grep -qF "GitHub Copilot" "$ROOT/README.md" "$ROOT/.claude-plugin/marketplace.json" || fail "README.md or marketplace.json still has Copilot instructions"
 ! grep -rqiF "copilot" "$ROOT/README.md" "$ROOT/plugins/ai-dlc" || fail "README.md or the ai-dlc pack still mentions Copilot"
+[ ! -e "$ROOT/plugins/core/skills/generate-copilot-instructions" ] && [ ! -e "$ROOT/plugins/core/evals/generate-copilot-instructions" ] || fail "the Copilot-only generate-copilot-instructions skill or eval is back"
 ! grep -qiF "Copilot surface" "$ROOT/CONTRIBUTING.md" || fail "CONTRIBUTING.md still says skills work in Copilot"
 ! grep -qiF "required by Copilot" "$ROOT/templates/skill/SKILL.md" || fail "the skill template still says Copilot requires fields"
 ! grep -rqF "askQuestions" "$ROOT/plugins/core/skills" || fail "a skill still names the Copilot question tool"
