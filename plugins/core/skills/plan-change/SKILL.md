@@ -1,6 +1,6 @@
 ---
 name: plan-change
-description: Plan a bug fix or feature before any code changes, test first. Explores the code, records new facts in ai-workspace/context/, writes user stories with Given/When/Then scenarios and the failing and regression tests to add, gets them approved, then plans the code change. The user makes every decision; never assumes. Use when asked to plan a fix, a feature or any other code change.
+description: Plan a bug fix or feature before any code changes, test first. Explores the code, records new facts in ai-workspace/context/, writes user stories with Given/When/Then scenarios and the failing and regression tests to add, gets them approved, then plans the code change. The user decides what to build, what done means and which approach; never assumes. Use when asked to plan a fix, a feature or any other code change.
 metadata:
   owner: skpstg
   status: draft
@@ -19,12 +19,11 @@ metadata:
 
 - Follow the "No assumptions" and "Certainty" rules in the
   [writing rules](../_shared/writing-rules.md) for every fact in the plan.
-- Never make a decision yourself. The user makes every decision: what the problem is, what "done"
-  means, what is out of scope, which behaviour changes and which must stay, the direction of the
-  fix or design, which approach, and how to test it. This holds even when there is only one option
-  or you are confident. Present the options with evidence and trade-offs, mark the one you
-  recommend and why, and ask with your ask-the-user tool (`AskUserQuestion` in Claude Code, `askQuestions` in Github Copilot). Wait
-  for the answer.
+- Follow the [decision rules](../_shared/decisions.md): decide only what they say is yours; ask about
+  everything else. In this skill the user also decides the direction of the fix or design and how
+  to test it. Ask about each of them even when there is only one option or you are confident.
+  Present the options with evidence and trade-offs, mark the one you recommend and why, and ask with your ask-the-user tool
+  (`AskUserQuestion` in Claude Code). Wait for the answer.
 - If anything is unclear or in doubt at any step, stop and ask before continuing.
 - Tests come first. Do not discuss code changes until the user approves the stories and tests.
 - Always plan to refactor only after the tests that protect existing behaviour and the tests for the new behaviour
@@ -90,6 +89,7 @@ metadata:
 
 ## Known failure modes
 
-- Treating a cheap or obvious choice as not a decision. If it shapes the change, ask.
+- Treating a choice that shapes the change as cheap or obvious. If it is on the decision rules'
+  ask list, ask.
 - Writing tests against the planned implementation instead of the behaviour, so they must be
   rewritten when the approach changes.

@@ -21,9 +21,9 @@ done
 # Model-invocable.
 ! grep -qF "disable-model-invocation" "$SKILL" || fail "skill must be model-invocable"
 
-# No assumptions: ask with the question tool and wait.
+# No assumptions: follow the decision rules; ask with the question tool and wait.
 has "$SKILL" "(../_shared/writing-rules.md)"
-has "$SKILL" "Never make a decision yourself"
+has "$SKILL" "(../_shared/decisions.md)"
 has "$SKILL" "AskUserQuestion"
 
 # Starts only from an approved plan and, for a web app change, an approved test plan.
@@ -59,5 +59,8 @@ has "$SKILL" "## Decisions"
 # Records the outcome in the plan and never commits.
 has "$SKILL" "delivery-log.md"
 has "$SKILL" "Do not commit"
+# The background run puts each round's conventionChoices where the foreground run does.
+has "$SKILL" "conventionChoices"
+has "$SKILL" "\"Conventions followed\" line"
 
 echo PASS

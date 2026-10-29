@@ -27,12 +27,16 @@ const STAGE_FIELDS = {
   summary: { type: 'string' },
   docsFacts: { type: 'array', items: { type: 'string' } },
 }
-const stageSchema = (fields) => ({
+const stageSchema = (fields, required = []) => ({
   type: 'object',
-  required: ['status', 'summary', 'docsFacts'],
+  required: ['status', 'summary', 'docsFacts', ...required],
   properties: { ...STAGE_FIELDS, ...fields },
 })
 const STAGE = stageSchema({})
+const IMPLEMENT = stageSchema(
+  { conventionChoices: { type: 'array', items: { type: 'string' }, description: 'Each choice taken from a convention, with the file followed' } },
+  ['conventionChoices'],
+)
 const SETUP = stageSchema({
   testerText: { type: 'string' },
   reviewerText: { type: 'string' },
@@ -176,7 +180,9 @@ try {
     const implementTask = round === 0
       ? `Use the Skill tool to run core:implement-change for ${PLAN}.`
       : `Use the Skill tool to run core:implement-change for ${PLAN}, following its Feedback items section for these items:\n${list(items)}`
-    log.implement = (await stage(implementTask, 'Implement', STAGE)).summary
+    const implemented = await stage(`${implementTask} In conventionChoices, list each choice you took from a convention, with the file you followed.`, 'Implement', IMPLEMENT)
+    log.implement = implemented.summary
+    log.conventionChoices = implemented.conventionChoices
     items = web ? await verify(setup, log) : []
     if (!items.length) {
       phase('Review')

@@ -27,9 +27,9 @@ done
 # Web apps only.
 has "$SKILL" "web app"
 
-# No assumptions: ask with the question tool and wait.
+# No assumptions: follow the decision rules; ask with the question tool and wait.
 has "$SKILL" "(../_shared/writing-rules.md)"
-has "$SKILL" "Never make a decision yourself"
+has "$SKILL" "(../_shared/decisions.md)"
 has "$SKILL" "AskUserQuestion"
 ! grep -qiF "open question" "$SKILL" "$TEMPLATE" || fail "questions must be asked, not listed"
 

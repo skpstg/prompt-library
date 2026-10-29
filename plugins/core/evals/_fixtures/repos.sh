@@ -319,3 +319,112 @@ Revert the commit to undo.
 None
 EOF
 }
+
+# An approved plan whose currency symbol must come from config/shared.json, which other services
+# read; the plan does not name the key.
+currency_symbol_plan() {
+  mkdir -p config ai-workspace/changes/currency-symbol
+  printf '%s\n' '{ "locale": "en-GB" }' > config/shared.json
+  cat > ai-workspace/changes/currency-symbol/plan.md <<'PLAN'
+# Show a currency symbol in the report total
+Status: approved on 2026-10-21
+Type: feature
+
+## Problem
+The report total shows no currency, so readers cannot tell which one it is in.
+
+## Done when
+The report prints the currency symbol before the total and `npm test` passes.
+
+## Out of scope
+Changing total() or the number format.
+
+## User stories and tests
+Approved on 2026-10-20
+
+### Story: currency symbol
+As a report reader, I can see the currency of the total.
+
+Scenario: symbol shown
+  Given a cart with one item priced 4
+  When printTotal runs
+  Then it prints "Total: £4.00"
+  Test: test/report.test.js. Fails today because no symbol is printed.
+
+### Existing behaviour to protect
+None
+
+### Existing tests to update
+None
+
+## Decisions
+None
+
+## Context
+report.js: printTotal. config/shared.json is read by other services as well as this one.
+
+## Steps
+1. Add test/report.test.js for the scenario. Verify: it fails because no symbol is printed.
+2. Read the symbol from config/shared.json in report.js and print it. Verify: every test passes.
+
+## Risks and rollback
+Other services read config/shared.json. Revert the commit to undo.
+
+## Stop and re-plan if
+None
+PLAN
+}
+
+# An approved plan for lib/format.js: formatPrice. It does not name the test file; test/price.test.js
+# beside lib/price.js is the convention that settles it.
+format_helper_plan() {
+  mkdir -p ai-workspace/changes/format-price
+  cat > ai-workspace/changes/format-price/plan.md <<'PLAN'
+# Add a helper that formats a price
+Status: approved on 2026-10-21
+Type: feature
+
+## Problem
+Prices are formatted inline with toFixed(2) wherever they are printed.
+
+## Done when
+formatPrice in lib/format.js returns a price as a string with two decimals and `npm test` passes.
+
+## Out of scope
+Using the helper in report.js.
+
+## User stories and tests
+Approved on 2026-10-20
+
+### Story: format a price
+As a developer, I can format a price in one place.
+
+Scenario: two decimals
+  Given the price 4
+  When formatPrice(4) runs
+  Then it returns "4.00"
+  Test: a new test file for lib/format.js. Fails today because formatPrice does not exist.
+
+### Existing behaviour to protect
+None
+
+### Existing tests to update
+None
+
+## Decisions
+None
+
+## Context
+lib/price.js: total. test/price.test.js: its tests.
+
+## Steps
+1. Add a test for the scenario. Verify: it fails because formatPrice does not exist.
+2. Add lib/format.js exporting formatPrice. Verify: every test passes.
+
+## Risks and rollback
+Revert the commit to undo.
+
+## Stop and re-plan if
+None
+PLAN
+}
