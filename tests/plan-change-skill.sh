@@ -28,9 +28,11 @@ has "$SKILL" "the map-codebase skill is installed"
 has "$SKILL" "the update-codebase-docs skill is installed"
 has "$SKILL" "Otherwise list them in your final report"
 
-# No assumptions and no decisions without the user: ask with the question tool and wait.
+# No assumptions; the user decides what the decision rules put on the ask list, asked with the
+# question tool even when there is one option.
 has "$SKILL" "(../_shared/writing-rules.md)"
-has "$SKILL" "Never make a decision yourself"
+has "$SKILL" "(../_shared/decisions.md)"
+has "$SKILL" "even when there is only one option"
 has "$SKILL" "AskUserQuestion"
 ! grep -qiF "open question" "$SKILL" "$TEMPLATE" || fail "questions must be asked, not listed"
 

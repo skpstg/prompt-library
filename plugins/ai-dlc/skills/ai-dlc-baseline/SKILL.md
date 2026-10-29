@@ -18,7 +18,7 @@ metadata:
 ## Before starting
 
 1. If `openspec/config.yaml` does not exist, stop and ask the user to run
-   `openspec init --tools claude,github-copilot`.
+   `openspec init --tools claude`.
 2. If `ai-dlc/ACCEPTED.md` exists, the baseline is done. Stop and say so.
 3. If the repo has no application code yet (a new project), skip to step 9.
 

@@ -34,6 +34,10 @@ has "$WF" "_shared/code-rules.md"
 has "$WF" 'ai-workspace/changes/${change}'
 has "$WF" "round-<N>/verification.md"
 
+# Each round carries the choices the implementer took from a convention, so the user can overrule them.
+has "$WF" "log.conventionChoices = implemented.conventionChoices"
+has "$WF" "['conventionChoices']"
+
 # Same loop rules: 3 shared rounds, Blockers only, whole test plan after a fix.
 has "$WF" "MAX_ROUNDS = 3"
 has "$WF" "[Blocker]"

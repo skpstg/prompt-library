@@ -14,7 +14,7 @@ Packs are grouped by audience. `core` is for everyone. To add a pack (e.g. `fron
 The entry `name` and the `plugin.json` `name` must match.
 
 Write slash commands as skills with `disable-model-invocation: true`, not as `.claude/commands/` or
-`.prompt.md` files: skills work in Claude Code and every Copilot surface, prompt files do not.
+`.prompt.md` files: the library ships skills only.
 
 A skill folder holds only that skill's files. A file several skills need lives once in
 `plugins/<pack>/skills/_shared/` (no `SKILL.md`, so it is not a skill), and skills link to it as

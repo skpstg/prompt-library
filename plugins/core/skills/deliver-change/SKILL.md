@@ -1,6 +1,6 @@
 ---
 name: deliver-change
-description: Deliver an approved plan end to end. Gets the browser test plan approved before any code changes, then loops implement-change (test first), verify-change (in a real browser) and review-change, sending failed scenarios and review Blockers back to the implementer, until the verifier and the reviewer both pass or 3 rounds are used, then hands to the user. Asks the user every decision. Records a delivery log in the change folder. Does not commit. Use when asked to deliver, build and verify, or take an approved plan to done. In Claude Code, /core:deliver-change-bg runs the same loop in the background.
+description: Deliver an approved plan end to end. Gets the browser test plan approved before any code changes, then loops implement-change (test first), verify-change (in a real browser) and review-change, sending failed scenarios and review Blockers back to the implementer, until the verifier and the reviewer both pass or 3 rounds are used, then hands to the user. Asks the user about each choice that is theirs. Records a delivery log in the change folder. Does not commit. Use when asked to deliver, build and verify, or take an approved plan to done. In Claude Code, /core:deliver-change-bg runs the same loop in the background.
 metadata:
   owner: skpstg
   status: draft
@@ -23,9 +23,10 @@ metadata:
 
 - Follow the "No assumptions" and "Certainty" rules in the
   [writing rules](../_shared/writing-rules.md).
-- Never make a decision yourself. The plan, the approved test plan and these rules settle the loop.
-  For anything else, ask with your ask-the-user tool (`AskUserQuestion` in Claude Code,
-  `askQuestions` in GitHub Copilot) and wait. When a stage returns a Question block, ask the user,
+- Follow the [decision rules](../_shared/decisions.md): decide only what they say is yours; ask about
+  everything else. The plan, the approved test plan and these
+  rules settle the loop. Ask with your ask-the-user tool (`AskUserQuestion` in Claude Code) and
+  wait. When a stage returns a Question block, ask the user,
   record the answer in the plan's `## Decisions`, and give it back to that stage.
 - Only these go back to the implementer without the user: failed scenarios and `[Blocker]`
   findings. Ask the user about each `[Question]`; if the answer needs a change, it goes back too.
@@ -72,6 +73,7 @@ Browser verification: test-plan.md | not applicable: <reason>
 - Verifier: round-<N>/verification.md: <passed, failed and blocked counts; each failure in one line>
 - Reviewer: round-<N>/review.md: <verdict; each [Blocker] in one line>
 - Fixed: <each feedback item: the test that reproduces it, the files changed>
+- Conventions followed: <each choice you took from a convention, with the file you followed>
 
 ## Result
 <Passed in round <n> | Handed to the user after 3 rounds: what still fails and why>
@@ -90,7 +92,8 @@ user, so all questions come before it starts or stop it.
 3. When it returns `status: 'question'`, ask the user its Question block with your ask-the-user
    tool and record the answer in the plan's `## Decisions`. Then relaunch the same run with the
    same `args` and the answer added to the end of `answers`. Finished agents are reused.
-4. When it returns `passed` or `handed off`, write its rounds into the Delivery log. Then do
+4. When it returns `passed` or `handed off`, write its rounds into the Delivery log, each round's `conventionChoices` on that round's
+   "Conventions followed" line. Then do
    verify-change step 7's clean-up: stop the app, delete the login state and the working folder,
    and record how to run the app. Report as in step 5.
 

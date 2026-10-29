@@ -27,9 +27,10 @@ has "$SKILL" "plan-change"
 has "$SKILL" "plan.md"
 has "$SKILL" "approved on"
 
-# No assumptions: keep going while the plan answers everything, otherwise ask with the question tool.
+# No assumptions: keep going while the plan or a convention answers a choice, otherwise follow the
+# decision rules and ask with the question tool.
 has "$SKILL" "(../_shared/writing-rules.md)"
-has "$SKILL" "Never make a decision yourself"
+has "$SKILL" "(../_shared/decisions.md)"
 has "$SKILL" "AskUserQuestion"
 ! grep -qiF "open question" "$SKILL" "$RULES" || fail "questions must be asked, not listed"
 
@@ -60,6 +61,11 @@ done
 
 # Runs every static check and test the repo has before handing back.
 has "$SKILL" "every static check and test the repo has"
+
+# The report names each choice taken from a convention, with the file followed, so the user can overrule it.
+has "$SKILL" "Conventions followed"
+has "$SKILL" "one line per"
+has "$SKILL" "convention followed, with the file you followed"
 
 # The user commits.
 has "$SKILL" "Do not commit"
