@@ -12,6 +12,7 @@ Status: draft | approved on YYYY-MM-DD
 Plan: plan.md | None
 
 ## Scope
+Consumer: browser: <traced page/flow evidence; approved with this test plan>
 Base: <merge-base commit> on <default branch>. Head: <commit> plus uncommitted and untracked changes.
 <Or, before any code changes: Planned from plan.md Context and Steps.>
 
@@ -41,6 +42,10 @@ The results of one run, `round-<N>/verification.md` in the change folder:
 Status: running | run on YYYY-MM-DD
 Test plan: ../test-plan.md, approved on YYYY-MM-DD
 Tester: subagent | main agent (not code-blind)
+Revision: <actual HEAD and source-diff SHA-256, including untracked content>
+Plan revision: <plan.md SHA-256>
+Test-plan revision: <test-plan.md SHA-256>
+Outcome: passed | blocked | failed
 
 ## Environment
 URL: <app URL>
@@ -52,6 +57,8 @@ Login: <handed to the user, logged in as <role> | not needed; never the password
 | Scenario | Source | Result |
 |---|---|---|
 <One row per scenario. Filled in when the run ends.>
+<Passed requires every approved scenario to have executed and passed on this revision.
+Zero scenarios, a missing result, a blocked scenario or stale evidence cannot mean passed.>
 
 ## Results
 

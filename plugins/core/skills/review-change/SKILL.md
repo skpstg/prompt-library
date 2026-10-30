@@ -42,8 +42,12 @@ metadata:
    the [code rules](../_shared/code-rules.md), the base commit and the plan's path, if
    there is one. Nothing else. If you cannot delegate, follow reviewer.md yourself and set
    `Reviewer: main agent (not independent)` in the report.
-3. **Decide the verdict.** `REQUEST_CHANGES` if there is any `[Blocker]`. Otherwise `COMMENT` if
-   there is any `[Question]`. Otherwise `APPROVE`.
+3. **Decide the verdict.** Follow the [completion-evidence rules](../_shared/completion-evidence.md).
+   `REQUEST_CHANGES` if there is any `[Blocker]`. Otherwise `COMMENT` if there is any `[Question]`,
+   required work was not checked, or required evidence is missing or stale. Only a complete,
+   current review with no unresolved Blocker or Question is `APPROVE`. Explicitly classify
+   irrelevant exclusions as `not-applicable` with reason and evidence; never infer that missing
+   review work is irrelevant. In delivery, required work not checked blocks approval.
 4. **Report.** Write the review in the chat in this format, with findings grouped by file and most
    severe first:
 
@@ -52,9 +56,14 @@ metadata:
    - Size: <N> changed lines, <focused | over 400: consider splitting it>
    - Plan: <ai-workspace/changes/<change>/plan.md | none>
    - Reviewer: <subagent | main agent (not independent)>
+   - Revision: <actual HEAD and source-diff SHA-256, including untracked content>
+   - Plan revision: <plan.md SHA-256 | none>
+   - Test-plan revision: <test-plan.md SHA-256 | approved not-applicable | none>
+   - Requirements checked: <each requirement/scenario, test/assertion evidence and result>
    - Traced: <from the reviewer, or None>
    - Callers checked: <from the reviewer, or None>
-   - Not checked: <from the reviewer, or None>
+   - Not checked: <each work item, required | not-applicable, reason and evidence; or None>
+   - Question resolutions: <each explicit user resolution, or None; unresolved means COMMENT>
 
    <2–3 sentences: what the change does well and the main concerns.>
 
