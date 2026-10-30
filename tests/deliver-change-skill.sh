@@ -63,4 +63,12 @@ has "$SKILL" "Do not commit"
 has "$SKILL" "conventionChoices"
 has "$SKILL" "\"Conventions followed\" line"
 
+# #19 completion is evidence-backed in both delivery paths.
+has "$SKILL" "(../_shared/completion-evidence.md)"
+has "$SKILL" "**Completion gate.**"
+for status in "awaiting-user" "blocked" "failed" "passed"; do has "$SKILL" "$status"; done
+! grep -qF "and unanswered [Question]" "$SKILL" || fail "an unanswered Question must prevent success"
+has "$SKILL" "resolution"
+has "$SKILL" "revision"
+
 echo PASS

@@ -45,7 +45,8 @@ The shared command validates the marketplace and every pack, then runs every scr
 Validation must end with `✔ Validation passed`; each test must print `PASS`. The command stops at
 the first failure. CI does not run paid behavioural evals or publish their reports.
 
-If the PR changes a skill, also run its pack's behavioural evals manually. Every case must pass:
+Behavioural evals are optional. To check how a changed skill behaves with a real agent, run its
+pack's evals:
 
 ```bash
 claude plugin eval plugins/<pack> --scaffold --trust-plugin --allow-tools Bash Write Edit

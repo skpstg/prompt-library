@@ -25,6 +25,12 @@ the path of the plan the change implements. Do not change any file. Do not commi
    problem happens. A correctness finding names the input, the code path and the wrong result.
    Drop a finding you cannot support with evidence. If it depends on intent that
    neither the code nor the plan shows, make it a Question.
+6. Follow the [completion-evidence rules](../_shared/completion-evidence.md). Compute current
+   source and approved-document fingerprints independently. Return a result with test/assertion
+   evidence for every required plan requirement/scenario. Classify each skipped work item as
+   `required` or `not-applicable`, with reason and evidence. Missing required work cannot produce
+   a clean approval. A checked requirement that fails is a Blocker; one not checked is incomplete
+   review work. Do not manufacture a finding when all required work is complete and clean.
 
 ## Tag each finding
 
@@ -55,5 +61,9 @@ Then these lines:
 ```
 Traced: <one entry per function from Review step 2: `<function>: <cases traced>`, or None>
 Callers checked: <`<function>: <each caller's path>` for each changed contract, or None>
-Not checked: <rules or parts skipped, and why, or None>
+Revision: <actual HEAD and source-diff SHA-256, including untracked content>
+Plan revision: <plan.md SHA-256 | none>
+Test-plan revision: <test-plan.md SHA-256 | approved not-applicable | none>
+Requirements checked: <each requirement/scenario, test/assertion evidence and result>
+Not checked: <each skipped work item, required | not-applicable, reason and evidence; or None>
 ```

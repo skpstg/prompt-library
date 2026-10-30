@@ -26,6 +26,11 @@ metadata:
   everything else. When something is unclear, stop and ask with
   your ask-the-user tool (`AskUserQuestion` in Claude Code) and wait for the answer.
 - Run only the scenarios in the test plan. Do not explore beyond them.
+- Follow the [completion-evidence rules](../_shared/completion-evidence.md). Before running, confirm
+  the current approved scope and nonempty complete scenario inventory. Record current source and
+  document fingerprints; stale results, zero scenarios or blocked scenarios cannot satisfy
+  required verification. An inapplicable browser check needs an explicit approved classification,
+  not an inferred successful skip.
 - Test only through a browser tool: Playwright CLI (`playwright-cli`) or `agent-browser`. Do not
   fall back to HTTP requests, scripts or reading the database to check a result.
 - Never test against production.
@@ -103,6 +108,9 @@ metadata:
    Fill in the round's Summary and set its status to `run on <YYYY-MM-DD>`. Tell the user its path,
    how many scenarios passed, failed and were blocked, and each failure in one line. Failures go
    back to implement-change as feedback items.
+   Record a result for every approved scenario. Recompute the source and document fingerprints:
+   a change since preparation makes the run stale and `blocked` until the whole plan is rerun on
+   the current code. Report any blocked scenario as `blocked`, never as successful verification.
    Do not change code. Do not commit.
 
 ## Known failure modes
