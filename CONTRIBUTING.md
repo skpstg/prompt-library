@@ -32,13 +32,20 @@ checks all of this.
 
 ## Before opening a PR
 
+GitHub Actions runs the non-paid checks on pull requests and pushes to `main`, using Ubuntu 24.04,
+Node 22.23.2, Python 3.14.7, Claude Code 2.1.314 and OpenSpec 1.14.1. Bash and Git are also required.
+With those Node and Python versions available, install the pinned CLIs and run the same checks locally:
+
 ```bash
-claude plugin validate .
+npm install --global @anthropic-ai/claude-code@2.1.314 @fission-ai/openspec@1.14.1
+DISABLE_AUTOUPDATER=1 bash .github/scripts/check.sh
 ```
 
-It must end with `✔ Validation passed`. Then run every script in `tests/`; each must print `PASS`.
+The shared command validates the marketplace and every pack, then runs every script in `tests/`.
+Validation must end with `✔ Validation passed`; each test must print `PASS`. The command stops at
+the first failure. CI does not run paid behavioural evals or publish their reports.
 
-If the PR changes a skill, also run its pack's behavioural evals. Every case must pass:
+If the PR changes a skill, also run its pack's behavioural evals manually. Every case must pass:
 
 ```bash
 claude plugin eval plugins/<pack> --scaffold --trust-plugin --allow-tools Bash Write Edit
@@ -49,4 +56,5 @@ on your account; add `--case '<skill>-*'` while iterating. A new skill needs at 
 `plugins/<pack>/evals/<skill>/<case>/`: a `prompt.md`, a `case.yaml` whose `scaffold_script` builds
 the fixture repo (shared repos are in `evals/_fixtures/repos.sh`), and `graders/`. The sandbox blocks
 `/usr/bin/git` on macOS, so each prompt says to use the Command Line Tools git instead.
+This macOS-specific fixture setup is separate from the non-paid CI checks.
 `tests/evals-layout.sh` checks all of this.
