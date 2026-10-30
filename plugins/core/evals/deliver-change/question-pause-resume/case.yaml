@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: deliver-change-question-pause-resume
+context:
+  scaffold_script: scaffold.sh
