@@ -64,10 +64,16 @@ Follow the plan's Steps in order. After each step, run the tests it names and th
    starting". All must pass, apart from failures the user accepted before you started. Fix what
    your change broke; if the fix is not in the plan, re-plan.
 6. **Report:** the base commit; per plan step, the files changed and each test's failing and then
-   passing output; the result of every check; every re-plan and the decision recorded; anything
+   passing output; each required check's exact command, exit code and observed output; every
+   re-plan and the decision recorded; anything
    you noticed but did not change; and, under "Conventions followed", one line per
    convention followed, with the file you followed, so the user can overrule it.
-   Do not commit. Tell the user the change is ready for them to review and commit.
+   Follow the [completion-evidence rules](../_shared/completion-evidence.md): record current source
+   and approved-document fingerprints after checks, and map every required requirement/scenario
+   to its executed test and Then assertion. Include any explicitly approved baseline check failure
+   with its approval evidence; new failures are not covered by it. Missing required work or an
+   unresolved decision cannot be reported as complete.
+   Do not commit. Implementation alone is "implemented, awaiting verification/review", not delivered.
 
 ## Feedback items
 
