@@ -1,6 +1,6 @@
 # Five lifecycle skills: best of core and apex-reps
 Status: approved on 2026-11-02
-Revised on 2026-11-02: skills are self-contained and independent: _shared/ and lifecycle.md are removed; rules every skill follows live in AGENTS.md (general.md); code-rules.md and completion-evidence.md are identical copies in the skills that use them; the 2-round loop applies only when implement, verify and review are all available and run as a loop; implement-change records a plan when none exists. No behavioural evals ship.
+Revised on 2026-11-02: skills are self-contained and independent: _shared/ and lifecycle.md are removed; rules every skill follows live in AGENTS.md (general.md); code-rules.md and completion-evidence.md are identical copies in the skills that use them; no skill counts rounds: each reports in the chat and stops, and the user runs the next; implement-change records a plan when none exists. No behavioural evals ship.
 Type: feature
 
 ## Problem
@@ -45,8 +45,8 @@ Scenario: exactly five skills
 Scenario: order, loop and docs-before-commit
   Given each of the five skills
   When tests/lifecycle-flow.sh runs
-  Then each skill names the next one (plan, implement, verify, review, maintain-context); verify and
-  review failures go back to implement for at most 2 rounds, then to the user; maintain-context says
+  Then each skill names the next one (plan, implement, verify, review, maintain-context); each skill
+  reports and stops, and the user decides the next step; maintain-context says
   to run before any commit
   Test: tests/lifecycle-flow.sh (new). Fails today because the file does not exist and the loop limit is 3.
 
@@ -98,7 +98,7 @@ Scenario: implement flow
   Then it ticks each plan step when done; runs the step's own tests per step but the protect-existing
   and every repo check only after the last step; does a bounded self-review pass; writes unit and
   integration tests only (browser checks belong to verify); a failure in the final run is fixed
-  inside implement and does not use a feedback round; has no tiered gates
+  inside implement and needs no addendum; has no tiered gates
   Test: tests/implement-change-skill.sh. Fails today because the protect tests re-run after every step.
 
 ### Story: review-change
@@ -109,8 +109,8 @@ Scenario: review rules and end criteria
   When tests/review-change-skill.sh runs
   Then the code rules add security, accessibility, resource cleanup, states and types, reuse; each rule
   has a good/bad example; the report has a pass/fail row per rule and a do/don't list; only an objective
-  failure can be a Blocker; the re-review checks previous Blockers and anything the fixes touched; after
-  2 rounds it hands to the user; non-blocking items are listed in the report, no GitHub issues
+  failure can be a Blocker; the re-review checks previous Blockers and anything the fixes touched; it reports
+  to the user and stops; non-blocking items are listed in the report, no GitHub issues
   Test: tests/review-change-skill.sh. Fails today because those rules, examples and the table are absent.
 
 ### Story: verify-change
@@ -163,7 +163,7 @@ Scenario: AGENTS.md and harness files
 | Marketplace and both packs validate | `claude plugin validate` in check.sh | None needed |
 | ai-dlc pack unchanged | tests/ai-dlc-*.sh | None needed |
 | Skills link only to files inside their own folder; no `docs/` or `plans/` paths | tests/library-layout.sh | None needed |
-| Output stays under `ai-workspace/` with change folders and `round-<N>/` | tests/library-layout.sh | None needed |
+| Output stays under `ai-workspace/` with change folders and `addendum-<N>.md` | tests/library-layout.sh | None needed |
 | CI runs the non-paid checks | tests/ci-checks.sh | None needed |
 
 ### Existing tests to update
@@ -181,10 +181,10 @@ Scenario: AGENTS.md and harness files
 | Decision | Options considered | Chosen | Why |
 |---|---|---|---|
 | Hand-off | plan.md only; plan.md + handoff.json; handoff.json only | plan.md only | User. apex's own AGENTS.md says no machine-optimized formats |
-| When work is not clean | Fail closed; fail closed + GitHub issues; apex bounded approve | Fail closed, 2 rounds, then user. Non-blocking items in the report, no GitHub issues | User |
+| When work is not clean | Fail closed; fail closed + GitHub issues; apex bounded approve | Fail closed, report to the user. Non-blocking items in the report, no GitHub issues | User |
 | Stack content | Optional reference; generic only; keep | Generic only | User |
 | Skills | Keep others; fold map into docs; drop deliver | Fold map-codebase into maintain-context; drop deliver-change and its workflow | User |
-| Order | | plan, implement, verify, review, maintain-context. Failures go back to implement, for 2 rounds. maintain-context runs when the agent judges, and always before a commit. Instructions only, no hook | User |
+| Order | | plan, implement, verify, review, maintain-context. The user runs the next skill after each report. maintain-context runs when the agent judges, and always before a commit. Instructions only, no hook | User |
 | Loop-back | Back to implement; always through plan | Back to implement. Plan revisited only if the fix needs something the plan does not cover, with user approval | User |
 | Plan additions | | Modes, investigation tables, task dependencies and rollback, risk table. Keep every core behaviour | User |
 | Self-decide | Plan approval is consent; ask all; keep carve-out | Plan approval is consent. A choice settled by existing codebase conventions is made without asking. Everything else is asked | User |
@@ -203,12 +203,12 @@ Scenario: AGENTS.md and harness files
 | Ignore paths | Secrets only; secrets plus context bloat | Secrets, plus dependency, build-output, cache, coverage and log paths the repo's .gitignore lists. Never lockfiles or ai-workspace/local/. The user approves the list before it is written | User; list built from .gitignore by the agent |
 | Self-contained skills | Synced copies; identical copies, no source; inline; shared rules in AGENTS.md | Rules every skill follows live in AGENTS.md (general.md), with each skill keeping its essentials inline. Files a couple of skills need are identical copies checked by a test: code-rules.md (implement, review), completion-evidence.md (implement, verify, review). `_shared/` and lifecycle.md are deleted. Skills link only inside their own folder | User |
 | Independence | Works alone, plan optional; folder-independent only; fully independent | Each skill works alone. implement-change without a plan.md asks the user for the change, expected behaviour and what must stay, and records it in plan.md. Other skills are named in plain text as the next step only | User |
-| Loop | Always 2 rounds; only as a loop | The 2-round limit applies only when implement-change, verify-change and review-change are all available and run as a loop; otherwise a skill reports to the user and stops | User |
+| Loop | A fixed limit on feedback loops; none | No rounds: each skill reports to the user and stops. Later changes go in addenda | User |
 | Evals | Keep optional; remove | Removed completely: folders, layout test, docs, local result folders. The old skill-evals plan is kept as history | User |
 | Hook | Keep the PostToolUse hook; drop it | Drop it. Hooks are not supported by every harness; the instruction already lives in general.md section 8 | User |
 | Blocker rule | Objective only; plus readability; reviewer's judgement | Objective only. A Blocker is a plan scenario with no passing test, a logic bug with a concrete failing input, or a code rule failing its mechanical check. Everything else is a Suggestion or Nit and never blocks. The re-review checks earlier Blockers and code the fixes touched, raising nothing new on untouched code. APPROVE when no Blocker or open Question is left | User |
 | Reuse, DRY, SOLID | Reuse rule; plus DRY; all Suggestions | Reuse is a code rule: search before adding a function; a new function duplicating a found one is a Blocker. DRY beyond that and SOLID beyond one-job-per-function are Suggestions | User |
-| Implement ending | Fix inside implement; counts as a round; stop and ask | Steps, then self-review, then every repo check, then report. A failed final run is fixed inside implement and uses no round. Stuck after a few attempts: stop and report | User |
+| Implement ending | Fix inside implement; stop and ask | Steps, then self-review, then every repo check, then report. A failed final run is fixed inside implement and needs no addendum. Stuck after a few attempts: stop and report | User |
 | Regression flow with no protect row | Ask; list as not verified; derive from code | Ask the user, and record the answer as a protect row in the plan | User |
 | Status | draft; tested; per skill | draft until the merged skills run on a real change. The PR cites apex-reps changes #4, #5, #5b as evidence for the ideas taken | User |
 | Credentials file | Check-ignore and refuse; add to .gitignore silently; none | Add the path to .gitignore if the user approves, confirm with `git check-ignore`, and only then write. Never for a non-local URL | User |

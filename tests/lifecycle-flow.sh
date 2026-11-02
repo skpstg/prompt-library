@@ -41,4 +41,9 @@ has "$SKILLS/implement-change/SKILL.md" "no approved plan.md"
 has "$SKILLS/implement-change/SKILL.md" "Ask the user for the change"
 has "$SKILLS/implement-change/SKILL.md" "Existing behaviour to protect"
 
+
+# PR #25 review 4: the approved plan describes the shipped behaviour, with no rounds.
+! grep -nE '2 rounds|at most 2|round-<N>|feedback round|no round|a round' \
+  "$SKILLS/../../../ai-workspace/changes/five-lifecycle-skills/plan.md" \
+  || fail "five-lifecycle-skills/plan.md still describes rounds"
 echo PASS

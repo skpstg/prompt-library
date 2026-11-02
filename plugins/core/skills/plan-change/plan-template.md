@@ -67,10 +67,10 @@ normal case, edge cases and errors. For a bug, one scenario reproduces it.>
 <Existing types the change extends, as path: symbol. "None" if there are none.>
 
 ## Steps
-1. Add the tests in "Existing behaviour to protect". Verify: they pass.
-2. Add the scenario tests and update the tests in "Existing tests to update". Verify: they fail
+- [ ] 1. Add the tests in "Existing behaviour to protect". Verify: they pass.
+- [ ] 2. Add the scenario tests and update the tests in "Existing tests to update". Verify: they fail
    for the reason stated.
-3. <What changes> — <path: symbol>.
+- [ ] 3. <What changes> — <path: symbol>.
    Depends on: <step numbers, or none>
    Verify: <tests that now pass>
    Rollback: <how to undo this step>

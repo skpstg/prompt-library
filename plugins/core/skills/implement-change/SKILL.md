@@ -38,7 +38,9 @@ metadata:
      what is out of scope. Read the code involved, show the user each viable approach with its
      evidence and trade-offs, and ask the user to choose the approach, even when you found only one.
      The Steps name the files and symbols to change. Create the folder if there is none, asking for the ticket ID, and write
-     their answers to `plan.md` under the headings the Steps read: `## User stories and tests`
+     their answers to `plan.md`. Start it with a `# <title>` line, `Status: draft` and
+     `Mode: <feature | bugfix | refactor | config | docs>`, then `## Problem`, `## Done when` and
+     `## Out of scope`, then the headings the Steps read: `## User stories and tests`
      (each scenario as Given/When/Then, with its test and "Fails today because"),
      `### Existing behaviour to protect`, `### Existing tests to update`, `## Steps`,
      `## Decisions` and `## Stop and re-plan if`. Set its status to `approved on <YYYY-MM-DD>`
@@ -48,9 +50,9 @@ metadata:
 3. Find every static check and test the repo has: test suites, linters, type checkers, formatter
    checks, build. Look in the package manifests, build files, CI config and pre-commit config. If
    how to run one is unclear, ask.
-4. Run `git status`. If `plan.md` has a `Base commit:` line, keep it; otherwise, if
+4. Run `git status`. If `plan.md` has a `Base commit:` line, keep it. Otherwise, if
    `git status --porcelain -- . ':!ai-workspace'` lists anything, ask the user to commit or stash it and
-   wait, then write `Base commit: <output of git rev-parse HEAD>` under its status line. Run every check found in
+   wait. Then write `Base commit: <output of git rev-parse HEAD>` under its status line. Run every check found in
    step 3 and record the result. If anything fails before you change a line, show the user and ask
    how to proceed; record an accepted failure in the plan's `## Decisions`.
 
@@ -97,12 +99,14 @@ When every step in `plan.md` is ticked and more code must change, for any reason
 review findings, a change of direction, anything else), leave the plan as it is. Write
 `addendum-<N>.md` in the change folder, N the next number from 1, and work from it. A finding or
 request the user gave you is the requirement; ask for the reason and what to change if you were not
-told. If the plan still has unticked steps, [Re-plan](#re-plan) instead. Do "Before starting", then
-write the addendum:
+told. If the plan still has unticked steps, [Re-plan](#re-plan) instead. Do "Before starting", with the
+addendum in place of `plan.md`: write its Base commit line the same way, and diff against it in Step 5.
+Then write the addendum:
 
 ```markdown
 # Addendum <N>: <title>
 Status: in progress | done on YYYY-MM-DD
+Base commit: <written when the addendum starts>
 Reason: <qa feedback | review feedback | change of direction | other: say what>
 
 ## What to change
@@ -121,7 +125,8 @@ Reason: <qa feedback | review feedback | change of direction | other: say what>
 1. If the change needs a file, behaviour or choice you cannot settle, ask the user.
 2. Add an automated test that reproduces it and see it fail for the reason the addendum gives. If it
    is a plan scenario without a test, add that test. If it is a broken code rule, no test can
-   reproduce it; go to step 3 with every test passing.
+   reproduce it; go to step 3 with every test passing. If it passes, stop and ask the user: the finding
+   may already be fixed or wrong.
 3. Then fix the code, as in Steps 3, 5 and 6, ticking each step.
 4. Report as in Step 7, per addendum instead of per plan step, and set its status to
    `done on <YYYY-MM-DD>`.

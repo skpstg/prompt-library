@@ -52,4 +52,13 @@ for skill in implement-change verify-change review-change; do
   has "$f" "recorded in the plan's \`## Decisions\`"
 done
 
+
+# PR #25 review 4: not-applicable approval has a home when there is no plan.md.
+for skill in implement-change verify-change review-change; do
+  has "$SKILLS/$skill/completion-evidence.md" "in the chat when there is no \`plan.md\`"
+done
+
+# PR #25 review 4: general.md yields to a skill that gives a plan in the chat or writes a file.
+has "$GENERAL" "unless a skill says to give it in the chat"
+has "$GENERAL" "unless the user asks for one or a skill creates it"
 echo PASS

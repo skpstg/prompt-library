@@ -15,7 +15,7 @@ as it was when it ran: after any code change, run it again.
 - **Scenarios:** for each plan scenario, the test and assertion that check its Then, and the result.
 - **Browser scenarios:** the full list, each with its result. An empty list, a blocked scenario or a
   scenario that did not run cannot pass. A change no page reaches, or a repo that is not a web app, is
-  `not-applicable` only with the reason and the user's approval in the plan's Decisions. Ask for
+  `not-applicable` only with the reason and the user's approval in the plan's Decisions (in the chat when there is no `plan.md`). Ask for
   it without running verify-change.
 - **Review exclusions:** mark each work item skipped as `required` or `not-applicable`, with the
   reason. Required work not checked blocks approval.

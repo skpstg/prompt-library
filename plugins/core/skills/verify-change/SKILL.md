@@ -35,8 +35,8 @@ metadata:
 1. **Find the changes.** Find the change folder, and read its `plan.md` from plan-change if there is
    one. The changes are what the user names: a commit id (`git diff <id>^ <id>`), a branch name
    (`git diff <base> <branch>`, with `<base>` from `git merge-base <default branch> <branch>`; ask for
-   the default branch if unsure), or, by default, everything since the `Base commit:` in the change
-   folder's `plan.md` if it has one, otherwise the uncommitted changes (`git diff HEAD`), plus, for the default only,
+   the default branch if unsure), or, by default, everything since the `Base commit:` in the newest `addendum-<N>.md` of the change folder, if it has one, else in the
+   folder's `plan.md`, if it has one, otherwise the uncommitted changes (`git diff HEAD`), plus, for the default only,
    untracked files from `git ls-files --others --exclude-standard -- . ':!ai-workspace'`. Add `-- . ':!ai-workspace'`
    to every diff: `ai-workspace/` is the change's own plan and addenda, not code.
    The app must run that code: if the user named a commit or branch that is not checked out, ask them
@@ -67,8 +67,10 @@ metadata:
      Set `AGENT_BROWSER_SESSION=<name>` so the session stays separate.
    - Find how to start the app in `ai-workspace/context/README.md` "Run and test", the README and
      the package manifests. Ask if unclear. Confirm the URL is a local address.
-   - Start the app so it keeps running after the command returns, for example
-     `nohup <command> > <working folder>/app.log 2>&1 &`, and wait until its URL responds.
+   - Check the app's port is free; if something already listens there, ask the user. Start the app so it
+     keeps running after the command returns, for example
+     `nohup <command> > <working folder>/app.log 2>&1 & echo $! > <working folder>/app.pid`, and wait until
+     its URL responds.
    - [Log in](#login) if a scenario needs a logged-in user.
 5. **Run each scenario.** Run every scenario in your list, one at a time, in order. For each:
    1. Do its setup outside the UI, if any, by its documented route.
@@ -85,9 +87,9 @@ metadata:
 6. **Off-script pass.** After the last scenario, spend a short, time-boxed effort (about 10
    minutes) on user-like exploration of the changed pages: back, refresh, cancel, invalid input,
    empty fields. Report what you find as observations. They never fail the run.
-7. **Report.** Close the browser and stop the app. Delete the working folder and any saved login
+7. **Report.** Close the browser and stop the app with `kill $(cat <working folder>/app.pid)`. Delete the working folder and any saved login
    state: it holds session tokens. If you learned how to start the app, its URL, environment or a
-   setup route, record it, never a secret: if the maintain-context skill is installed, in the "Run
+   setup route, record it, never a secret: if the maintain-context skill is installed and `ai-workspace/context/README.md` exists, in the "Run
    and test" section of `ai-workspace/context/README.md` (follow only its steps 1-4 and 6); otherwise in your report.
    Report in the chat in the format of the [report template](report-template.md): the scope verified,
    the summary, the severity table, each scenario's result and the observations. Tell the user how many
