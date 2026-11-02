@@ -6,8 +6,9 @@ by line number.
 
 ```markdown
 # <Change title>
-Status: draft | approved on YYYY-MM-DD
-Type: bug fix | feature
+Status: draft | approved on YYYY-MM-DD | done on YYYY-MM-DD
+Mode: feature | bugfix | refactor | config | docs
+Base commit: <written by implement-change when it starts>
 
 ## Problem
 <Bug: what happens, what should happen, how to reproduce it, and the root cause with its
@@ -52,18 +53,35 @@ normal case, edge cases and errors. For a bug, one scenario reproduces it.>
 <Every decision the user made, and why.>
 
 ## Context
-<The code involved, as path: symbol — role. Other places the same rule lives. Existing code to
-reuse.>
+<Other places the same rule lives, with the code involved as path: symbol — role.>
+
+### Reusable code found
+| Code | Where | Reused for |
+|---|---|---|
+
+### Where new code goes
+| New code | Location | Why there |
+|---|---|---|
+
+### Types to extend
+<Existing types the change extends, as path: symbol. "None" if there are none.>
 
 ## Steps
-1. Add the tests in "Existing behaviour to protect". Verify: they pass.
-2. Add the scenario tests and update the tests in "Existing tests to update". Verify: they fail
+- [ ] 1. Add the tests in "Existing behaviour to protect". Verify: they pass.
+- [ ] 2. Add the scenario tests and update the tests in "Existing tests to update". Verify: they fail
    for the reason stated.
-3. <What changes> — <path: symbol>. Verify: <tests that now pass>.
-<Refactoring, only if the user asked for it, comes last. Verify: every test still passes.>
+- [ ] 3. <What changes> — <path: symbol>.
+   Depends on: <step numbers, or none>
+   Verify: <tests that now pass>
+   Rollback: <how to undo this step>
+<One vertical slice per step: it can be verified on its own. Refactoring, only if the user asked
+for it, comes last. Verify: every test still passes.>
 
 ## Risks and rollback
-<What else could break — data, APIs, other modules, deployment — and how to undo the change.>
+| Risk | Likelihood | Impact | Mitigation | Rollback |
+|---|---|---|---|---|
+<What else could break: data, APIs, other modules, deployment. Likelihood and impact: low,
+medium or high.>
 
 ## Stop and re-plan if
 <Findings during implementation that would make this plan wrong.>

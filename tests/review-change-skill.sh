@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIR="$ROOT/plugins/core/skills/review-change"
 SKILL="$DIR/SKILL.md"
 REVIEWER="$DIR/reviewer.md"
-RULES="$ROOT/plugins/core/skills/_shared/code-rules.md"
+RULES="$DIR/code-rules.md"
 
 fail() { echo "FAIL: $1"; exit 1; }
 has() { [ -f "$1" ] && grep -qF -- "$2" "$1" || fail "$1 does not contain: $2"; }
@@ -25,8 +25,7 @@ done
 ! grep -qF "disable-model-invocation" "$SKILL" || fail "skill must be model-invocable"
 
 # No assumptions: follow the decision rules; ask with the question tool and wait.
-has "$SKILL" "(../_shared/writing-rules.md)"
-has "$SKILL" "(../_shared/decisions.md)"
+has "$SKILL" "Never assume"
 has "$SKILL" "AskUserQuestion"
 
 # Scope: the branch since main plus uncommitted and untracked changes, and the plan if there is one.
@@ -36,7 +35,8 @@ has "$SKILL" "plan.md"
 has "$SKILL" "plan-change"
 
 # One rulebook: the review checks the same code rules implement-change follows.
-has "$SKILL" "(../_shared/code-rules.md)"
+has "$SKILL" "(code-rules.md)"
+has "$SKILL" "(completion-evidence.md)"
 has "$RULES" "early return"
 has "$RULES" "deepens"
 has "$RULES" "more than 2 levels"
@@ -86,13 +86,75 @@ before "$SKILL" "**Decide the verdict.**" "**Report.**"
 
 # Report only, in the chat; nothing written, fixed or committed.
 has "$SKILL" "in the chat"
-has "$SKILL" "round-<N>/review.md"
-has "$SKILL" "Write no other file"
+! grep -qE 'round-<N>|review\.md' "$SKILL" || fail "review-change must write no report file"
+has "$SKILL" "Write no file"
 has "$SKILL" "Do not change code"
 has "$SKILL" "Do not commit"
+
+# New code rules, each with a good and a bad example.
+for rule in "Reuse" "Security" "Accessibility" "Resource cleanup" "States and types"; do
+  has "$RULES" "$rule"
+done
+has "$RULES" "## Examples"
+[ "$(grep -c '^Bad:' "$RULES")" -ge 20 ] || fail "$RULES needs a Bad: example for every rule"
+[ "$(grep -c '^Good:' "$RULES")" -ge 20 ] || fail "$RULES needs a Good: example for every rule"
+# The report has a row per rule, and the reviewer follows do/don't guidance.
+has "$SKILL" "| Rule | Result | Where |"
+has "$REVIEWER" "## Do and don't"
+# Only objective failures block; subjective points never do, so reviews end.
+has "$SKILL" "## When a review ends"
+has "$REVIEWER" "Only these are a \`[Blocker]\`"
+has "$REVIEWER" "never a \`[Blocker]\`"
+has "$SKILL" "Re-review after the fixes"
+has "$SKILL" "raise nothing new on code the fixes did not touch"
+has "$SKILL" "no GitHub issues"
+# A subagent only where the harness has one.
+has "$SKILL" "where the harness has one"
+has "$SKILL" "main agent (not independent)"
+
+# Scope is what the user names: a commit, a branch, or the uncommitted changes.
+has "$SKILL" "a commit id"
+has "$SKILL" "a branch name"
+has "$SKILL" "uncommitted changes"
+has "$SKILL" "Do not start another skill yourself"
 
 # Listed in the README.
 has "$ROOT/README.md" "review-change"
 ! grep -qF "review-change-reviewer" "$ROOT/README.md" || fail "README must not mention the removed subagent"
 
+# Review fix: the reviewer subagent is sent the completion-evidence rules it is told to follow.
+has "$SKILL" "and of the [completion-evidence rules](completion-evidence.md)"
+
+
+# Review fixes (PR #25): same base as implement-change; ai-workspace/ is not code under review.
+has "$SKILL" "Base commit:"
+has "$SKILL" "':!ai-workspace'"
+has "$REVIEWER" "':!ai-workspace'"
+! grep -qF "Covers:" "$SKILL" "$REVIEWER" || fail "the report must not carry a covers line"
+
+# PR #25 review: the reviewer has a slot for a Question block.
+has "$REVIEWER" "Question block"
+has "$SKILL" "Question block"
+for skill in review-change; do has "$ROOT/plugins/core/skills/$skill/completion-evidence.md" "mark the plan-dependent review work \`not-applicable\`"; done
+
+# PR #25 review 4: the default scope starts at the newest addendum's base commit.
+has "$SKILL" "newest \`addendum-<N>.md\`"
+
+# PR #25 review 5: scope documents (plan and addenda), tests are run, git runs from the repo root.
+has "$SKILL" "scope documents"
+has "$SKILL" "highest N, as a number"
+has "$SKILL" "Run every git command from the repo root."
+has "$SKILL" "count a binary file as 0 lines"
+has "$SKILL" "git show <id>"
+has "$REVIEWER" "scope documents"
+has "$REVIEWER" "Tests\` of each addendum"
+has "$REVIEWER" "Run each scenario's test"
+has "$REVIEWER" "git commands from the repo root"
+
+# PR #25 review 6: a reviewer that returns a Question block gets the user's answer; reviewer.md refers
+# to the rules it was sent, not to a link that does not resolve in a subagent.
+has "$SKILL" "If the reviewer returns a Question block"
+has "$REVIEWER" "completion-evidence rules you were given"
+! grep -qF "(completion-evidence.md)" "$REVIEWER" || fail "reviewer.md links to a file the subagent was not sent"
+has "$RULES" "a reviewer only reports it"
 echo PASS
