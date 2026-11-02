@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks the rules the always-on instructions and the skills share: concise, human-readable,
-# plain-words freshness, subagents only where the harness has them, and one required-rules text.
+# subagents only where the harness has them, and one required-rules text.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -30,12 +30,10 @@ for rule in "Minimal responses — Fewest words needed. No fluff." \
   has "$GENERAL" "$rule"
 done
 
-# Freshness is stated in plain words: the commit a result covers and whether files changed since.
-# No hashes and no scripts in any report.
-! grep -rniE 'sha-?256|fingerprint|node - ' "$SKILLS" || fail "a skill still asks for a hash, fingerprint or script"
+# Results live in the chat, so there is no freshness machinery: no timestamps, hashes or file scans.
+! grep -rniE 'sha-?256|fingerprint|node - |newermt|Freshness|Ran: <time>' "$SKILLS" || fail "a skill still has a freshness check"
 for skill in implement-change verify-change review-change; do
-  has "$SKILLS/$skill/completion-evidence.md" "out of date"
-  has "$SKILLS/$skill/completion-evidence.md" "git status"
+  has "$SKILLS/$skill/completion-evidence.md" "run it again"
 done
 
 # Subagents are optional: the always-on rule and the one skill that can use one say so.
@@ -45,11 +43,10 @@ has "$SKILLS/review-change/SKILL.md" "where the harness has one"
 has "$SKILLS/review-change/SKILL.md" "main agent (not independent)"
 ! grep -rqF "Team-of-Subagents Model" "$GENERAL" || fail "general.md still requires a team of subagents"
 
-# Review fixes in the shared completion-evidence copies: freshness ignores ai-workspace, a plan that is
+# Review fixes in the shared completion-evidence copies: a plan that is
 # done is still approved, non-web repos have a not-applicable route, and failures are accepted in Decisions.
 for skill in implement-change verify-change review-change; do
   f="$SKILLS/$skill/completion-evidence.md"
-  has "$f" "':!ai-workspace'"
   has "$f" "or \`done on <date>\`"
   has "$f" "not a web app"
   has "$f" "recorded in the plan's \`## Decisions\`"

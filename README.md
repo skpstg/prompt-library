@@ -31,15 +31,14 @@ ai-workspace/
 └── changes/
     └── PROJ-123-export-csv/  one folder per change: <ticket>-<slug>, or <slug>; never a date
         ├── plan.md
-        ├── test-plan.md
-        └── round-1/          verification.md, screenshots/, review.md
+        └── addendum-1.md     a later change, made after the plan was done
 ```
 
 ## Packs
 
 | Pack | What it gives you |
 |---|---|
-| `core` | One change lifecycle in five skills: `/core:plan-change` → `implement-change` → `verify-change` → `review-change` → `maintain-context`. `plan-change` plans a change test first (user stories, Given/When/Then scenarios, regression tests); you decide what to build, what done means and which approach. `implement-change` builds the approved plan test first under checkable code rules, asks about any choice the plan and the code's conventions do not settle, runs every check the repo has, and leaves committing to you. `verify-change` tests a web app change like a user in a real browser (agent-browser, local only) and records results, screenshots and a severity table. `review-change` checks the code against the plan and the same code rules; only objective failures block. `maintain-context` creates and updates `ai-workspace/context/` and `AGENTS.md` from verified facts; run it before any commit. Each skill works alone; run together as a loop, failures from verify and review go back to implement for at most 2 rounds, then to you. |
+| `core` | One change lifecycle in five skills: `/core:plan-change` → `implement-change` → `verify-change` → `review-change` → `maintain-context`. `plan-change` plans a change test first (user stories, Given/When/Then scenarios, regression tests); you decide what to build, what done means and which approach. `implement-change` builds the approved plan test first under checkable code rules, asks about any choice the plan and the code's conventions do not settle, runs every check the repo has, and leaves committing to you. `verify-change` tests a web app change like a user in a real browser (agent-browser, local only) and reports results and a severity table in the chat. `review-change` checks the code against the plan and the same code rules; only objective failures block. `maintain-context` creates and updates `ai-workspace/context/` and `AGENTS.md` from verified facts; run it before any commit. Each skill works alone and reports in the chat; you run the next one. `implement-change` records any later change in `addendum-<N>.md`. |
 | `ai-dlc` | [AI-DLC](https://github.com/rakesh-rajwar/AI-DLC) spec-driven workflow on top of [OpenSpec](https://github.com/Fission-AI/OpenSpec). Run `openspec init --tools claude`, then `/ai-dlc:ai-dlc-baseline` once per repo. |
 
 ## Contribute

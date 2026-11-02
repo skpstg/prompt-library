@@ -8,6 +8,7 @@ by line number.
 # <Change title>
 Status: draft | approved on YYYY-MM-DD | done on YYYY-MM-DD
 Mode: feature | bugfix | refactor | config | docs
+Base commit: <written by implement-change when it starts>
 
 ## Problem
 <Bug: what happens, what should happen, how to reproduce it, and the root cause with its

@@ -5,7 +5,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIR="$ROOT/plugins/core/skills/verify-change"
 SKILL="$DIR/SKILL.md"
-TEMPLATE="$DIR/test-plan-template.md"
+TEMPLATE="$DIR/report-template.md"
 
 fail() { echo "FAIL: $1"; exit 1; }
 has() { [ -f "$1" ] && grep -qF -- "$2" "$1" || fail "$1 does not contain: $2"; }
@@ -44,21 +44,20 @@ has "$SKILL" "Existing behaviour to protect"
 has "$SKILL" "Ask the user what the flow should do"
 has "$SKILL" "add it to the plan as a protect row"
 # The skill writes the scenario list from a template; there is no separate approval step.
-has "$SKILL" "test-plan.md"
-has "$SKILL" "round-<N>/verification.md"
-has "$SKILL" "round-<N>/screenshots/"
-has "$TEMPLATE" "# Round results"
-has "$SKILL" "(test-plan-template.md)"
+has "$SKILL" "(report-template.md)"
+[ ! -e "$DIR/test-plan-template.md" ] || fail "test-plan-template.md must be removed"
 ! grep -qF "Get approval" "$SKILL" || fail "verify-change has no test-plan approval step"
-! grep -qF "approved on" "$TEMPLATE" || fail "the test plan has no approval status"
+! grep -qF "approved on" "$TEMPLATE" || fail "the scenario list has no approval status"
+! grep -qE 'round-<N>|test-plan\.md|verification\.md|screenshot' "$SKILL" "$TEMPLATE" || fail "verify-change must write no report file"
+has "$SKILL" "Write no report file"
 # Run every scenario first; only then the time-boxed off-script pass, reported as observations.
-has "$SKILL" "Run every scenario in the test plan"
+has "$SKILL" "Run every scenario in your list"
 has "$SKILL" "Off-script pass"
 has "$SKILL" "time-boxed"
 has "$SKILL" "observations"
 before "$SKILL" "**Run each scenario.**" "**Off-script pass.**"
 before "$SKILL" "**Off-script pass.**" "**Report.**"
-before "$SKILL" "**Write the test plan.**" "**Prepare.**"
+before "$SKILL" "**Write the scenarios.**" "**Prepare.**"
 before "$SKILL" "**Prepare.**" "**Run each scenario.**"
 
 # The main agent runs the scenarios: no tester subagent, so no harness without subagents is excluded.
@@ -94,11 +93,8 @@ has "$TEMPLATE" "Login:"
 has "$SKILL" "Run and test"
 has "$SKILL" "the maintain-context skill is installed"
 has "$SKILL" "otherwise in your report"
-# Before any code changes, the scenarios are scoped from the plan; a later diff outside it is added.
+# Before any code changes, the scenarios are scoped from the plan.
 has "$SKILL" "the plan's Context and Steps"
-has "$SKILL" "outside its Scope"
-# A second run for the same change reuses the test plan.
-has "$SKILL" "re-run every scenario"
 # Per-scenario extras, reported as observations.
 for extra in "loading" "empty" "error" "console" "mobile"; do
   has "$SKILL" "$extra"
@@ -106,12 +102,14 @@ done
 
 # Works without a plan: the user gives each scenario's expected outcome.
 has "$SKILL" "Without a plan.md"
-# Round numbering, so one run's verification and review sit together.
-has "$SKILL" "Round N is the newest"
+# Scope is what the user names: a commit, a branch, or the uncommitted changes.
+has "$SKILL" "a commit id"
+has "$SKILL" "a branch name"
+has "$SKILL" "uncommitted changes"
+has "$SKILL" "never switch"
 
-# Reports, never fixes; failures go back to implement-change as feedback items.
-has "$SKILL" "as feedback items"
-! grep -qF "as a re-plan" "$SKILL" || fail "failures are feedback items, not a re-plan"
+# Reports, never fixes; fixing is implement-change's job and the user asks for it.
+has "$SKILL" "Do not start another skill yourself"
 has "$SKILL" "Do not change code"
 has "$SKILL" "Do not commit"
 has "$SKILL" "Do not fall back"
@@ -125,19 +123,22 @@ has "$TEMPLATE" "| Severity | Scenario | Steps to reproduce | Expected | Actual 
 
 # Test plan template: scenarios in user language, a result per scenario with its evidence.
 for word in "Given " "When " "Then "; do has "$TEMPLATE" "$word"; done
-for field in "Status:" "## Scope" "## Environment" "Result:" "Actual:" \
-             "Screenshot:" "Reproduced on retry:" "Evidence:" "Steps to reproduce:" "## Observations"; do
+for field in "## Scope" "## Environment" "Result:" "Actual:" \
+             "Reproduced on retry:" "Evidence:" "Steps to reproduce:" "## Observations"; do
   has "$TEMPLATE" "$field"
 done
 
 # Listed for users.
 has "$ROOT/README.md" "verify-change"
 
-# Review fixes: no reuse of deleted state, write list matches the steps, interrupted rounds resume.
+# Review fixes: no reuse of deleted state, write list matches the steps.
 ! grep -qF "earlier round of this change" "$SKILL" || fail "verify-change reuses state it deletes at the end of every run"
-has "$SKILL" "the user logs in again each round"
+has "$SKILL" "the user logs in again each run"
 has "$SKILL" "the plan's \`## Decisions\` and protect rows"
 has "$SKILL" "the \`ai-workspace/local/\` line in \`.gitignore\`"
-has "$SKILL" "A round whose \`verification.md\` status is \`running\` is resumed"
 
+
+# Review fixes (PR #25): same base as implement-change; ai-workspace/ is not code under test.
+has "$SKILL" "Base commit:"
+has "$SKILL" "':!ai-workspace'"
 echo PASS

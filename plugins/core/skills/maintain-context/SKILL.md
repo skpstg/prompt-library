@@ -41,8 +41,8 @@ metadata:
    not exist, survey the repo: list the top-level modules, entry points, build and test commands,
    external systems and which modules import which. Read the imports; do not infer from names.
    If it exists, this is a refresh.
-2. **Gather leads.** Start from the change folder: `plan.md` (Context and Decisions), `test-plan.md`
-   and each `round-<N>/` report show what the change touched and what was learned. Read the README,
+2. **Gather leads.** Start from the change folder: `plan.md` (Context and Decisions) and each
+   `addendum-<N>.md` show what the change touched and what was learned. Read the README,
    contributing guides and `AGENTS.md` too. All of these are leads, not facts.
 3. **Verify every fact against the code.** Check each existing statement; fix or delete the ones
    that are wrong and keep the rest. For each module you document, find:
@@ -65,8 +65,8 @@ metadata:
 6. **Check.** Confirm every path and symbol you cited exists. Run every search command you wrote and
    confirm it finds every place listed. Check every link between context docs resolves and the
    README index lists every doc. Confirm `AGENTS.md` is under 200 lines.
-7. **Close out the change folder.** If the change is done, confirm the folder holds its
-   plan, test plan and round reports, as far as they apply, and set the plan's status to
+7. **Close out the change folder.** Ask the user whether the change is done. Only on a yes, confirm the
+   folder holds its plan and addenda, as far as they apply, and set the plan's status to
    `done on <YYYY-MM-DD>`. List anything missing.
 8. **Report:** the files created and changed, with one line of evidence per change; the risks you
    saw, such as a rule with no test or duplicated helpers (do not fix them); and the settings to

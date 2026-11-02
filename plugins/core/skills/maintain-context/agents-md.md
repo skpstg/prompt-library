@@ -30,8 +30,8 @@ both and ask which to keep.
 
 ## Size
 
-Keep it under 200 lines. When it is longer, Move detail into `ai-workspace/context/` docs and link
-to them, and delete statements the code now contradicts.
+Keep it under 200 lines. Move detail into `ai-workspace/context/` docs and link to them when it is
+longer, and delete statements the code now contradicts.
 
 ## Harness files
 
