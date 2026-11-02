@@ -8,7 +8,7 @@
     {
       "name": "core",
       "source": "./plugins/core",
-      "description": "Skills, a background workflow and a hook useful to every engineer"
+      "description": "The five-skill change lifecycle: plan, implement, verify, review, maintain context"
     },
     {
       "name": "ai-dlc",

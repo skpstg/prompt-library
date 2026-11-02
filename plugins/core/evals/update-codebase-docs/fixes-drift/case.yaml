@@ -1,4 +1,0 @@
-schema_version: "1.1"
-name: update-codebase-docs-fixes-drift
-context:
-  scaffold_script: scaffold.sh

@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# Checks the verify-change skill and its tester instructions meet their agreed requirements.
+# Checks the verify-change skill meets its agreed requirements.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIR="$ROOT/plugins/core/skills/verify-change"
 SKILL="$DIR/SKILL.md"
 TEMPLATE="$DIR/test-plan-template.md"
-TESTER="$DIR/tester.md"
 
 fail() { echo "FAIL: $1"; exit 1; }
 has() { [ -f "$1" ] && grep -qF -- "$2" "$1" || fail "$1 does not contain: $2"; }
@@ -28,8 +27,7 @@ done
 has "$SKILL" "web app"
 
 # No assumptions: follow the decision rules; ask with the question tool and wait.
-has "$SKILL" "(../_shared/writing-rules.md)"
-has "$SKILL" "(../_shared/decisions.md)"
+has "$SKILL" "Never assume"
 has "$SKILL" "AskUserQuestion"
 ! grep -qiF "open question" "$SKILL" "$TEMPLATE" || fail "questions must be asked, not listed"
 
@@ -38,97 +36,98 @@ has "$SKILL" "git merge-base"
 has "$SKILL" "untracked"
 has "$SKILL" "plan.md"
 has "$SKILL" "plan-change"
-# Changed code that a user can reach is in scope as regression; the user gives each expected outcome.
+has "$SKILL" "(completion-evidence.md)"
+# Changed code that a user can reach is in scope as regression. The expected outcome comes from the
+# plan's approved protect rows; a flow with no row is asked, never inferred from the code.
 has "$SKILL" "Regression"
-has "$SKILL" "Ask the user for the expected outcome"
-
-# The skill writes its own test plan from a template, next to the plan and linked from it.
+has "$SKILL" "Existing behaviour to protect"
+has "$SKILL" "Ask the user what the flow should do"
+has "$SKILL" "add it to the plan as a protect row"
+# The skill writes the scenario list from a template; there is no separate approval step.
 has "$SKILL" "test-plan.md"
 has "$SKILL" "round-<N>/verification.md"
 has "$SKILL" "round-<N>/screenshots/"
 has "$TEMPLATE" "# Round results"
 has "$SKILL" "(test-plan-template.md)"
-# Only the test plan's scenarios run; nothing exploratory.
-has "$SKILL" "Run only the scenarios in the test plan"
-
-# Order: test plan, user approval, then running.
-before "$SKILL" "**Write the test plan.**" "**Get approval.**"
-before "$SKILL" "**Get approval.**" "**Prepare.**"
+! grep -qF "Get approval" "$SKILL" || fail "verify-change has no test-plan approval step"
+! grep -qF "approved on" "$TEMPLATE" || fail "the test plan has no approval status"
+# Run every scenario first; only then the time-boxed off-script pass, reported as observations.
+has "$SKILL" "Run every scenario in the test plan"
+has "$SKILL" "Off-script pass"
+has "$SKILL" "time-boxed"
+has "$SKILL" "observations"
+before "$SKILL" "**Run each scenario.**" "**Off-script pass.**"
+before "$SKILL" "**Off-script pass.**" "**Report.**"
+before "$SKILL" "**Write the test plan.**" "**Prepare.**"
 before "$SKILL" "**Prepare.**" "**Run each scenario.**"
-before "$SKILL" "**Run each scenario.**" "**Report.**"
 
-# Like a user: a browser tool is required, never a fallback to HTTP calls; never production.
-has "$SKILL" "browser tool"
+# The main agent runs the scenarios: no tester subagent, so no harness without subagents is excluded.
+[ ! -e "$DIR/tester.md" ] || fail "tester.md must be removed"
+! grep -qiE 'tester|code-blind|new subagent' "$SKILL" "$TEMPLATE" || fail "verify-change must not need a tester subagent"
+
+# Like a user, through agent-browser only; never a fallback to HTTP calls; local dev only.
+has "$SKILL" "Act like a user"
 has "$SKILL" "Do not fall back"
-has "$SKILL" "production"
-# The browser is a CLI: the installed one, default Playwright CLI, installed only after approval.
-has "$SKILL" "playwright-cli"
+for rule in "visible text" "CSS" "JavaScript" "deep URL"; do
+  has "$SKILL" "$rule"
+done
 has "$SKILL" "agent-browser"
-has "$SKILL" "npm install -g @playwright/cli@latest"
+! grep -rqF "playwright" "$SKILL" "$TEMPLATE" || fail "agent-browser replaces playwright-cli"
+has "$SKILL" "npm install -g agent-browser"
+has "$SKILL" "agent-browser install"
 has "$SKILL" "after the user approves"
 has "$SKILL" "outside the repo"
-# Login is handed to the user once; the saved state lives outside the repo and is deleted at the end.
-has "$SKILL" "--headed"
-has "$SKILL" "state-save"
 has "$SKILL" "mktemp -d"
-has "$SKILL" "Delete the login state"
+has "$SKILL" "Refuse to run against anything that is not a local address"
+has "$SKILL" "localhost"
+# Login: the user logs in until the agent has its own account; then its credentials live only in a
+# gitignored ai-workspace/local/ file, confirmed ignored before writing.
+has "$SKILL" "--headed"
+has "$SKILL" "state save"
+has "$SKILL" "Until the agent has its own account"
+has "$SKILL" "ai-workspace/local/"
+has "$SKILL" "git check-ignore"
+has "$SKILL" "Write no password anywhere else"
+has "$SKILL" "Delete the working folder"
 has "$TEMPLATE" "Login:"
 # How to run the app is recorded once, in ai-workspace/context/README.md.
 has "$SKILL" "Run and test"
-has "$SKILL" "the update-codebase-docs skill is installed"
+has "$SKILL" "the maintain-context skill is installed"
 has "$SKILL" "otherwise in your report"
-# Before any code changes, the test plan is scoped from the plan; a later diff outside it is added.
+# Before any code changes, the scenarios are scoped from the plan; a later diff outside it is added.
 has "$SKILL" "the plan's Context and Steps"
 has "$SKILL" "outside its Scope"
-# A second run for the same change reuses the approved test plan.
+# A second run for the same change reuses the test plan.
 has "$SKILL" "re-run every scenario"
+# Per-scenario extras, reported as observations.
+for extra in "loading" "empty" "error" "console" "mobile"; do
+  has "$SKILL" "$extra"
+done
 
-# A new code-blind tester subagent per scenario, one at a time; the test plan is updated after each.
-has "$SKILL" "(tester.md)"
-has "$SKILL" "full text of"
-has "$SKILL" "new subagent"
-has "$SKILL" "one scenario at a time"
-has "$SKILL" "after each scenario"
-# Without the tester, the main agent runs it under the same rules and says so.
-has "$SKILL" "not code-blind"
+# Works without a plan: the user gives each scenario's expected outcome.
+has "$SKILL" "Without a plan.md"
+# Round numbering, so one run's verification and review sit together.
+has "$SKILL" "Round N is the newest"
 
 # Reports, never fixes; failures go back to implement-change as feedback items.
 has "$SKILL" "as feedback items"
 ! grep -qF "as a re-plan" "$SKILL" || fail "failures are feedback items, not a re-plan"
 has "$SKILL" "Do not change code"
 has "$SKILL" "Do not commit"
+has "$SKILL" "Do not fall back"
+
+# Severity table for failures.
+for sev in "Critical" "Major" "Minor"; do
+  has "$SKILL" "$sev"
+  has "$TEMPLATE" "$sev"
+done
+has "$TEMPLATE" "| Severity | Scenario | Steps to reproduce | Expected | Actual |"
 
 # Test plan template: scenarios in user language, a result per scenario with its evidence.
 for word in "Given " "When " "Then "; do has "$TEMPLATE" "$word"; done
-for field in "Status:" "## Scope" "## Environment" "Tester:" "Result:" "Actual:" \
-             "Screenshot:" "Reproduced on retry:" "Evidence:" "Steps to reproduce:"; do
+for field in "Status:" "## Scope" "## Environment" "Result:" "Actual:" \
+             "Screenshot:" "Reproduced on retry:" "Evidence:" "Steps to reproduce:" "## Observations"; do
   has "$TEMPLATE" "$field"
-done
-
-# Tester instructions in the skill folder, no custom subagent: code-blind by instruction.
-[ -f "$TESTER" ] || fail "missing $TESTER"
-! grep -qF "verify-change-tester" "$SKILL" "$TEMPLATE" "$ROOT/README.md" \
-  || fail "the removed subagent must not be mentioned"
-has "$TESTER" "Run only \`playwright-cli\` or \`agent-browser\` commands"
-has "$TESTER" "Do not read files or search the code"
-# Commands that would let the tester see past the screen.
-for cmd in "\`eval\`" "\`run-code\`" "\`route\`" "\`addinitscript\`" "\`get html\`" "\`read\`"; do
-  has "$TESTER" "$cmd"
-done
-# Starts from the saved login unless the scenario's Given says logged out.
-has "$TESTER" "state-load"
-has "$TESTER" "logged out"
-# Acts and judges only through what a user can perceive.
-for rule in "visible text" "CSS" "data-testid" "JavaScript" "API" "deep URL"; do
-  has "$TESTER" "$rule"
-done
-# Setup may use documented routes; console and network are evidence, never the verdict.
-has "$TESTER" "documented"
-has "$TESTER" "never decides"
-# Retries a failure once; returns a structured result.
-has "$TESTER" "Retry once"
-for field in "Result:" "Actual:" "Screenshot:" "Reproduced on retry:" "Evidence:"; do
-  has "$TESTER" "$field"
 done
 
 # Listed for users.
