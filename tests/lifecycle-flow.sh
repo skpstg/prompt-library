@@ -37,7 +37,7 @@ has "$SKILLS/maintain-context/SKILL.md" "before any commit"
 has "$SKILLS/maintain-context/SKILL.md" "the agent decides when"
 
 # implement-change works without a plan from plan-change: it asks and records the answers.
-has "$SKILLS/implement-change/SKILL.md" "no approved plan.md"
+has "$SKILLS/implement-change/SKILL.md" "If there is no \`plan.md\`"
 has "$SKILLS/implement-change/SKILL.md" "Ask the user for the change"
 has "$SKILLS/implement-change/SKILL.md" "Existing behaviour to protect"
 

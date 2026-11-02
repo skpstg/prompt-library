@@ -106,8 +106,8 @@ Next: review-change (the user decides; skip it if it is not available)
 
 Do this however the run ends: after the last scenario, and also when a scenario is blocked, the user stops
 the run or a step is declined. Close the browser. Stop the app: `npm run dev` and similar commands start child
-processes, so `kill` of the saved PID is not enough; run `kill $(lsof -ti tcp:<port>)`, which stops whatever listens on the
-app's port (you checked it was free before starting), then `kill $(cat <working folder>/app.pid)` if that process is
+processes, so `kill` of the saved PID is not enough; run `kill $(lsof -ti tcp:<port> -sTCP:LISTEN)`, which stops only what listens on the
+app's port (skip it if that prints nothing; a browser connected to the port is not a listener) (you checked it was free before starting), then `kill $(cat <working folder>/app.pid)` if that process is
 still alive. Delete the working folder and any saved login state: it holds session tokens.
 
 ## Login

@@ -31,7 +31,7 @@ Run all git commands from the repo root.
    problem happens. A correctness finding names the input, the code path and the wrong result.
    Drop a finding you cannot support with evidence. If it depends on intent that
    neither the code nor the plan shows, make it a Question.
-6. Follow the [completion-evidence rules](completion-evidence.md). Return the test and
+6. Follow the completion-evidence rules you were given. Return the test and
    assertion for every plan scenario and its result. Classify each skipped work item as
    `required` or `not-applicable`, with the reason. Missing required work cannot produce a clean
    approval. A checked requirement that fails is a Blocker; one not checked is incomplete review

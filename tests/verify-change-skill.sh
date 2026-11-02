@@ -166,4 +166,7 @@ has "$SKILL" "Run every git command from the repo root."
 has "$SKILL" "## Clean up"
 has "$SKILL" "lsof -ti tcp:"
 has "$SKILL" "however the run ends"
+
+# PR #25 review 6: only the listener is killed, never a browser connected to the port.
+has "$SKILL" "-sTCP:LISTEN"
 echo PASS
