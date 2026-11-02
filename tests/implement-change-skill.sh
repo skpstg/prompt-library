@@ -45,15 +45,15 @@ before "$SKILL" "**Change the code.**" "**Refactor.**"
 has "$SKILL" "Fails today because"
 has "$SKILL" "Never edit, skip or loosen a test"
 
-# Feedback from the verifier or reviewer is reproduced in a test before the fix; outside the plan, re-plan.
-has "$SKILL" "feedback item"
+# Changes after the plan is done go in an addendum; each is reproduced in a test before the fix.
+has "$SKILL" "## Addenda"
 before "$SKILL" "reproduces it and see it fail" "Then fix the code"
 has "$SKILL" "[Re-plan](#re-plan)"
 
 # Every line follows checkable code rules.
 has "$SKILL" "(code-rules.md)"
 has "$SKILL" "(completion-evidence.md)"
-for rule in "maps to a plan step" "nearest existing convention" "without \"and\"" \
+for rule in "maps to a plan or addendum step" "nearest existing convention" "without \"and\"" \
             "named constant" "entry point" "empty \`catch\`" "has a caller" \
             "commented-out code" "new dependency"; do
   has "$RULES" "$rule"
@@ -82,8 +82,8 @@ has "$SKILL" "one pass"
 # Unit and integration tests only; browser checks belong to verify-change.
 has "$SKILL" "unit and integration tests only"
 has "$SKILL" "verify-change"
-# A failure in the final run is fixed here and uses no feedback round.
-has "$SKILL" "does not use a feedback round"
+# A failure in the final run is fixed here and needs no addendum.
+has "$SKILL" "it needs no addendum"
 # No tiered gates: every check runs.
 ! grep -qiE 'strict|light' "$SKILL" || fail "no tiered quality gates"
 # New code rules apply to implementation too.
@@ -97,4 +97,15 @@ has "$RULES" "git ls-files --others --exclude-standard"
 has "$SKILL" "or \`done on <YYYY-MM-DD>\`"
 has "$SKILL" "recorded in the plan's \`## Decisions\`"
 
+
+# Review fixes (PR #25): the change under review excludes ai-workspace/, the base is recorded in the plan,
+# a missing plan gets its Steps from the code and the user's choice, and later changes go in addenda.
+has "$SKILL" "':!ai-workspace'"
+has "$RULES" "':!ai-workspace'"
+has "$SKILL" "Base commit:"
+has "$SKILL" "keep it"
+has "$SKILL" "ask the user to choose the approach"
+has "$SKILL" "addendum-<N>.md"
+has "$SKILL" "Reason: <qa feedback | review feedback | change of direction | other: say what>"
+has "$RULES" "plan or addendum step"
 echo PASS

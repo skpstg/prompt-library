@@ -82,11 +82,9 @@ Everything the lifecycle skills write goes under `ai-workspace/` at the repo roo
 |---|---|
 | `ai-workspace/context/` | Docs about the codebase, for people and agents |
 | `ai-workspace/changes/<change>/plan.md` | The plan |
-| `ai-workspace/changes/<change>/test-plan.md` | The browser scenarios |
-| `ai-workspace/changes/<change>/round-<N>/` | Results of verification run N (`verification.md`, `screenshots/`) and review N (`review.md`) |
+| `ai-workspace/changes/<change>/addendum-<N>.md` | A code change made after the plan was done: verification or review feedback, a change of direction, anything else |
 | `ai-workspace/local/` | Local-only files, such as the agent's own test-account credentials. Gitignored, never committed |
 
 - `<change>` is `<TICKET>-<slug>` when the change has a ticket ID, such as `PROJ-123-export-csv`, otherwise `<slug>`: short kebab-case, no date in the name, so a change keeps one folder however many days it takes.
 - Find the folder by listing `ai-workspace/changes/`. Match the ticket ID first, then the slug. If more than one might fit, ask which. If none matches, there is no folder yet.
 - Create a folder only when a skill says to. Before creating one, ask for the change's ticket ID, and offer the one in the branch name, such as `PROJ-123`, as the recommended answer.
-- Round N is the newest `round-<N>/` folder, or the next number if that folder already holds the file you are writing. The first round is `round-1/`.

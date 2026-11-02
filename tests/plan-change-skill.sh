@@ -80,4 +80,8 @@ has "$TEMPLATE" "| Risk | Likelihood | Impact | Mitigation | Rollback |"
 # A finished change's plan is closed out by maintain-context.
 has "$TEMPLATE" "done on YYYY-MM-DD"
 
+
+# Review fixes (PR #25): no reference to a decision-rules file that no longer exists.
+! grep -qF "decision rules' ask list" "$SKILL" || fail "plan-change points at a decision-rules list that is not in the skill"
+has "$SKILL" "\"Ask first, decide little\" bullet"
 echo PASS

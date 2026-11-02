@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks the five skills each work alone yet chain in order: each names the next step in plain text,
-# the 2-round loop applies only when the loop's skills are all available and run as a loop, and
+# no skill counts rounds, and
 # maintain-context runs before any commit.
 set -euo pipefail
 
@@ -17,20 +17,20 @@ for pair in "plan-change:implement-change" "implement-change:verify-change" "ver
   has "$SKILLS/$skill/SKILL.md" "Next: $next"
 done
 
-# The loop: implement, verify and review state the limit, and only when all three run as a loop.
-! grep -rnE '3 rounds|three rounds|3 feedback|three feedback' "$SKILLS" || fail "a skill still allows 3 rounds"
-for skill in implement-change verify-change review-change; do
-  file="$SKILLS/$skill/SKILL.md"
-  has "$file" "only when implement-change, verify-change and review-change are all available and run as a loop"
-  has "$file" "At most 2 rounds"
-  has "$file" "hand it to the user"
-  has "$file" "Outside a loop"
-  has "$file" "never means approval"
+# No round counting and no loop limit: each skill reports and stops, and the user runs the next one.
+! grep -rnE 'At most 2|2 rounds|3 rounds|three rounds|feedback round|feedback items?|The loop|Outside a loop' "$SKILLS" \
+  || fail "a skill still counts rounds or names feedback items"
+! grep -rnE 'round-<N>|test-plan|verification\.md|review\.md|screenshots/' "$SKILLS" \
+  || fail "a skill still writes per-round report files"
+for skill in verify-change review-change; do
+  has "$SKILLS/$skill/SKILL.md" "Do not start another skill yourself"
 done
-# Failures go back to implement-change as feedback items.
-has "$SKILLS/verify-change/SKILL.md" "as feedback items"
-has "$SKILLS/review-change/SKILL.md" "feedback items"
-has "$SKILLS/implement-change/SKILL.md" "## Feedback items"
+has "$SKILLS/review-change/SKILL.md" "never means approval"
+has "$SKILLS/verify-change/SKILL.md" "never as successful verification"
+# Code changes after the plan is done go in addenda; a plan with open steps is re-planned.
+has "$SKILLS/implement-change/SKILL.md" "## Addenda"
+has "$SKILLS/implement-change/SKILL.md" "addendum-<N>.md"
+has "$SKILLS/implement-change/SKILL.md" "every step in \`plan.md\` is ticked"
 
 # maintain-context runs before any commit, by the agent's judgement of when, and says so itself.
 has "$SKILLS/maintain-context/SKILL.md" "before any commit"

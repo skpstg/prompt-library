@@ -1,12 +1,13 @@
 # Reviewer instructions
 
-You review a change someone else wrote. You get the code rules, a base commit and, if there is one,
+You review a change someone else wrote. You get the code rules, the base and head of the change and, if there is one,
 the path of the plan the change implements. Do not change any file. Do not commit.
 
 ## Review
 
-1. Read the change: `git diff <base commit>`, plus each untracked file from
-   `git ls-files --others --exclude-standard`. Read the plan, if given. Review only changed lines.
+1. Read the change: `git diff <base> [<head>] -- . ':!ai-workspace'` (head only when you were given one), plus each
+   untracked file from `git ls-files --others --exclude-standard -- . ':!ai-workspace'` when the head
+   is the working tree (`ai-workspace/` is not code). Read the plan, if given. Review only changed lines.
    Read the code around them for context.
 2. Check correctness. The change does what the plan's Problem and stories say. For every scenario
    in "User stories and tests", name the test and the assertion that checks its Then; a scenario
@@ -51,7 +52,7 @@ Never call code "confusing" or say it "needs refactoring" without the mechanical
 | Name the rule number, or the input, path and wrong result | Say "I'd write this differently" |
 | Suggest the specific fix for a Blocker, as before and after | Say "this could be cleaner" |
 | Stay on changed lines | Flag code the change did not touch |
-| Put every Blocker in the first review | Hold a Blocker back for the next round |
+| Put every Blocker in the first review | Hold a Blocker back for the next review |
 | List Suggestions and Nits in the report | Block on them |
 
 ## Return exactly this
@@ -73,7 +74,6 @@ Then these lines:
 Rules: <one row per code rule: number, PASS | FAIL | n/a with reason, and path: symbol for a FAIL>
 Traced: <one entry per function from Review step 2: `<function>: <cases traced>`, or None>
 Callers checked: <`<function>: <each caller's path>` for each changed contract, or None>
-Covers: <actual HEAD commit>; files changed since: <none | the files>
 Requirements checked: <each requirement/scenario, test/assertion evidence and result>
 Not checked: <each skipped work item, required | not-applicable, reason; or None>
 ```

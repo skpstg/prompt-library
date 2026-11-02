@@ -76,7 +76,7 @@ for text in "Only write facts you verified in this session" "Cite the evidence: 
 done
 # The ai-workspace/ layout is stated once there, with one folder per change and no dates.
 for text in "ai-workspace/context/" "ai-workspace/changes/<change>/" "<TICKET>-<slug>" "no date" \
-            "ticket ID first" "ask which" "round-<N>/" "newest" "ai-workspace/local/"; do
+            "ticket ID first" "ask which" "addendum-<N>.md" "ai-workspace/local/"; do
   grep -qF -- "$text" "$GENERAL" || fail "general.md does not contain: $text"
 done
 # Every skill carries the essentials itself, so it works without any other file.

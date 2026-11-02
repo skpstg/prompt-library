@@ -97,7 +97,7 @@ Next: implement-change (the user decides; this skill ends at the approved plan)
 
 ## Known failure modes
 
-- Treating a choice that shapes the change as cheap or obvious. If it is on the decision rules'
-  ask list, ask.
+- Treating a choice that shapes the change as cheap or obvious. If it is on the ask list in the
+  "Ask first, decide little" bullet of Rules, ask.
 - Writing tests against the planned implementation instead of the behaviour, so they must be
   rewritten when the approach changes.

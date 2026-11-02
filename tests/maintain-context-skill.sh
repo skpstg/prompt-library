@@ -36,7 +36,7 @@ has "$SKILL" "Never a line number"
 has "$SKILL" "Verify every fact against the code"
 # After a change, start from the change folder's reports.
 has "$SKILL" "plan.md"
-has "$SKILL" "round-<N>/"
+has "$SKILL" "addendum-<N>.md"
 has "$SKILL" "Start from the change folder"
 # Checks: cited paths exist, every link resolves, the README index lists every doc.
 has "$SKILL" "every path and symbol you cited exists"
@@ -44,7 +44,7 @@ has "$SKILL" "every link"
 has "$SKILL" "README index"
 # Closes out the change folder.
 has "$SKILL" "done on"
-has "$SKILL" "plan, test plan and round reports"
+has "$SKILL" "plan and addenda"
 
 # The agreed ai-workspace/context/ structure.
 for path in README.md modules/ flows/ reuse.md change-maps.md glossary.md decisions/; do
@@ -74,4 +74,8 @@ for text in "permissions.deny" ".claude/settings.json" "opencode.json" ".gitigno
 done
 has "$SKILL" "Other harnesses"
 
+
+# Review fixes (PR #25): done is the user's call, and the size rule has no stray capital.
+has "$SKILL" "Ask the user whether the change is done"
+! grep -qF "longer, Move" "$AGENTS_GUIDE" || fail "agents-md.md has a stray capital in the size rule"
 echo PASS

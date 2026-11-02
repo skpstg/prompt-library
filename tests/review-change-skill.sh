@@ -87,8 +87,8 @@ before "$SKILL" "**Decide the verdict.**" "**Report.**"
 
 # Report only, in the chat; nothing written, fixed or committed.
 has "$SKILL" "in the chat"
-has "$SKILL" "round-<N>/review.md"
-has "$SKILL" "Write no other file"
+! grep -qE 'round-<N>|review\.md' "$SKILL" || fail "review-change must write no report file"
+has "$SKILL" "Write no file"
 has "$SKILL" "Do not change code"
 has "$SKILL" "Do not commit"
 
@@ -113,8 +113,11 @@ has "$SKILL" "no GitHub issues"
 has "$SKILL" "where the harness has one"
 has "$SKILL" "main agent (not independent)"
 
-# Round numbering, so one run's verification and review sit together.
-has "$SKILL" "Round N is the newest"
+# Scope is what the user names: a commit, a branch, or the uncommitted changes.
+has "$SKILL" "a commit id"
+has "$SKILL" "a branch name"
+has "$SKILL" "uncommitted changes"
+has "$SKILL" "Do not start another skill yourself"
 
 # Listed in the README.
 has "$ROOT/README.md" "review-change"
@@ -123,4 +126,10 @@ has "$ROOT/README.md" "review-change"
 # Review fix: the reviewer subagent is sent the completion-evidence rules it is told to follow.
 has "$SKILL" "and of the [completion-evidence rules](completion-evidence.md)"
 
+
+# Review fixes (PR #25): same base as implement-change; ai-workspace/ is not code under review.
+has "$SKILL" "Base commit:"
+has "$SKILL" "':!ai-workspace'"
+has "$REVIEWER" "':!ai-workspace'"
+! grep -qF "Covers:" "$SKILL" "$REVIEWER" || fail "the report must not carry a covers line"
 echo PASS

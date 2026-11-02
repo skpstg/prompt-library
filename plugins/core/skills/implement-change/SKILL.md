@@ -1,6 +1,6 @@
 ---
 name: implement-change
-description: Implement a change test first, from an approved plan in ai-workspace/changes/<change>/plan.md (made with plan-change or not; with no plan it asks you for the change and records it). Adds the tests that protect existing behaviour and sees them pass, adds the new tests and sees them fail for the stated reason, then changes the code one plan step at a time under checkable code rules, ticking each step. Ends with one self-review pass and a run of every static check and test the repo has. Fixes feedback items (a failed verify-change scenario or a review-change [Blocker]) the same way, with a reproducing test first. Never assumes; asks the user about any choice the plan and the code's conventions do not settle and records the answer in the plan. Does not commit. Use when asked to implement, build or fix something, or to fix verifier or reviewer feedback on it.
+description: Implement a change test first, from an approved plan in ai-workspace/changes/<change>/plan.md (made with plan-change or not; with no plan it asks you for the change and records it). Adds the tests that protect existing behaviour and sees them pass, adds the new tests and sees them fail for the stated reason, then changes the code one plan step at a time under checkable code rules, ticking each step. Ends with one self-review pass and a run of every static check and test the repo has. Records any later change in addendum-<N>.md (verification or review feedback, a change of direction, anything else) and does it the same way, with a reproducing test first. Never assumes; asks the user about any choice the plan and the code's conventions do not settle and records the answer in the plan. Does not commit. Use when asked to implement, build or fix something, or to change it further after verification or review.
 metadata:
   owner: skpstg
   status: draft
@@ -9,7 +9,7 @@ metadata:
 ## When to use
 
 - To implement a change, with a plan the user approved (from plan-change or any other source) or with none.
-- To fix a feedback item on such a change. See [Feedback items](#feedback-items).
+- To change such a change further once its plan is done. See [Addenda](#addenda).
 
 ## When NOT to use
 
@@ -35,7 +35,9 @@ metadata:
      what to change.
    - If there is no approved plan.md, do not stop. Ask the user for the change: what to build or fix,
      the expected behaviour for the normal case, edge cases and errors, what must stay as it is, and
-     what is out of scope. Create the folder if there is none, asking for the ticket ID, and write
+     what is out of scope. Read the code involved, show the user each viable approach with its
+     evidence and trade-offs, and ask the user to choose the approach, even when you found only one.
+     The Steps name the files and symbols to change. Create the folder if there is none, asking for the ticket ID, and write
      their answers to `plan.md` under the headings the Steps read: `## User stories and tests`
      (each scenario as Given/When/Then, with its test and "Fails today because"),
      `### Existing behaviour to protect`, `### Existing tests to update`, `## Steps`,
@@ -46,7 +48,8 @@ metadata:
 3. Find every static check and test the repo has: test suites, linters, type checkers, formatter
    checks, build. Look in the package manifests, build files, CI config and pre-commit config. If
    how to run one is unclear, ask.
-4. Run `git status` and record `git rev-parse HEAD` as the base commit. Run every check found in
+4. Run `git status`. If `plan.md` has a `Base commit:` line, keep it; otherwise write
+   `Base commit: <output of git rev-parse HEAD>` under its status line. Run every check found in
    step 3 and record the result. If anything fails before you change a line, show the user and ask
    how to proceed; record an accepted failure in the plan's `## Decisions`.
 
@@ -66,48 +69,61 @@ until they pass, and tick the step in `plan.md` when they do.
    that already does it and reuse it. Write the least code that makes the step's tests pass.
 4. **Refactor.** Only if the plan has a refactoring step. One change at a time, with no change to
    behaviour or tests. The step's tests pass after each change.
-5. **Self-review.** Only after the last step, in one pass. Check the full diff (`git diff <base commit>` plus each untracked file from
-   `git ls-files --others --exclude-standard`) against every [code rule](code-rules.md), using its Check column, and fix each rule
+5. **Self-review.** Only after the last step, in one pass. Check the full diff (`git diff <base commit> -- . ':!ai-workspace'` plus each untracked file from
+   `git ls-files --others --exclude-standard -- . ':!ai-workspace'`; `ai-workspace/` is the change's own
+   plan and reports, not code) against every [code rule](code-rules.md), using its Check column, and fix each rule
    that fails. If a rule cannot be fixed without a choice the plan does not settle, ask the user.
    Do not repeat the pass: a rule that still fails is listed in the report as open.
 6. **Check everything.** Only after the last step, run every static check and test the repo has, as
    found in "Before starting", including the tests from step 1. All must pass, apart from failures
    the user accepted before you started, recorded in the plan's `## Decisions`. Fix what your change broke here, inside this skill: a
-   failure in this run does not use a feedback round. If you cannot fix it after 3 attempts with
+   failure in this run is fixed here; it needs no addendum. If you cannot fix it after 3 attempts with
    no new information, stop and report. If the fix is not in the plan, re-plan.
 7. **Report:** the base commit; per plan step, the files changed and each test's failing and then
    passing output; each check's exact command, exit code and observed output; every re-plan and the
    decision recorded; open rule failures; anything you noticed but did not change; and, under
    "Conventions followed", one line per convention followed, with the file you followed, so the user
    can overrule it. Follow the [completion-evidence rules](completion-evidence.md): state
-   the commit the checks cover and map every plan scenario to its test and Then assertion. Include
+   when the checks ran and map every plan scenario to its test and Then assertion. Include
    any baseline failure the user accepted, with its `## Decisions` entry. Missing required work or an
    unresolved decision cannot be reported as complete. Do not commit.
 
 Next: verify-change (the user decides; skip it if it is not available)
 
-## Feedback items
+## Addenda
 
-A feedback item is a failed scenario from verify-change or a `[Blocker]` from review-change on a
-change made from the plan. Do "Before starting", then for each item:
+When every step in `plan.md` is ticked and more code must change, for any reason (verification or
+review findings, a change of direction, anything else), leave the plan as it is. Write
+`addendum-<N>.md` in the change folder, N the next number from 1, and work from it. A finding or
+request the user gave you is the requirement; ask for the reason and what to change if you were not
+told. If the plan still has unticked steps, [Re-plan](#re-plan) instead. Do "Before starting", then
+write the addendum:
 
-1. If its fix needs a file, behaviour or choice the plan does not cover, [Re-plan](#re-plan).
-2. Add an automated test that reproduces it and see it fail for the reason the item gives. If the
-   item is a plan scenario without a test, add that test. If it is a broken code rule, no test can
+```markdown
+# Addendum <N>: <title>
+Status: in progress | done on YYYY-MM-DD
+Reason: <qa feedback | review feedback | change of direction | other: say what>
+
+## What to change
+<The user's request or the finding, in their words, and where it was found.>
+
+## Tests
+<Each as Given/When/Then with its test and "Fails today because". For a broken code rule: None.>
+
+## Steps
+- [ ] <file: symbol, and the tests it needs>
+
+## Decisions
+<Each choice you asked the user about, and the answer.>
+```
+
+1. If the change needs a file, behaviour or choice you cannot settle, ask the user.
+2. Add an automated test that reproduces it and see it fail for the reason the addendum gives. If it
+   is a plan scenario without a test, add that test. If it is a broken code rule, no test can
    reproduce it; go to step 3 with every test passing.
-3. Then fix the code, as in Steps 3, 5 and 6.
-4. Report as in Step 7, per item instead of per plan step.
-
-## The loop
-
-The limit below applies only when implement-change, verify-change and review-change are all available and run as a loop on one change.
-
-- A failed scenario from verify-change or a `[Blocker]` from review-change comes back as a feedback
-  item. A round is one such hand-off. The first verify and review run is not a round. At most 2 rounds.
-- If failures remain after round 2, hand it to the user: what still fails and why. A missing result, a
-  blocked scenario or an unanswered Question never means approval.
-- Outside a loop (a skill is missing, or you were asked to run only this one), report each failure to
-  the user and stop. Do not start another skill yourself.
+3. Then fix the code, as in Steps 3, 5 and 6, ticking each step.
+4. Report as in Step 7, per addendum instead of per plan step, and set its status to
+   `done on <YYYY-MM-DD>`.
 
 ## Re-plan
 
