@@ -1,7 +1,7 @@
 {
   "name": "core",
-  "version": "0.1.0",
-  "description": "Skills, a background workflow and a hook useful to every engineer",
+  "version": "0.2.0",
+  "description": "The five-skill change lifecycle: plan, implement, verify, review, maintain context",
   "author": {
     "name": "skpstg"
   }

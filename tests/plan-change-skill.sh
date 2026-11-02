@@ -22,16 +22,14 @@ done
 # Model-invocable.
 ! grep -qF "disable-model-invocation" "$SKILL" || fail "skill must be model-invocable"
 
-# Uses the docs skills when installed: map-codebase when docs/ is missing, update-codebase-docs for new
-# facts. Without them, it plans without docs and lists the facts in its report.
-has "$SKILL" "the map-codebase skill is installed"
-has "$SKILL" "the update-codebase-docs skill is installed"
+# Uses maintain-context when installed: to build the context docs when they are missing and to record
+# new facts. Without it, it plans without docs and lists the facts in its report.
+has "$SKILL" "the maintain-context skill is installed"
 has "$SKILL" "Otherwise list them in your final report"
 
 # No assumptions; the user decides what the decision rules put on the ask list, asked with the
 # question tool even when there is one option.
-has "$SKILL" "(../_shared/writing-rules.md)"
-has "$SKILL" "(../_shared/decisions.md)"
+has "$SKILL" "Never assume"
 has "$SKILL" "even when there is only one option"
 has "$SKILL" "AskUserQuestion"
 ! grep -qiF "open question" "$SKILL" "$TEMPLATE" || fail "questions must be asked, not listed"
@@ -64,4 +62,32 @@ before "$TEMPLATE" "## User stories and tests" "## Steps"
 # Refactoring only after existing behaviour is protected and the new tests are written.
 has "$SKILL" "Always plan to refactor only after"
 
+# The mode sets how much plan the change needs.
+for mode in feature bugfix refactor config docs; do
+  has "$SKILL" "\`$mode\`"
+done
+has "$SKILL" "Ask the user to confirm the mode"
+has "$TEMPLATE" "Mode: feature | bugfix | refactor | config | docs"
+# Investigation tables, so reuse and placement are decided from evidence.
+for table in "Reusable code found" "Where new code goes" "Types to extend"; do
+  has "$TEMPLATE" "$table"
+done
+# Steps are vertical slices with their dependencies and their own rollback; risks are a table.
+has "$SKILL" "vertical slice"
+has "$TEMPLATE" "Depends on:"
+has "$TEMPLATE" "Rollback:"
+has "$TEMPLATE" "| Risk | Likelihood | Impact | Mitigation | Rollback |"
+# A finished change's plan is closed out by maintain-context.
+has "$TEMPLATE" "done on YYYY-MM-DD"
+
+
+# Review fixes (PR #25): no reference to a decision-rules file that no longer exists.
+! grep -qF "decision rules' ask list" "$SKILL" || fail "plan-change points at a decision-rules list that is not in the skill"
+has "$SKILL" "\"Ask first, decide little\" bullet"
+
+# PR #25 review: recording facts runs only the context-writing steps of maintain-context.
+has "$SKILL" "follow only its steps 1-4 and 6"
+
+# PR #25 review 4: Steps are checkboxes so implement-change can tick them.
+has "$TEMPLATE" "- [ ] 1. Add the tests"
 echo PASS

@@ -1,0 +1,35 @@
+# Completion evidence
+
+Missing information is not approval. A summary, or an empty list of failures, is not proof of
+completion. Use these rules in implementation, verification and review. A result describes the code
+as it was when it ran: after any code change, run it again.
+
+## What to record
+
+- **Plan:** its path and `approved on <date>` or `done on <date>` status. A draft, a missing approval or an unresolved
+  decision means `awaiting-user`. With no `plan.md` at all, record `Plan: none` and mark the plan-dependent review work `not-applicable` (reason: no plan); that does not block approval.
+- **Checks:** list the repo's required checks from manifests, CI config and repo instructions, with
+  where you found each. For each, record the command, the exit code and what it printed. A failure
+  is accepted only if the approved plan accepted that exact failure beforehand,
+  recorded in the plan's `## Decisions`.
+- **Scenarios:** for each plan scenario, the test and assertion that check its Then, and the result.
+- **Browser scenarios:** the full list, each with its result. An empty list, a blocked scenario or a
+  scenario that did not run cannot pass. A change no page reaches, or a repo that is not a web app, is
+  `not-applicable` only with the reason and the user's approval in the plan's Decisions (in the chat when there is no `plan.md`). Ask for
+  it without running verify-change.
+- **Review exclusions:** mark each work item skipped as `required` or `not-applicable`, with the
+  reason. Required work not checked blocks approval.
+
+## Outcomes
+
+- `passed`: approved scope implemented; required checks complete with no unapproved failure; every
+  browser scenario ran and passed; review approved; no unresolved Blocker or Question; each result
+  complete. Suggestions and Nits stay for the user.
+- `awaiting-user`: an approval or explicit decision is missing. An ambiguous, unrelated or missing
+  answer is not a resolution; ask again.
+- `blocked`: a required capability, setup, scenario, check or piece of evidence is unavailable,
+  incomplete. Record what is missing; do not run later stages as though it passed.
+- `failed`: an execution failed. Hand it to the user. It never means approval.
+
+Implementation alone is "implemented, awaiting verification", not done. A clean, complete change
+needs no manufactured finding or retry.
