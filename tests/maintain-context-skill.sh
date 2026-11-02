@@ -78,4 +78,7 @@ has "$SKILL" "Other harnesses"
 # Review fixes (PR #25): done is the user's call, and the size rule has no stray capital.
 has "$SKILL" "Ask the user whether the change is done"
 ! grep -qF "longer, Move" "$AGENTS_GUIDE" || fail "agents-md.md has a stray capital in the size rule"
+
+# PR #25 review: deny entries have no negation, so .env files are listed by exact path.
+has "$AGENTS_GUIDE" "exact path"
 echo PASS

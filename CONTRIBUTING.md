@@ -19,7 +19,8 @@ itself, and works when copied alone into a repo's skills folder. A skill works w
 installed; name other skills in plain text as the next step, never as a requirement. A file two
 skills both need is an identical copy in each (today `code-rules.md` and `completion-evidence.md`);
 no other file is copied. Rules every skill follows go in `instructions/base/general.md`, which
-becomes a repo's `AGENTS.md`, not into the skills. Ship no workflows or hooks: they work in one
+becomes a repo's `AGENTS.md`. The one exception is the shared Rules block (the four bullets from
+"Never assume" to "Keep responses minimal"): each skill keeps an identical copy so it works alone. Ship no workflows or hooks: they work in one
 harness only. `tests/library-layout.sh` checks all of this.
 
 ## Quality bar

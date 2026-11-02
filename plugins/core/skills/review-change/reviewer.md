@@ -57,6 +57,10 @@ Never call code "confusing" or say it "needs refactoring" without the mechanical
 
 ## Return exactly this
 
+If you need a decision from the user to continue (such as an unclear base or head), return only a Question block
+instead: the question, the options with their evidence, your recommendation. It is not a
+`[Question]` finding.
+
 One block per finding, most severe first:
 
 ```

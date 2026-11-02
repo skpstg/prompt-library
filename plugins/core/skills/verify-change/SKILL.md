@@ -23,12 +23,12 @@ metadata:
 - Ask with your ask-the-user tool (`AskUserQuestion` in Claude Code) and wait for the answer; list every option you found, mark the one you recommend and say why. A subagent cannot ask: it returns a Question block (the question, the options with their evidence, its recommendation) and stops.
 - Ask first, decide little: decide only what the approved plan or an existing codebase convention settles; ask about everything else, even when there is only one option. That covers requirements, scope and what "done" means, which behaviour changes, which approach, anything others rely on (an API, a schema, a config key), a new dependency or a deletion, shared or production state, and anything that leaves this session (a commit, push, pull request or message). Plan approval never covers that last one. Name the plan line or file you followed.
 - Keep responses minimal and every file you write human-readable (AGENTS.md has the full rules).
-- Change folder: `ai-workspace/changes/<TICKET>-<slug>/`, or `<slug>` when there is no ticket, never a date. Find it by listing `ai-workspace/changes/`. Match the ticket ID first, then the slug; ask which if several fit. This skill creates it when there is none.
+- Change folder: `ai-workspace/changes/<TICKET>-<slug>/`, or `<slug>` when there is no ticket, never a date. Find it by listing `ai-workspace/changes/`. Match the ticket ID first, then the slug; ask which if several fit. This skill never creates it.
 - Follow the [completion-evidence rules](completion-evidence.md). A blocked scenario, or an empty scenario list cannot satisfy verification.
 - **Act like a user.** Test only through `agent-browser`: clicks, typing, key presses, scrolling, back and refresh. Find elements by their visible text, label or role, never by CSS or XPath selectors or `data-testid`. Reach pages by clicking; do not type a deep URL the scenario does not give you. Never run JavaScript in the page (`agent-browser eval`), read its HTML, or call the app's API. Do not fall back to HTTP requests, scripts or reading the database to check a result. Judge a result only by what is on screen: the page, its text and its accessibility snapshot.
 - Refuse to run against anything that is not a local address (`localhost`, `127.0.0.1`, `::1`). Never test against production or a shared environment.
-- Write no password anywhere else than the file in [Login](#login). Not in the plan, a report, a log or the chat.
-- Do not change code, tests or config. Write no report file. Write only the plan's `## Decisions` and protect rows, the `ai-workspace/local/` line in `.gitignore` when the user approves, and, through maintain-context if it is installed, `ai-workspace/context/`, and, when the user approves, the credentials file under `ai-workspace/local/`. Keep the browser tool's files in a working folder outside the repo. Do not commit.
+- Write no password anywhere else than the file in [Login](#login), except when the user gives it in the chat for that file. Not in the plan, a report or a log.
+- Do not change code, tests or config. Write no report file. Write only the plan's `## Decisions` and protect rows (ask first when the plan is `approved` or `done`, and add `Revised on <YYYY-MM-DD>: <what changed>` under its status; without a plan.md, keep them in the chat), the `ai-workspace/local/` line in `.gitignore` when the user approves, and, through maintain-context if it is installed, `ai-workspace/context/`, and, when the user approves, the credentials file under `ai-workspace/local/`. Keep the browser tool's files in a working folder outside the repo. Do not commit.
 
 ## Steps
 
@@ -46,7 +46,7 @@ metadata:
    `ai-workspace/context/change-maps.md` if present, until you reach a page or flow a user can open in the web app.
    Note each in the Scope table of your scenario list. List a change no page reaches as "not reachable from the UI"; if that
    leaves no scenario, ask the user to approve the `not-applicable` classification and record it in
-   the plan's Decisions. If a path is unclear, ask.
+   the plan's Decisions. Without a plan.md, keep it in the chat. If a path is unclear, ask.
 3. **Write the scenarios.** Write the Scope table and the scenarios in the chat, in the format of the
    [report template](report-template.md); save nothing. Without a plan.md, ask the user for each scenario's Given, When and
    Then, one at a time, and write them as given. Otherwise add:
@@ -55,7 +55,7 @@ metadata:
    - Regression: one scenario for each flow from step 2 that no plan scenario covers. Take its Then
      from the plan's "Existing behaviour to protect" row for that flow. If the plan has no row for
      it, never infer it from the code: Ask the user what the flow should do, and
-     add it to the plan as a protect row.
+     add it to the plan as a protect row. Without a plan.md, keep it in the chat.
 
    For a Given a user cannot set up through the UI, such as seed data, ask how to set it up and
    record the documented route under "Setup outside the UI".
@@ -88,7 +88,7 @@ metadata:
 7. **Report.** Close the browser and stop the app. Delete the working folder and any saved login
    state: it holds session tokens. If you learned how to start the app, its URL, environment or a
    setup route, record it, never a secret: if the maintain-context skill is installed, in the "Run
-   and test" section of `ai-workspace/context/README.md` with it; otherwise in your report.
+   and test" section of `ai-workspace/context/README.md` (follow only its steps 1-4 and 6); otherwise in your report.
    Report in the chat in the format of the [report template](report-template.md): the scope verified,
    the summary, the severity table, each scenario's result and the observations. Tell the user how many
    scenarios passed, failed and were blocked, and each failure in one line. Report any blocked scenario
@@ -99,16 +99,16 @@ Next: review-change (the user decides; skip it if it is not available)
 
 ## Login
 
-- **Until the agent has its own account**, the user logs in. Open the login page in a visible
+- **If `ai-workspace/local/agent-account.md` does not exist**, the user logs in. Open the login page in a visible
   browser (`agent-browser open <login URL> --headed`), ask the user with your ask-the-user tool to
   log in there and tell you when done, then run `agent-browser state save <working folder>/login-state.json`
-  and `agent-browser close`. Load that file in each scenario's session. It is deleted at the end of each run, so the user logs in again each run.
-- **Once the agent has its own local account**, ask the user for its email and password and keep
-  them in `ai-workspace/local/agent-account.md`. Before writing, run
+  and `agent-browser close`. Load it in each scenario's session with `agent-browser state load <file>`. It is deleted at the end of each run, so the user logs in again each run.
+- **If `ai-workspace/local/agent-account.md` exists**, log in with its email and password on the
+  login page, save and load the state as above, and do not ask the user. To create it, ask the user
+  for the account's email and password and keep them in that file. Before writing, run
   `git check-ignore -q ai-workspace/local/agent-account.md`. If that fails, ask the user whether to
   add `ai-workspace/local/` to `.gitignore`, add it if they agree, and run the check again. Write
-  nothing unless the path is ignored. Later runs log in with that account and do not ask the
-  user.
+  nothing unless the path is ignored.
 
 ## Severity
 

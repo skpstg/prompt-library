@@ -50,7 +50,9 @@ to keep secrets and context bloat out of the agent's reach.
 
 Build the deny list from evidence:
 
-- Secrets: `.env` files except `.env.example`, and key and certificate files (`*.pem`, `*.key`, `*.p12`).
+- Secrets: each `.env` file the repo has except `.env.example`, found with
+  `find . -name '.env*' -not -path '*/node_modules/*'` and listed by exact path (a deny entry beats
+  allow and cannot exclude `.env.example`, so no `.env*` pattern), and key and certificate files (`*.pem`, `*.key`, `*.p12`).
 - Context bloat: only dependency, build-output, cache, coverage and log paths that the repo's own
   `.gitignore` already lists, such as `node_modules/`, `dist/`, `coverage/` or `*.log`. Do not add a
   path the repo does not have or does not ignore.

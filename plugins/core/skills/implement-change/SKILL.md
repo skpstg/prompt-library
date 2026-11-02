@@ -48,8 +48,9 @@ metadata:
 3. Find every static check and test the repo has: test suites, linters, type checkers, formatter
    checks, build. Look in the package manifests, build files, CI config and pre-commit config. If
    how to run one is unclear, ask.
-4. Run `git status`. If `plan.md` has a `Base commit:` line, keep it; otherwise write
-   `Base commit: <output of git rev-parse HEAD>` under its status line. Run every check found in
+4. Run `git status`. If `plan.md` has a `Base commit:` line, keep it; otherwise, if
+   `git status --porcelain -- . ':!ai-workspace'` lists anything, ask the user to commit or stash it and
+   wait, then write `Base commit: <output of git rev-parse HEAD>` under its status line. Run every check found in
    step 3 and record the result. If anything fails before you change a line, show the user and ask
    how to proceed; record an accepted failure in the plan's `## Decisions`.
 
