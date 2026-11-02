@@ -59,7 +59,7 @@ Use a subagent only where the harness has one; otherwise the main agent does the
 
 - Minimal responses — Fewest words needed. No fluff.
 - Human-readable artifacts — All generated files (code, docs, reports, plans, handoffs) must be clear, well-structured, and comprehensible to humans. No machine-optimized or opaque formats.
-- A plan, proposal, or design shown to the user is never a wall of chat text. Publish it as an interactive HTML artifact: scannable (headings, short sections, not paragraphs), with visuals/diagrams wherever a decision is visual, structured so the user can comment on one section without commenting on the whole document.
+- A plan, proposal, or design shown to the user is never a wall of chat text, unless a skill says to give it in the chat. Publish it as an interactive HTML artifact: scannable (headings, short sections, not paragraphs), with visuals/diagrams wherever a decision is visual, structured so the user can comment on one section without commenting on the whole document.
 - Trivial answers (a quick fact, a one-line decision) stay in chat — the artifact requirement follows the same reversibility tiering as §1: it applies to non-trivial plans/designs, not everything.
 
 ## 7. Modularity
@@ -71,7 +71,7 @@ Use a subagent only where the harness has one; otherwise the main agent does the
 - Update context in same session as code changes. Run the maintain-context skill (or update the context docs and AGENTS.md by hand) before any commit, even when you expect nothing to change.
 - Every decision the plan and codebase did not settle (per §1) gets its rationale recorded where it will be found later — the commit message body or PR description, not just chat. Chat history is not durable project memory.
 - When a change makes existing documentation inaccurate — README, architecture notes, code comments, this file itself — update it in the same change. Stale docs are a defect to fix, not a follow-up task to defer.
-- Don't create new standalone docs, changelogs, or decision logs unless the user asks for one; keep what already exists accurate instead of growing new documentation surface area.
+- Don't create new standalone docs, changelogs, or decision logs unless the user asks for one or a skill creates it; keep what already exists accurate instead of growing new documentation surface area.
 - Ask every subagent that explores code to report verified, non-obvious facts that `ai-workspace/context/` is missing or gets wrong, with evidence. If `ai-workspace/context/README.md` exists, record them with the maintain-context skill.
 
 ## 9. Workspace

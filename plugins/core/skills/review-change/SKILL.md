@@ -32,8 +32,8 @@ metadata:
 1. **Find the changes.** Find the change folder, and use its `plan.md` if there is one (from
    plan-change or any other source). The changes are what the user names: a commit id (`git diff <id>^ <id>`), a branch name
    (`git diff <base> <branch>`, with `<base>` from `git merge-base <default branch> <branch>`; ask for
-   the default branch if unsure), or, by default, everything since the `Base commit:` in the change
-   folder's `plan.md` if it has one, otherwise the uncommitted changes (`git diff HEAD`), plus, for the default only,
+   the default branch if unsure), or, by default, everything since the `Base commit:` in the newest `addendum-<N>.md` of the change folder, if it has one, else in the
+   folder's `plan.md`, if it has one, otherwise the uncommitted changes (`git diff HEAD`), plus, for the default only,
    untracked files from `git ls-files --others --exclude-standard -- . ':!ai-workspace'`. Add `-- . ':!ai-workspace'`
    to every diff: `ai-workspace/` is the change's own plan and addenda, not code. Count the changed lines:
    added plus removed lines from `git diff --numstat` with the same arguments, plus the lines of each

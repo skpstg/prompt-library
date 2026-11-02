@@ -137,4 +137,7 @@ has "$REVIEWER" "':!ai-workspace'"
 has "$REVIEWER" "Question block"
 has "$SKILL" "Question block"
 for skill in review-change; do has "$ROOT/plugins/core/skills/$skill/completion-evidence.md" "mark the plan-dependent review work \`not-applicable\`"; done
+
+# PR #25 review 4: the default scope starts at the newest addendum's base commit.
+has "$SKILL" "newest \`addendum-<N>.md\`"
 echo PASS

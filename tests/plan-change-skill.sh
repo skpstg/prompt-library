@@ -87,4 +87,7 @@ has "$SKILL" "\"Ask first, decide little\" bullet"
 
 # PR #25 review: recording facts runs only the context-writing steps of maintain-context.
 has "$SKILL" "follow only its steps 1-4 and 6"
+
+# PR #25 review 4: Steps are checkboxes so implement-change can tick them.
+has "$TEMPLATE" "- [ ] 1. Add the tests"
 echo PASS

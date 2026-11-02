@@ -111,4 +111,13 @@ has "$RULES" "plan or addendum step"
 
 # PR #25 review: a new Base commit needs a clean tree.
 has "$SKILL" "ask the user to commit or stash"
+
+# PR #25 review 4: base commit is written on a clean tree too; a no-plan plan.md gets its header
+# lines; an addendum has its own base commit and stops when its reproducing test passes.
+! grep -qF "and wait, then write" "$SKILL" || fail "Base commit is written only when the tree is dirty"
+has "$SKILL" "Then write \`Base commit:"
+has "$SKILL" "Start it with a \`# <title>\` line"
+has "$SKILL" "Base commit: <written when the addendum starts>"
+has "$SKILL" "its Base commit line"
+has "$SKILL" "If it passes, stop and ask the user"
 echo PASS

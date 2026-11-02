@@ -151,4 +151,11 @@ has "$SKILL" "Revised on <YYYY-MM-DD>"
 has "$SKILL" "If \`ai-workspace/local/agent-account.md\` exists"
 has "$SKILL" "agent-browser state load"
 has "$SKILL" "except when the user gives it in the chat for that file"
+
+# PR #25 review 4: the started app can be stopped; context docs are written only where they exist;
+# the default scope starts at the newest addendum's base commit.
+has "$SKILL" "app.pid"
+has "$SKILL" "kill \$(cat"
+has "$SKILL" "installed and \`ai-workspace/context/README.md\` exists"
+has "$SKILL" "newest \`addendum-<N>.md\`"
 echo PASS
