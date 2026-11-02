@@ -133,4 +133,11 @@ done
 # Listed for users.
 has "$ROOT/README.md" "verify-change"
 
+# Review fixes: no reuse of deleted state, write list matches the steps, interrupted rounds resume.
+! grep -qF "earlier round of this change" "$SKILL" || fail "verify-change reuses state it deletes at the end of every run"
+has "$SKILL" "the user logs in again each round"
+has "$SKILL" "the plan's \`## Decisions\` and protect rows"
+has "$SKILL" "the \`ai-workspace/local/\` line in \`.gitignore\`"
+has "$SKILL" "A round whose \`verification.md\` status is \`running\` is resumed"
+
 echo PASS

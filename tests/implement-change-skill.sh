@@ -91,4 +91,10 @@ for rule in "Reuse" "Security" "Accessibility" "Resource cleanup" "States and ty
   has "$RULES" "$rule"
 done
 
+# Review fixes: self-review sees untracked files, finished plans are reusable, and one rule for accepted failures.
+has "$SKILL" "git ls-files --others --exclude-standard"
+has "$RULES" "git ls-files --others --exclude-standard"
+has "$SKILL" "or \`done on <YYYY-MM-DD>\`"
+has "$SKILL" "recorded in the plan's \`## Decisions\`"
+
 echo PASS

@@ -1,6 +1,7 @@
 # Code rules
 
-Check every changed line against each rule, using `git diff <base commit>`. If a rule fails, fix
+Check every changed line against each rule, using `git diff <base commit>` plus each untracked file from
+`git ls-files --others --exclude-standard`. If a rule fails, fix
 the line. If you cannot fix it without a choice the plan does not settle, ask the user.
 
 | # | Rule | Check |
