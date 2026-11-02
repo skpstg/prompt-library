@@ -1,6 +1,8 @@
 # Code rules
 
-Check every changed line against each rule, using `git diff <base commit> -- . ':!ai-workspace'` plus each untracked file from
+Check every changed line against each rule, using the change's diff, `git diff <base> [<head>] -- . ':!ai-workspace'`
+(the base commit recorded in the plan or addendum, or the base and head you were given; no head means the working tree),
+plus, when the head is the working tree, each untracked file from
 `git ls-files --others --exclude-standard -- . ':!ai-workspace'`. `ai-workspace/` holds the change's own plan and reports, not code. If a rule fails, fix
 the line. If you cannot fix it without a choice the plan does not settle, ask the user.
 

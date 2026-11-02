@@ -25,23 +25,26 @@ metadata:
 - Keep responses minimal and every file you write human-readable (AGENTS.md has the full rules).
 - Change folder: `ai-workspace/changes/<TICKET>-<slug>/`, or `<slug>` when there is no ticket, never a date. Find it by listing `ai-workspace/changes/`. Match the ticket ID first, then the slug; ask which if several fit. This skill never creates it.
 - Review against the [code rules](code-rules.md). Do not add rules of your own.
+- Run every git command from the repo root.
 - Report in the chat. Write no file, create no GitHub issues, and post no PR comments unless the user then asks. Do not change code. Do not commit.
 
 ## Steps
 
 1. **Find the changes.** Find the change folder, and use its `plan.md` if there is one (from
-   plan-change or any other source). The changes are what the user names: a commit id (`git diff <id>^ <id>`), a branch name
+   plan-change or any other source). The changes are what the user names: a commit id (`git diff <id>^ <id>`; for a root commit, `git show <id>`), a branch name
    (`git diff <base> <branch>`, with `<base>` from `git merge-base <default branch> <branch>`; ask for
-   the default branch if unsure), or, by default, everything since the `Base commit:` in the newest `addendum-<N>.md` of the change folder, if it has one, else in the
+   the default branch if unsure), or, by default, everything since the `Base commit:` in the newest `addendum-<N>.md` of the change folder (the highest N, as a number), if it has one, else in the
    folder's `plan.md`, if it has one, otherwise the uncommitted changes (`git diff HEAD`), plus, for the default only,
    untracked files from `git ls-files --others --exclude-standard -- . ':!ai-workspace'`. Add `-- . ':!ai-workspace'`
-   to every diff: `ai-workspace/` is the change's own plan and addenda, not code. Count the changed lines:
-   added plus removed lines from `git diff --numstat` with the same arguments, plus the lines of each
+   to every diff: `ai-workspace/` is the change's own plan and addenda, not code. The scope documents are
+   `plan.md` and every `addendum-<N>.md` whose `Base commit:` equals the scope's base commit; for a named commit
+   or branch, all of them. Count the changed lines:
+   added plus removed lines from `git diff --numstat` with the same arguments (count a binary file as 0 lines), plus the lines of each
    untracked file.
 2. **Review.** Delegate to a subagent where the harness has one. Send it the full text of
    [reviewer.md](reviewer.md), of the [code rules](code-rules.md) and of the [completion-evidence rules](completion-evidence.md), the base and head
    (read a file at a commit or branch that is not checked out with `git show <head>:<path>`) and the
-   plan's path, if there is one. Nothing else. Where the harness has none, follow reviewer.md
+   paths of the scope documents, if there are any. Nothing else. Where the harness has none, follow reviewer.md
    yourself and set `Reviewer: main agent (not independent)` in the report.
 3. **Decide the verdict.** Follow the [completion-evidence rules](completion-evidence.md).
    `REQUEST_CHANGES` if there is any `[Blocker]`. Otherwise `COMMENT` if there is any `[Question]`,
@@ -58,7 +61,7 @@ metadata:
    - Plan: <ai-workspace/changes/<change>/plan.md | none>
    - Reviewer: <subagent | main agent (not independent)>
    - Scope: <uncommitted | commit <id> | branch <name>>, base <commit>
-   - Requirements checked: <each plan scenario, its test and assertion, and the result>
+   - Requirements checked: <each scenario of the scope documents, its test and assertion, and the result>
    - Traced: <from the reviewer, or None>
    - Callers checked: <from the reviewer, or None>
    - Not checked: <each work item, required | not-applicable, and the reason; or None>

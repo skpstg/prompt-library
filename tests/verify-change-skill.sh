@@ -155,7 +155,15 @@ has "$SKILL" "except when the user gives it in the chat for that file"
 # PR #25 review 4: the started app can be stopped; context docs are written only where they exist;
 # the default scope starts at the newest addendum's base commit.
 has "$SKILL" "app.pid"
-has "$SKILL" "kill \$(cat"
 has "$SKILL" "installed and \`ai-workspace/context/README.md\` exists"
 has "$SKILL" "newest \`addendum-<N>.md\`"
+
+# PR #25 review 5: addendum scenarios are run; the app and the saved login are always cleaned up.
+has "$SKILL" "scope documents"
+has "$SKILL" "highest N, as a number"
+has "$SKILL" "an addendum's Tests"
+has "$SKILL" "Run every git command from the repo root."
+has "$SKILL" "## Clean up"
+has "$SKILL" "lsof -ti tcp:"
+has "$SKILL" "however the run ends"
 echo PASS
