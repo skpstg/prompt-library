@@ -132,4 +132,9 @@ has "$SKILL" "Base commit:"
 has "$SKILL" "':!ai-workspace'"
 has "$REVIEWER" "':!ai-workspace'"
 ! grep -qF "Covers:" "$SKILL" "$REVIEWER" || fail "the report must not carry a covers line"
+
+# PR #25 review: the reviewer has a slot for a Question block.
+has "$REVIEWER" "Question block"
+has "$SKILL" "Question block"
+for skill in review-change; do has "$ROOT/plugins/core/skills/$skill/completion-evidence.md" "mark the plan-dependent review work \`not-applicable\`"; done
 echo PASS

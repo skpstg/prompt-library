@@ -108,4 +108,7 @@ has "$SKILL" "ask the user to choose the approach"
 has "$SKILL" "addendum-<N>.md"
 has "$SKILL" "Reason: <qa feedback | review feedback | change of direction | other: say what>"
 has "$RULES" "plan or addendum step"
+
+# PR #25 review: a new Base commit needs a clean tree.
+has "$SKILL" "ask the user to commit or stash"
 echo PASS

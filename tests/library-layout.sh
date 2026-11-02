@@ -124,4 +124,16 @@ grep -qF "self-contained" "$ROOT/CONTRIBUTING.md" || fail "CONTRIBUTING.md must 
 has_version() { grep -qF '"version": "0.2.0"' "$ROOT/plugins/core/.claude-plugin/plugin.json"; }
 has_version || fail "core plugin version must be 0.2.0"
 
+
+# The four shared Rules bullets are an identical copy in every skill, and CONTRIBUTING says so.
+has() { [ -f "$1" ] && grep -qF -- "$2" "$1" || fail "$1 does not contain: $2"; }
+has "$ROOT/CONTRIBUTING.md" "shared Rules block"
+for start in "- Never assume" "- Ask with your" "- Ask first, decide little" "- Keep responses minimal"; do
+  first=""
+  for skill in "$SKILLS"/*/SKILL.md; do
+    text=$(grep -F -- "$start" "$skill" | head -1)
+    [ -n "$text" ] || fail "$skill lacks the shared rule: $start"
+    if [ -z "$first" ]; then first="$text"; else [ "$text" = "$first" ] || fail "$skill differs on the shared rule: $start"; fi
+  done
+done
 echo PASS

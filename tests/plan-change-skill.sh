@@ -84,4 +84,7 @@ has "$TEMPLATE" "done on YYYY-MM-DD"
 # Review fixes (PR #25): no reference to a decision-rules file that no longer exists.
 ! grep -qF "decision rules' ask list" "$SKILL" || fail "plan-change points at a decision-rules list that is not in the skill"
 has "$SKILL" "\"Ask first, decide little\" bullet"
+
+# PR #25 review: recording facts runs only the context-writing steps of maintain-context.
+has "$SKILL" "follow only its steps 1-4 and 6"
 echo PASS

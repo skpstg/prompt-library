@@ -83,7 +83,7 @@ has "$SKILL" "localhost"
 # gitignored ai-workspace/local/ file, confirmed ignored before writing.
 has "$SKILL" "--headed"
 has "$SKILL" "state save"
-has "$SKILL" "Until the agent has its own account"
+has "$SKILL" "does not exist**, the user logs in"
 has "$SKILL" "ai-workspace/local/"
 has "$SKILL" "git check-ignore"
 has "$SKILL" "Write no password anywhere else"
@@ -141,4 +141,14 @@ has "$SKILL" "the \`ai-workspace/local/\` line in \`.gitignore\`"
 # Review fixes (PR #25): same base as implement-change; ai-workspace/ is not code under test.
 has "$SKILL" "Base commit:"
 has "$SKILL" "':!ai-workspace'"
+
+# PR #25 review fixes.
+has "$SKILL" "follow only its steps 1-4 and 6"
+has "$SKILL" "This skill never creates it."
+! grep -qF "This skill creates it when there is none" "$SKILL" || fail "stale rule: verify-change creates the change folder"
+has "$SKILL" "without a plan.md, keep them in the chat"
+has "$SKILL" "Revised on <YYYY-MM-DD>"
+has "$SKILL" "If \`ai-workspace/local/agent-account.md\` exists"
+has "$SKILL" "agent-browser state load"
+has "$SKILL" "except when the user gives it in the chat for that file"
 echo PASS

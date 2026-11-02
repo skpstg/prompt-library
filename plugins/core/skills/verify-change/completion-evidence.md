@@ -7,7 +7,7 @@ as it was when it ran: after any code change, run it again.
 ## What to record
 
 - **Plan:** its path and `approved on <date>` or `done on <date>` status. A draft, a missing approval or an unresolved
-  decision means `awaiting-user`.
+  decision means `awaiting-user`. With no `plan.md` at all, record `Plan: none` and mark the plan-dependent review work `not-applicable` (reason: no plan); that does not block approval.
 - **Checks:** list the repo's required checks from manifests, CI config and repo instructions, with
   where you found each. For each, record the command, the exit code and what it printed. A failure
   is accepted only if the approved plan accepted that exact failure beforehand,

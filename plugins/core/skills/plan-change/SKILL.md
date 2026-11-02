@@ -61,7 +61,7 @@ metadata:
 
    Note each verified, non-obvious fact that `ai-workspace/context/` is missing or gets wrong.
 3. **Record the new facts.** If `ai-workspace/context/README.md` exists and the maintain-context
-   skill is installed, follow it with them. Otherwise list them in your final report, and if
+   skill is installed, follow only its steps 1-4 and 6 with them (not AGENTS.md or the close-out). Otherwise list them in your final report, and if
    `ai-workspace/context/README.md` does not exist, suggest maintain-context.
 4. **Write the stories and tests.** Show the user the behaviours the change touches, split into
    those the requirement changes and those that must stay, and ask them to confirm the split. Then
