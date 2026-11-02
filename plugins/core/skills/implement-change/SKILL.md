@@ -34,11 +34,11 @@ metadata:
    - If its status is `approved on <YYYY-MM-DD>` or `done on <YYYY-MM-DD>`, use it.
    - If there is a plan that is not approved, show it to the user and ask them to approve it or say
      what to change.
-   - If there is no approved plan.md, do not stop. Ask the user for the change: what to build or fix,
+   - If there is no `plan.md`, do not stop. Ask the user for the change: what to build or fix,
      the expected behaviour for the normal case, edge cases and errors, what must stay as it is, and
      what is out of scope. Read the code involved, show the user each viable approach with its
      evidence and trade-offs, and ask the user to choose the approach, even when you found only one.
-     The Steps name the files and symbols to change. Create the folder if there is none, asking for the ticket ID, and write
+     Write the Steps as `- [ ] <file: symbol, and the tests it needs>` items, one per change. Create the folder if there is none, asking for the ticket ID, and write
      their answers to `plan.md`. Start it with a `# <title>` line, `Status: draft` and
      `Mode: <feature | bugfix | refactor | config | docs>`, then `## Problem`, `## Done when` and
      `## Out of scope`, then the headings the Steps read: `## User stories and tests`

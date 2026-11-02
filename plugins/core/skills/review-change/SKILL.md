@@ -45,7 +45,8 @@ metadata:
    [reviewer.md](reviewer.md), of the [code rules](code-rules.md) and of the [completion-evidence rules](completion-evidence.md), the base and head
    (read a file at a commit or branch that is not checked out with `git show <head>:<path>`) and the
    paths of the scope documents, if there are any. Nothing else. Where the harness has none, follow reviewer.md
-   yourself and set `Reviewer: main agent (not independent)` in the report.
+   yourself and set `Reviewer: main agent (not independent)` in the report. If the reviewer returns a Question block,
+   ask the user its question, then run the review again with the answer; decide no verdict before that.
 3. **Decide the verdict.** Follow the [completion-evidence rules](completion-evidence.md).
    `REQUEST_CHANGES` if there is any `[Blocker]`. Otherwise `COMMENT` if there is any `[Question]`,
    required work was not checked, or required evidence is missing. Only a complete,

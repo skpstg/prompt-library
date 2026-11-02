@@ -37,7 +37,6 @@ has "$SKILL" "plan-change"
 # One rulebook: the review checks the same code rules implement-change follows.
 has "$SKILL" "(code-rules.md)"
 has "$SKILL" "(completion-evidence.md)"
-has "$REVIEWER" "(completion-evidence.md)"
 has "$RULES" "early return"
 has "$RULES" "deepens"
 has "$RULES" "more than 2 levels"
@@ -151,4 +150,11 @@ has "$REVIEWER" "scope documents"
 has "$REVIEWER" "Tests\` of each addendum"
 has "$REVIEWER" "Run each scenario's test"
 has "$REVIEWER" "git commands from the repo root"
+
+# PR #25 review 6: a reviewer that returns a Question block gets the user's answer; reviewer.md refers
+# to the rules it was sent, not to a link that does not resolve in a subagent.
+has "$SKILL" "If the reviewer returns a Question block"
+has "$REVIEWER" "completion-evidence rules you were given"
+! grep -qF "(completion-evidence.md)" "$REVIEWER" || fail "reviewer.md links to a file the subagent was not sent"
+has "$RULES" "a reviewer only reports it"
 echo PASS

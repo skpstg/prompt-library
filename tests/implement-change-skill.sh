@@ -131,4 +131,12 @@ has "$SKILL" "Run every git command from the repo root."
 # The code rules take the diff they are given, so they fit a review of a commit or a branch too.
 has "$RULES" "git diff <base> [<head>]"
 ! grep -qF "git diff <base commit>" "$RULES" || fail "code-rules.md must not fix the head to the working tree"
+
+# PR #25 review 6: a draft plan is shown for approval, never replaced; a created plan has checkbox Steps;
+# the code rules say who fixes a failing line (the author), so a reviewer is never told to edit.
+! grep -qF "If there is no approved plan.md" "$SKILL" || fail "a draft plan must not match the no-plan bullet"
+has "$SKILL" "If there is no \`plan.md\`"
+has "$SKILL" "Write the Steps as \`- [ ] <file: symbol, and the tests it needs>\` items"
+has "$RULES" "a reviewer only reports it"
+! grep -qF "If a rule fails, fix the line" "$RULES" || fail "code-rules.md tells a reviewer to fix lines"
 echo PASS
