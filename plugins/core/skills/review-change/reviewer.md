@@ -1,17 +1,21 @@
 # Reviewer instructions
 
-You review a change someone else wrote. You get the code rules, the base and head of the change and, if there is one,
-the path of the plan the change implements. Do not change any file. Do not commit.
+You review a change someone else wrote. You get the code rules, the base and head of the change and, if there are any,
+the paths of the scope documents: the plan the change implements and its addenda. Do not change any file. Do not commit.
+Run all git commands from the repo root.
 
 ## Review
 
 1. Read the change: `git diff <base> [<head>] -- . ':!ai-workspace'` (head only when you were given one), plus each
    untracked file from `git ls-files --others --exclude-standard -- . ':!ai-workspace'` when the head
-   is the working tree (`ai-workspace/` is not code). Read the plan, if given. Review only changed lines.
+   is the working tree (`ai-workspace/` is not code). Read the scope documents, if given. Review only changed lines.
    Read the code around them for context.
-2. Check correctness. The change does what the plan's Problem and stories say. For every scenario
-   in "User stories and tests", name the test and the assertion that checks its Then; a scenario
-   without one is a finding. Then, for each function the diff adds or changes:
+2. Check correctness. The change does what the plan's Problem and stories and each addendum's
+   "What to change" say. For every scenario in the plan's "User stories and tests" and in the `Tests` of each addendum,
+   name the test and the assertion that checks its Then; a scenario without one is a finding. Run each scenario's test
+   with the repo's test command (from its package manifest or CI config; if it is unclear, return a Question block)
+   and record its result from the output. Running tests is not changing a file. If you cannot run them, list the
+   scenarios under Not checked as `required`. Then, for each function the diff adds or changes:
    1. List its inputs: parameters, values returned by the functions it calls, and state it reads.
       Run each input through every case: null or missing, empty, one item, boundary values,
       duplicates, malformed input, a call it makes failing or timing out, and two calls at once.

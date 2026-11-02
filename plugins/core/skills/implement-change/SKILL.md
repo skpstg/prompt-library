@@ -24,7 +24,8 @@ metadata:
 - Change folder: `ai-workspace/changes/<TICKET>-<slug>/`, or `<slug>` when there is no ticket, never a date. Find it by listing `ai-workspace/changes/`. Match the ticket ID first, then the slug; ask which if several fit. Create it only when there is no plan yet (see "Before starting"), after asking for the ticket ID (offer the one in the branch name).
 - Follow the [code rules](code-rules.md) for every changed line, and change only what the plan's Steps name, with the least code that works.
 - Write unit and integration tests only. A scenario that needs a real browser is left to a browser check (verify-change, if you use it); say so in the report.
-- Never edit, skip or loosen a test to make it pass, unless the plan lists it under "Existing tests to update".
+- Never edit, skip or loosen a test to make it pass, unless the plan or its addendum lists it under "Existing tests to update".
+- Run every git command from the repo root.
 - Do not commit.
 
 ## Before starting
@@ -97,11 +98,13 @@ Next: verify-change (the user decides; skip it if it is not available)
 
 When every step in `plan.md` is ticked and more code must change, for any reason (verification or
 review findings, a change of direction, anything else), leave the plan as it is. Write
-`addendum-<N>.md` in the change folder, N the next number from 1, and work from it. A finding or
+`addendum-<N>.md` in the change folder, N the highest N, as a number, plus 1 (1 if none), and work from it. A finding or
 request the user gave you is the requirement; ask for the reason and what to change if you were not
-told. If the plan still has unticked steps, [Re-plan](#re-plan) instead. Do "Before starting", with the
-addendum in place of `plan.md`: write its Base commit line the same way, and diff against it in Step 5.
-Then write the addendum:
+told. If the plan still has unticked steps, [Re-plan](#re-plan) instead. Do "Before starting", but in step 4
+write its Base commit line instead of asking for a commit or stash: if
+`git status --porcelain -- . ':!ai-workspace'` lists anything, copy the newest earlier Base commit (that work is
+still uncommitted); otherwise write `git rev-parse HEAD`. Diff against it in Step 5. Then write the
+addendum:
 
 ```markdown
 # Addendum <N>: <title>
@@ -115,6 +118,9 @@ Reason: <qa feedback | review feedback | change of direction | other: say what>
 ## Tests
 <Each as Given/When/Then with its test and "Fails today because". For a broken code rule: None.>
 
+## Existing tests to update
+<Each test whose assertion the change makes wrong, and why, or None. Ask the user before listing one.>
+
 ## Steps
 - [ ] <file: symbol, and the tests it needs>
 
@@ -126,7 +132,7 @@ Reason: <qa feedback | review feedback | change of direction | other: say what>
 2. Add an automated test that reproduces it and see it fail for the reason the addendum gives. If it
    is a plan scenario without a test, add that test. If it is a broken code rule, no test can
    reproduce it; go to step 3 with every test passing. If it passes, stop and ask the user: the finding
-   may already be fixed or wrong.
+   may already be fixed or wrong. Update each test under "Existing tests to update".
 3. Then fix the code, as in Steps 3, 5 and 6, ticking each step.
 4. Report as in Step 7, per addendum instead of per plan step, and set its status to
    `done on <YYYY-MM-DD>`.

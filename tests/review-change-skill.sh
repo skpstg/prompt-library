@@ -140,4 +140,15 @@ for skill in review-change; do has "$ROOT/plugins/core/skills/$skill/completion-
 
 # PR #25 review 4: the default scope starts at the newest addendum's base commit.
 has "$SKILL" "newest \`addendum-<N>.md\`"
+
+# PR #25 review 5: scope documents (plan and addenda), tests are run, git runs from the repo root.
+has "$SKILL" "scope documents"
+has "$SKILL" "highest N, as a number"
+has "$SKILL" "Run every git command from the repo root."
+has "$SKILL" "count a binary file as 0 lines"
+has "$SKILL" "git show <id>"
+has "$REVIEWER" "scope documents"
+has "$REVIEWER" "Tests\` of each addendum"
+has "$REVIEWER" "Run each scenario's test"
+has "$REVIEWER" "git commands from the repo root"
 echo PASS

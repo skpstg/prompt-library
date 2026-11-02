@@ -120,4 +120,15 @@ has "$SKILL" "Start it with a \`# <title>\` line"
 has "$SKILL" "Base commit: <written when the addendum starts>"
 has "$SKILL" "its Base commit line"
 has "$SKILL" "If it passes, stop and ask the user"
+
+# PR #25 review 5: an addendum starts on the uncommitted work it follows, may update stale tests, and
+# every git command runs from the repo root.
+has "$SKILL" "copy the newest earlier Base commit"
+has "$SKILL" "highest N, as a number"
+has "$SKILL" "## Existing tests to update"
+has "$SKILL" "or its addendum lists"
+has "$SKILL" "Run every git command from the repo root."
+# The code rules take the diff they are given, so they fit a review of a commit or a branch too.
+has "$RULES" "git diff <base> [<head>]"
+! grep -qF "git diff <base commit>" "$RULES" || fail "code-rules.md must not fix the head to the working tree"
 echo PASS
