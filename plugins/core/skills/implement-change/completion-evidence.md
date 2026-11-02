@@ -5,22 +5,25 @@ completion. Use these rules in implementation, verification and review.
 
 ## What to record
 
-- **Plan:** its path and `approved on <date>` status. A draft, a missing approval or an unresolved
+- **Plan:** its path and `approved on <date>` or `done on <date>` status. A draft, a missing approval or an unresolved
   decision means `awaiting-user`.
 - **Checks:** list the repo's required checks from manifests, CI config and repo instructions, with
   where you found each. For each, record the command, the exit code and what it printed. A failure
-  is accepted only if the approved plan accepted that exact failure beforehand.
+  is accepted only if the approved plan accepted that exact failure beforehand,
+  recorded in the plan's `## Decisions`.
 - **Scenarios:** for each plan scenario, the test and assertion that check its Then, and the result.
 - **Browser scenarios:** the full list, each with its result. An empty list, a blocked scenario or a
-  scenario that did not run cannot pass. A change no page reaches is `not-applicable` only with the
-  traced reason and the user's approval in the plan's Decisions.
+  scenario that did not run cannot pass. A change no page reaches, or a repo that is not a web app, is
+  `not-applicable` only with the reason and the user's approval in the plan's Decisions. Ask for
+  it without running verify-change.
 - **Review exclusions:** mark each work item skipped as `required` or `not-applicable`, with the
   reason. Required work not checked blocks approval.
 
 ## Freshness
 
 Every report states the commit it covers (`git rev-parse HEAD`) and whether files changed after it
-(`git status` and `git diff <commit>` show nothing). If code changed after a verification or a
+(`git status -- . ':!ai-workspace'` and `git diff <commit> -- . ':!ai-workspace'` show nothing;
+the skills' own reports in `ai-workspace/` do not count). If code changed after a verification or a
 review, that result is out of date: run it again. Never use an out-of-date result as evidence.
 
 ## Outcomes

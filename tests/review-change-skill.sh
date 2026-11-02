@@ -120,4 +120,7 @@ has "$SKILL" "Round N is the newest"
 has "$ROOT/README.md" "review-change"
 ! grep -qF "review-change-reviewer" "$ROOT/README.md" || fail "README must not mention the removed subagent"
 
+# Review fix: the reviewer subagent is sent the completion-evidence rules it is told to follow.
+has "$SKILL" "and of the [completion-evidence rules](completion-evidence.md)"
+
 echo PASS

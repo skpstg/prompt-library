@@ -37,7 +37,7 @@ metadata:
    from `git diff --numstat <base>`, plus the lines of each untracked file. Find the change folder,
    and use its `plan.md` if there is one (from plan-change or any other source).
 2. **Review.** Delegate to a subagent where the harness has one. Send it the full text of
-   [reviewer.md](reviewer.md) and of the [code rules](code-rules.md), the base commit and
+   [reviewer.md](reviewer.md), of the [code rules](code-rules.md) and of the [completion-evidence rules](completion-evidence.md), the base commit and
    the plan's path, if there is one. Nothing else. Where the harness has none, follow reviewer.md
    yourself and set `Reviewer: main agent (not independent)` in the report.
 3. **Decide the verdict.** Follow the [completion-evidence rules](completion-evidence.md).

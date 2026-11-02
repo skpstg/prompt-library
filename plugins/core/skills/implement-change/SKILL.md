@@ -30,7 +30,7 @@ metadata:
 ## Before starting
 
 1. Find the change folder, as the Rules say, and read its `plan.md`.
-   - If its status is `approved on <YYYY-MM-DD>`, use it.
+   - If its status is `approved on <YYYY-MM-DD>` or `done on <YYYY-MM-DD>`, use it.
    - If there is a plan that is not approved, show it to the user and ask them to approve it or say
      what to change.
    - If there is no approved plan.md, do not stop. Ask the user for the change: what to build or fix,
@@ -48,7 +48,7 @@ metadata:
    how to run one is unclear, ask.
 4. Run `git status` and record `git rev-parse HEAD` as the base commit. Run every check found in
    step 3 and record the result. If anything fails before you change a line, show the user and ask
-   how to proceed.
+   how to proceed; record an accepted failure in the plan's `## Decisions`.
 
 ## Steps
 
@@ -66,13 +66,13 @@ until they pass, and tick the step in `plan.md` when they do.
    that already does it and reuse it. Write the least code that makes the step's tests pass.
 4. **Refactor.** Only if the plan has a refactoring step. One change at a time, with no change to
    behaviour or tests. The step's tests pass after each change.
-5. **Self-review.** Only after the last step, in one pass. Check the full diff (`git diff <base commit>`)
-   against every [code rule](code-rules.md), using its Check column, and fix each rule
+5. **Self-review.** Only after the last step, in one pass. Check the full diff (`git diff <base commit>` plus each untracked file from
+   `git ls-files --others --exclude-standard`) against every [code rule](code-rules.md), using its Check column, and fix each rule
    that fails. If a rule cannot be fixed without a choice the plan does not settle, ask the user.
    Do not repeat the pass: a rule that still fails is listed in the report as open.
 6. **Check everything.** Only after the last step, run every static check and test the repo has, as
    found in "Before starting", including the tests from step 1. All must pass, apart from failures
-   the user accepted before you started. Fix what your change broke here, inside this skill: a
+   the user accepted before you started, recorded in the plan's `## Decisions`. Fix what your change broke here, inside this skill: a
    failure in this run does not use a feedback round. If you cannot fix it after 3 attempts with
    no new information, stop and report. If the fix is not in the plan, re-plan.
 7. **Report:** the base commit; per plan step, the files changed and each test's failing and then
@@ -81,7 +81,7 @@ until they pass, and tick the step in `plan.md` when they do.
    "Conventions followed", one line per convention followed, with the file you followed, so the user
    can overrule it. Follow the [completion-evidence rules](completion-evidence.md): state
    the commit the checks cover and map every plan scenario to its test and Then assertion. Include
-   any baseline failure the user accepted, with where they accepted it. Missing required work or an
+   any baseline failure the user accepted, with its `## Decisions` entry. Missing required work or an
    unresolved decision cannot be reported as complete. Do not commit.
 
 Next: verify-change (the user decides; skip it if it is not available)

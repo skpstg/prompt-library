@@ -45,4 +45,14 @@ has "$SKILLS/review-change/SKILL.md" "where the harness has one"
 has "$SKILLS/review-change/SKILL.md" "main agent (not independent)"
 ! grep -rqF "Team-of-Subagents Model" "$GENERAL" || fail "general.md still requires a team of subagents"
 
+# Review fixes in the shared completion-evidence copies: freshness ignores ai-workspace, a plan that is
+# done is still approved, non-web repos have a not-applicable route, and failures are accepted in Decisions.
+for skill in implement-change verify-change review-change; do
+  f="$SKILLS/$skill/completion-evidence.md"
+  has "$f" "':!ai-workspace'"
+  has "$f" "or \`done on <date>\`"
+  has "$f" "not a web app"
+  has "$f" "recorded in the plan's \`## Decisions\`"
+done
+
 echo PASS

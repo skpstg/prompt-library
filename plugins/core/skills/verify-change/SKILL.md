@@ -13,7 +13,7 @@ metadata:
 
 ## When NOT to use
 
-- For anything that is not a web app.
+- For anything that is not a web app. Record `not-applicable` as the completion-evidence rules say.
 - To fix what fails. Failures go back to implement-change as feedback items.
 - To write or run automated tests. That is part of implement-change.
 
@@ -24,12 +24,12 @@ metadata:
 - Ask first, decide little: decide only what the approved plan or an existing codebase convention settles; ask about everything else, even when there is only one option. That covers requirements, scope and what "done" means, which behaviour changes, which approach, anything others rely on (an API, a schema, a config key), a new dependency or a deletion, shared or production state, and anything that leaves this session (a commit, push, pull request or message). Plan approval never covers that last one. Name the plan line or file you followed.
 - Keep responses minimal and every file you write human-readable (AGENTS.md has the full rules).
 - Change folder: `ai-workspace/changes/<TICKET>-<slug>/`, or `<slug>` when there is no ticket, never a date. Find it by listing `ai-workspace/changes/`. Match the ticket ID first, then the slug; ask which if several fit. This skill creates it when there is none.
-- Round N is the newest `round-<N>/` folder, or the next number if that folder already holds the file you are writing. The first round is `round-1/`.
+- Round N is the newest `round-<N>/` folder, or the next number if that folder already holds the file you are writing. The first round is `round-1/`. A round whose `verification.md` status is `running` is resumed: reuse its folder and run its scenarios again.
 - Follow the [completion-evidence rules](completion-evidence.md). A blocked scenario, an empty scenario list or a result that is out of date cannot satisfy verification.
 - **Act like a user.** Test only through `agent-browser`: clicks, typing, key presses, scrolling, back and refresh. Find elements by their visible text, label or role, never by CSS or XPath selectors or `data-testid`. Reach pages by clicking; do not type a deep URL the scenario does not give you. Never run JavaScript in the page (`agent-browser eval`), read its HTML, or call the app's API. Do not fall back to HTTP requests, scripts or reading the database to check a result. Judge a result only by what is on screen: the page, its text and its accessibility snapshot.
 - Refuse to run against anything that is not a local address (`localhost`, `127.0.0.1`, `::1`). Never test against production or a shared environment.
 - Write no password anywhere else than the file in [Login](#login). Not in the plan, a report, a log or the chat.
-- Do not change code, tests or config. Write only the change folder's `test-plan.md` and `round-<N>/` files and, through maintain-context if it is installed, `ai-workspace/context/`, and, when the user approves, the credentials file under `ai-workspace/local/`. Keep the browser tool's files in a working folder outside the repo. Do not commit.
+- Do not change code, tests or config. Write only the change folder's `test-plan.md` and `round-<N>/` files, the plan's `## Decisions` and protect rows, the `ai-workspace/local/` line in `.gitignore` when the user approves, and, through maintain-context if it is installed, `ai-workspace/context/`, and, when the user approves, the credentials file under `ai-workspace/local/`. Keep the browser tool's files in a working folder outside the repo. Do not commit.
 
 ## Steps
 
@@ -66,8 +66,7 @@ metadata:
      `npm install -g agent-browser` then `agent-browser install` (downloads Chrome for Testing).
      Run them only after the user approves. Do not fall back to anything else.
    - Create a working folder outside the repo with `mktemp -d`. Run every browser command from it.
-     Set `AGENT_BROWSER_SESSION=<name>` so the session stays separate. If you were given a working
-     folder and login state from an earlier round of this change, reuse them.
+     Set `AGENT_BROWSER_SESSION=<name>` so the session stays separate.
    - Find how to start the app in `ai-workspace/context/README.md` "Run and test", the README and
      the package manifests. Ask if unclear. Confirm the URL is a local address.
    - Start the app so it keeps running after the command returns, for example
@@ -113,7 +112,7 @@ The 2-round limit applies only when implement-change, verify-change and review-c
 - **Until the agent has its own account**, the user logs in. Open the login page in a visible
   browser (`agent-browser open <login URL> --headed`), ask the user with your ask-the-user tool to
   log in there and tell you when done, then run `agent-browser state save <working folder>/login-state.json`
-  and `agent-browser close`. Load that file in each scenario's session.
+  and `agent-browser close`. Load that file in each scenario's session. It is deleted at the end of each run, so the user logs in again each round.
 - **Once the agent has its own local account**, ask the user for its email and password and keep
   them in `ai-workspace/local/agent-account.md`. Before writing, run
   `git check-ignore -q ai-workspace/local/agent-account.md`. If that fails, ask the user whether to

@@ -120,4 +120,8 @@ grep -qF "self-contained" "$ROOT/CONTRIBUTING.md" || fail "CONTRIBUTING.md must 
 ! grep -qiF "required by Copilot" "$ROOT/templates/skill/SKILL.md" || fail "the skill template still says Copilot requires fields"
 ! grep -rqF "askQuestions" "$SKILLS" || fail "a skill still names the Copilot question tool"
 
+# The core plugin dropped skills, so its version moved past 0.1.0.
+has_version() { grep -qF '"version": "0.2.0"' "$ROOT/plugins/core/.claude-plugin/plugin.json"; }
+has_version || fail "core plugin version must be 0.2.0"
+
 echo PASS
