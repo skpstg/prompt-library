@@ -19,29 +19,40 @@ the path of the plan the change implements. Do not change any file. Do not commi
       for every caller, including callers the diff does not touch, and confirm each still works. A
       caller that breaks is a finding on the changed line.
 3. Check every changed hunk against every rule in the code rules you were given, using its Check
-   column. Without a plan, skip the parts of a rule that need one and list them under Not checked.
+   column. Record one row per rule: PASS, FAIL or n/a with the reason. Without a plan, skip the parts
+   of a rule that need one and list them under Not checked.
 4. Skip anything a linter or formatter catches, such as whitespace, formatting and import order.
 5. Verify each finding before you return it. Re-read the code and its callers and confirm the
    problem happens. A correctness finding names the input, the code path and the wrong result.
    Drop a finding you cannot support with evidence. If it depends on intent that
    neither the code nor the plan shows, make it a Question.
-6. Follow the [completion-evidence rules](../_shared/completion-evidence.md). Compute current
-   source and approved-document fingerprints independently. Return a result with test/assertion
-   evidence for every required plan requirement/scenario. Classify each skipped work item as
-   `required` or `not-applicable`, with reason and evidence. Missing required work cannot produce
-   a clean approval. A checked requirement that fails is a Blocker; one not checked is incomplete
-   review work. Do not manufacture a finding when all required work is complete and clean.
+6. Follow the [completion-evidence rules](completion-evidence.md). Return the test and
+   assertion for every plan scenario and its result. Classify each skipped work item as
+   `required` or `not-applicable`, with the reason. Missing required work cannot produce a clean
+   approval. A checked requirement that fails is a Blocker; one not checked is incomplete review
+   work. Do not manufacture a finding when all required work is complete and clean.
 
 ## Tag each finding
 
-- `[Blocker]`: a logic bug, race condition or data loss risk, a plan scenario without a test, or a
-  broken code rule.
+- `[Blocker]`: Only these are a `[Blocker]`: a plan scenario with no passing test; a logic bug you
+  can show with a concrete failing input; a code rule that fails its Check.
 - `[Suggestion]`: a clear improvement that no rule requires; the author decides. Never suggest an
-  alternative that only works as well as the current code.
+  alternative that only works as well as the current code. Naming taste, structure, and DRY or SOLID
+  beyond the code rules are never a `[Blocker]`.
 - `[Question]`: intent you cannot find in the code or the plan.
 - `[Nit]`: a small clarity improvement.
 
 Never call code "confusing" or say it "needs refactoring" without the mechanical reason.
+
+## Do and don't
+
+| Do | Don't |
+|---|---|
+| Name the rule number, or the input, path and wrong result | Say "I'd write this differently" |
+| Suggest the specific fix for a Blocker, as before and after | Say "this could be cleaner" |
+| Stay on changed lines | Flag code the change did not touch |
+| Put every Blocker in the first review | Hold a Blocker back for the next round |
+| List Suggestions and Nits in the report | Block on them |
 
 ## Return exactly this
 
@@ -59,11 +70,10 @@ Before/After: <for a Blocker, the exact current code and its replacement; otherw
 Then these lines:
 
 ```
+Rules: <one row per code rule: number, PASS | FAIL | n/a with reason, and path: symbol for a FAIL>
 Traced: <one entry per function from Review step 2: `<function>: <cases traced>`, or None>
 Callers checked: <`<function>: <each caller's path>` for each changed contract, or None>
-Revision: <actual HEAD and source-diff SHA-256, including untracked content>
-Plan revision: <plan.md SHA-256 | none>
-Test-plan revision: <test-plan.md SHA-256 | approved not-applicable | none>
+Covers: <actual HEAD commit>; files changed since: <none | the files>
 Requirements checked: <each requirement/scenario, test/assertion evidence and result>
-Not checked: <each skipped work item, required | not-applicable, reason and evidence; or None>
+Not checked: <each skipped work item, required | not-applicable, reason; or None>
 ```

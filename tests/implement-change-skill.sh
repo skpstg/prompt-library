@@ -4,7 +4,7 @@ set -euo pipefail
 
 DIR="$(cd "$(dirname "$0")/.." && pwd)/plugins/core/skills/implement-change"
 SKILL="$DIR/SKILL.md"
-RULES="$DIR/../_shared/code-rules.md"
+RULES="$DIR/code-rules.md"
 
 fail() { echo "FAIL: $1"; exit 1; }
 has() { [ -f "$1" ] && grep -qF -- "$2" "$1" || fail "$1 does not contain: $2"; }
@@ -29,8 +29,7 @@ has "$SKILL" "approved on"
 
 # No assumptions: keep going while the plan or a convention answers a choice, otherwise follow the
 # decision rules and ask with the question tool.
-has "$SKILL" "(../_shared/writing-rules.md)"
-has "$SKILL" "(../_shared/decisions.md)"
+has "$SKILL" "Never assume"
 has "$SKILL" "AskUserQuestion"
 ! grep -qiF "open question" "$SKILL" "$RULES" || fail "questions must be asked, not listed"
 
@@ -52,7 +51,8 @@ before "$SKILL" "reproduces it and see it fail" "Then fix the code"
 has "$SKILL" "[Re-plan](#re-plan)"
 
 # Every line follows checkable code rules.
-has "$SKILL" "(../_shared/code-rules.md)"
+has "$SKILL" "(code-rules.md)"
+has "$SKILL" "(completion-evidence.md)"
 for rule in "maps to a plan step" "nearest existing convention" "without \"and\"" \
             "named constant" "entry point" "empty \`catch\`" "has a caller" \
             "commented-out code" "new dependency"; do
@@ -69,5 +69,26 @@ has "$SKILL" "convention followed, with the file you followed"
 
 # The user commits.
 has "$SKILL" "Do not commit"
+
+# Progress is visible: each plan step is ticked when its tests pass.
+has "$SKILL" "tick the step"
+# Regressions are checked once, after the last step, not after every step.
+! grep -qF "and the tests from step" "$SKILL" || fail "protect-existing tests must not re-run after every step"
+has "$SKILL" "Only after the last step"
+# Order at the end: self-review, then every check, then the report.
+before "$SKILL" "**Self-review.**" "**Check everything.**"
+before "$SKILL" "**Check everything.**" "**Report:**"
+has "$SKILL" "one pass"
+# Unit and integration tests only; browser checks belong to verify-change.
+has "$SKILL" "unit and integration tests only"
+has "$SKILL" "verify-change"
+# A failure in the final run is fixed here and uses no feedback round.
+has "$SKILL" "does not use a feedback round"
+# No tiered gates: every check runs.
+! grep -qiE 'strict|light' "$SKILL" || fail "no tiered quality gates"
+# New code rules apply to implementation too.
+for rule in "Reuse" "Security" "Accessibility" "Resource cleanup" "States and types"; do
+  has "$RULES" "$rule"
+done
 
 echo PASS

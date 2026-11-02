@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIR="$ROOT/plugins/core/skills/review-change"
 SKILL="$DIR/SKILL.md"
 REVIEWER="$DIR/reviewer.md"
-RULES="$ROOT/plugins/core/skills/_shared/code-rules.md"
+RULES="$DIR/code-rules.md"
 
 fail() { echo "FAIL: $1"; exit 1; }
 has() { [ -f "$1" ] && grep -qF -- "$2" "$1" || fail "$1 does not contain: $2"; }
@@ -25,8 +25,7 @@ done
 ! grep -qF "disable-model-invocation" "$SKILL" || fail "skill must be model-invocable"
 
 # No assumptions: follow the decision rules; ask with the question tool and wait.
-has "$SKILL" "(../_shared/writing-rules.md)"
-has "$SKILL" "(../_shared/decisions.md)"
+has "$SKILL" "Never assume"
 has "$SKILL" "AskUserQuestion"
 
 # Scope: the branch since main plus uncommitted and untracked changes, and the plan if there is one.
@@ -36,7 +35,9 @@ has "$SKILL" "plan.md"
 has "$SKILL" "plan-change"
 
 # One rulebook: the review checks the same code rules implement-change follows.
-has "$SKILL" "(../_shared/code-rules.md)"
+has "$SKILL" "(code-rules.md)"
+has "$SKILL" "(completion-evidence.md)"
+has "$REVIEWER" "(completion-evidence.md)"
 has "$RULES" "early return"
 has "$RULES" "deepens"
 has "$RULES" "more than 2 levels"
@@ -90,6 +91,30 @@ has "$SKILL" "round-<N>/review.md"
 has "$SKILL" "Write no other file"
 has "$SKILL" "Do not change code"
 has "$SKILL" "Do not commit"
+
+# New code rules, each with a good and a bad example.
+for rule in "Reuse" "Security" "Accessibility" "Resource cleanup" "States and types"; do
+  has "$RULES" "$rule"
+done
+has "$RULES" "## Examples"
+[ "$(grep -c '^Bad:' "$RULES")" -ge 20 ] || fail "$RULES needs a Bad: example for every rule"
+[ "$(grep -c '^Good:' "$RULES")" -ge 20 ] || fail "$RULES needs a Good: example for every rule"
+# The report has a row per rule, and the reviewer follows do/don't guidance.
+has "$SKILL" "| Rule | Result | Where |"
+has "$REVIEWER" "## Do and don't"
+# Only objective failures block; subjective points never do, so reviews end.
+has "$SKILL" "## When a review ends"
+has "$REVIEWER" "Only these are a \`[Blocker]\`"
+has "$REVIEWER" "never a \`[Blocker]\`"
+has "$SKILL" "Re-review after the fixes"
+has "$SKILL" "raise nothing new on code the fixes did not touch"
+has "$SKILL" "no GitHub issues"
+# A subagent only where the harness has one.
+has "$SKILL" "where the harness has one"
+has "$SKILL" "main agent (not independent)"
+
+# Round numbering, so one run's verification and review sit together.
+has "$SKILL" "Round N is the newest"
 
 # Listed in the README.
 has "$ROOT/README.md" "review-change"

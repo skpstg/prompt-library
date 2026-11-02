@@ -1,4 +1,0 @@
-schema_version: "1.1"
-name: verify-change-not-web
-context:
-  scaffold_script: scaffold.sh

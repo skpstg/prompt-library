@@ -8,11 +8,11 @@ The test plan, `test-plan.md` in the change folder:
 
 ```markdown
 # Test plan: <Change title>
-Status: draft | approved on YYYY-MM-DD
+Status: planned on YYYY-MM-DD
 Plan: plan.md | None
 
 ## Scope
-Consumer: browser: <traced page/flow evidence; approved with this test plan>
+Consumer: browser: <traced page/flow evidence>
 Base: <merge-base commit> on <default branch>. Head: <commit> plus uncommitted and untracked changes.
 <Or, before any code changes: Planned from plan.md Context and Steps.>
 
@@ -25,7 +25,7 @@ browser".>
 ## Scenarios
 
 ### 1. <Scenario name>
-Source: plan story "<story title>" | regression: <user flow>
+Source: plan story "<story title>" | regression: protect row "<behaviour>"
 Setup outside the UI: <what to set up and the documented route, or None>
 
   Given <starting state>
@@ -40,25 +40,27 @@ The results of one run, `round-<N>/verification.md` in the change folder:
 ```markdown
 # Verification round <N>: <Change title>
 Status: running | run on YYYY-MM-DD
-Test plan: ../test-plan.md, approved on YYYY-MM-DD
-Tester: subagent | main agent (not code-blind)
-Revision: <actual HEAD and source-diff SHA-256, including untracked content>
-Plan revision: <plan.md SHA-256>
-Test-plan revision: <test-plan.md SHA-256>
+Test plan: ../test-plan.md
+Covers: <HEAD commit>; files changed since: <none | the files>
 Outcome: passed | blocked | failed
 
 ## Environment
-URL: <app URL>
+URL: <local app URL>
 Started with: <command>
-Browser tool and viewport: <playwright-cli | agent-browser>, <size>
-Login: <handed to the user, logged in as <role> | not needed; never the password>
+Browser: agent-browser, <viewport>
+Login: <user logged in as <role> | agent account | not needed; never the password>
 
 ## Summary
 | Scenario | Source | Result |
 |---|---|---|
-<One row per scenario. Filled in when the run ends.>
-<Passed requires every approved scenario to have executed and passed on this revision.
-Zero scenarios, a missing result, a blocked scenario or stale evidence cannot mean passed.>
+<One row per scenario. Filled in when the run ends. Passed requires every scenario to have run and
+passed on this commit. Zero scenarios, a missing result, a blocked scenario or an out-of-date result
+cannot mean passed.>
+
+## Bugs found
+| Severity | Scenario | Steps to reproduce | Expected | Actual |
+|---|---|---|---|---|
+<One row per failed scenario: Critical or Major. "None" if nothing failed.>
 
 ## Results
 
@@ -69,4 +71,10 @@ Steps to reproduce: <numbered user actions, for a failure; otherwise n/a>
 Screenshot: <path under round-<N>/screenshots/, or "not saved: <reason>">
 Reproduced on retry: yes | no | n/a
 Evidence: <console errors and failed network requests, or None>
+
+## Observations
+| Minor | Where | What you saw |
+|---|---|---|
+<Loading, empty and error states, console errors, mobile viewport and off-script findings. They
+never fail the run. "None" if there are none.>
 ```

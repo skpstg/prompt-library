@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# Checks the library ships instructions, skills, workflows and hooks: no subagent prompts or conventions.
+# Checks the library ships instructions and five self-contained lifecycle skills: no subagent prompts,
+# workflows, hooks or evals, and no skill that needs a file outside its own folder.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SKILLS="$ROOT/plugins/core/skills"
+GENERAL="$ROOT/instructions/base/general.md"
 
 fail() { echo "FAIL: $1"; exit 1; }
 
@@ -13,101 +16,108 @@ fail() { echo "FAIL: $1"; exit 1; }
 ! grep -qiF "skills and subagents" "$ROOT/README.md" "$ROOT/.claude-plugin/marketplace.json" \
   || fail "descriptions still say the library ships subagents"
 
-# The delivery loop is listed for users, and contributors know where workflows and hooks go.
-grep -qF "deliver-change" "$ROOT/README.md" || fail "README.md does not list deliver-change"
-grep -qF "workflows/" "$ROOT/CONTRIBUTING.md" || fail "CONTRIBUTING.md does not say where workflows go"
-grep -qF "hooks/" "$ROOT/CONTRIBUTING.md" || fail "CONTRIBUTING.md does not say where hooks go"
-
-# A skill folder holds only its own files. Files several skills need live once in skills/_shared/,
-# and a skill links outside its folder only to _shared/. deliver-change, which runs other skills, is
-# the one exception and says so.
-for shared in "$ROOT"/plugins/*/skills/_shared; do
-  [ ! -e "$shared/SKILL.md" ] || fail "$shared must not be a skill"
-  for file in "$shared"/*; do
-    for copy in "$ROOT"/plugins/*/skills/*/"$(basename "$file")"; do
-      [ "$copy" = "$file" ] || fail "$copy duplicates $file; link to it instead"
-    done
-  done
+# core ships exactly the five lifecycle skills. Workflows and hooks work in one harness only, and evals
+# need paid agent runs, so none ship.
+ACTUAL="$(cd "$SKILLS" && ls -d */ | tr -d / | sort | tr '\n' ' ')"
+[ "$ACTUAL" = "implement-change maintain-context plan-change review-change verify-change " ] \
+  || fail "core must hold exactly the five lifecycle skills and nothing else, found: $ACTUAL"
+[ ! -e "$ROOT/plugins/core/workflows" ] || fail "plugins/core/workflows must not exist"
+[ ! -e "$ROOT/plugins/core/hooks" ] || fail "plugins/core/hooks must not exist"
+! grep -qF "workflows/" "$ROOT/CONTRIBUTING.md" || fail "CONTRIBUTING.md still documents workflows/"
+! grep -qF "hooks/" "$ROOT/CONTRIBUTING.md" || fail "CONTRIBUTING.md still documents hooks/"
+[ -z "$(find "$ROOT/plugins" -type d -name evals)" ] || fail "an evals/ folder still exists under plugins/"
+[ ! -e "$ROOT/tests/evals-layout.sh" ] || fail "tests/evals-layout.sh must be removed"
+! grep -rqiE 'plugin eval|behavioural eval|evals/' --exclude=library-layout.sh \
+  "$ROOT/README.md" "$ROOT/CONTRIBUTING.md" "$ROOT/.github" "$ROOT/tests" \
+  || fail "something still mentions evals"
+! grep -rqF "deliver-change" "$ROOT/README.md" "$ROOT/CONTRIBUTING.md" "$ROOT/.claude-plugin" "$ROOT/plugins/core/.claude-plugin" "$SKILLS" \
+  || fail "something still names deliver-change"
+! grep -rqE 'map-codebase|update-codebase-docs' "$ROOT/README.md" "$ROOT/CONTRIBUTING.md" "$ROOT/instructions" "$SKILLS" \
+  || fail "something still names map-codebase or update-codebase-docs"
+for skill in plan-change implement-change verify-change review-change maintain-context; do
+  grep -qF "$skill" "$ROOT/README.md" || fail "README.md does not list $skill"
 done
-for dir in "$ROOT"/plugins/*/skills/*/; do
-  [ "$(basename "$dir")" = deliver-change ] && continue
-  ! grep -o '](\.\./[^)]*)' "$dir"*.md | grep -vF '](../_shared/' || fail "$dir links outside its folder and _shared/"
+
+# Each skill is self-contained: it works when its folder is copied alone. No link leaves the folder,
+# every link resolves inside it, and nothing points at a shared folder.
+for dir in "$SKILLS"/*/; do
+  ! grep -q '](\.\./' "$dir"*.md || fail "$dir links outside its own folder"
+  ! grep -rqF "_shared" "$dir" || fail "$dir still mentions _shared"
   # Links with a <placeholder> point into the user's repo, not the skill folder.
   for link in $(grep -ho '](\.\{0,2\}[^)#:<]*\.md)' "$dir"*.md | sed 's/^](//; s/)$//'); do
     [ -f "$dir$link" ] || fail "$dir links to missing $link"
   done
 done
-grep -qF "must be installed" "$ROOT/plugins/core/skills/deliver-change/SKILL.md" \
-  || fail "deliver-change must say which skills it needs"
-# Everything the skills write lives under ai-workspace/, with one folder per change and no dates.
-WS="$ROOT/plugins/core/skills/_shared/workspace.md"
-for text in "ai-workspace/context/" "ai-workspace/changes/<change>/" "<TICKET>-<slug>" "no date" \
-            "ticket ID first" "ask which" "round-<N>/" "newest"; do
-  grep -qF -- "$text" "$WS" || fail "$WS does not contain: $text"
-done
-for skill in map-codebase update-codebase-docs plan-change implement-change verify-change review-change deliver-change; do
-  grep -qF "(../_shared/workspace.md)" "$ROOT/plugins/core/skills/$skill/SKILL.md" || fail "$skill must link the workspace layout"
-done
-# One decision rule says what an agent asks the user and what it decides itself. The lifecycle skills
-# link it, none says the agent may decide anything or asks only when unsure, and the always-on rules
-# and the README agree with it. These are string checks: they pin the wording, and the evals under
-# plugins/core/evals/ show an agent follows it.
-DECISIONS="$ROOT/plugins/core/skills/_shared/decisions.md"
-for text in "## Ask the user" "## Decide yourself" "## When both apply" "even when there is only one option" \
-            "an API, a schema" "A new dependency, a deletion" "shared, external or production" \
-            "leaves this session" "commit, push, pull request" "Plan approval never covers" \
-            "the plan or an existing convention" "small local edit" "so the user can overrule you" \
-            "If a choice fits both lists, or you cannot tell which it fits, ask"; do
-  grep -qF -- "$text" "$DECISIONS" || fail "$DECISIONS does not contain: $text"
-done
-for skill in plan-change implement-change verify-change review-change deliver-change; do
-  grep -qF "(../_shared/decisions.md)" "$ROOT/plugins/core/skills/$skill/SKILL.md" || fail "$skill must link the decision rules"
-  grep -qF "decide only what they say is yours; ask about" "$ROOT/plugins/core/skills/$skill/SKILL.md" || fail "$skill must use the one-sentence decision rule"
-done
-for text in "Never make a decision yourself" "every decision" "asks before any decision"; do
-  ! grep -rqF "$text" "$ROOT/plugins/core/skills" "$ROOT/README.md" || fail "a skill or the README still says: $text"
-done
-! grep -rnEi 'decide (anything|yourself)|only if you (feel )?unsure' "$ROOT/plugins/core/skills" "$ROOT/README.md" \
-  --include=SKILL.md --include=README.md \
-  || fail "a skill or the README lets the agent decide by feel instead of linking the decision rules"
-grep -qF "requirements, scope or acceptance" "$ROOT/instructions/base/general.md" \
-  || fail "general.md must put requirements, scope and acceptance on the ask-first list"
-# general.md is copied into other repos, so it carries the rules itself instead of linking a path.
-! grep -qF "_shared/decisions.md" "$ROOT/instructions/base/general.md" || fail "general.md must not link a path that dangles in other repos"
-for text in "the plan or an existing convention settles it" "undoing it is a small local edit" "name the plan line or file you followed" \
-            "which approach" "leaves this session"; do
-  grep -qF -- "$text" "$ROOT/instructions/base/general.md" || fail "general.md does not contain: $text"
-done
-# An approved plan decides a deletion, a dependency or a state change only when it names that specific one.
-for f in "$DECISIONS" "$ROOT/instructions/base/general.md"; do
-  grep -qF "names the specific deletion, dependency or state change" "$f" || fail "$f must require the plan to name the specific deletion, dependency or state change"
-  ! grep -qF "order of independent steps" "$f" && ! grep -qF "ordering of independent steps" "$f" || fail "$f still lists step order as the agent's choice"
-done
-# The multi-agent team line is an explicit exception to the ask-first rule.
-grep -qF "exception to the ask-first rule in section 1" "$ROOT/instructions/base/general.md" || fail "general.md must name standing up a team as an exception to section 1"
-# general.md and decisions.md carry the same rule: shared phrases appear in both, and decisions.md says so.
-for text in "the plan or an existing convention" "small local edit" "the plan line or file you followed" \
-            "even when there is only one option" "names the specific deletion, dependency or state change" "Plan approval never covers"; do
-  for f in "$DECISIONS" "$ROOT/instructions/base/general.md"; do
-    grep -qF -- "$text" "$f" || fail "$f does not contain the shared phrase: $text"
+# A file two skills both need is an identical copy in each; only these files may be copied.
+for name in code-rules.md completion-evidence.md; do
+  first=""
+  for copy in "$SKILLS"/*/"$name"; do
+    [ -f "$copy" ] || continue
+    if [ -z "$first" ]; then first="$copy"; else cmp -s "$first" "$copy" || fail "$copy differs from $first; copies must be identical"; fi
   done
 done
-grep -qF "general.md section 1 is the same rule" "$DECISIONS" || fail "decisions.md must say general.md section 1 is the same rule"
-grep -qF "left to your judgment" "$DECISIONS" || fail "decisions.md must say what counts as a convention and a small edit is left to judgment"
-# The result of a delivery names the choices the agent took from a convention.
-grep -qF "choice you took from a convention" "$ROOT/plugins/core/skills/deliver-change/SKILL.md" \
-  || fail "deliver-change's delivery log must record choices taken from a convention"
-! grep -rnE '(^|[ `(])(docs|plans)/' "$ROOT/plugins/core/skills" "$ROOT/plugins/core/workflows" "$ROOT/plugins/core/hooks" \
-  || fail "a skill, workflow or hook still names docs/ or plans/"
-grep -qF "ai-workspace/context/README.md" "$ROOT/instructions/base/general.md" || fail "general.md must name ai-workspace/context/"
+for pair in implement-change:code-rules.md review-change:code-rules.md implement-change:completion-evidence.md \
+            verify-change:completion-evidence.md review-change:completion-evidence.md; do
+  [ -f "$SKILLS/${pair%%:*}/${pair#*:}" ] || fail "${pair%%:*} needs its own copy of ${pair#*:}"
+done
+for dir in "$SKILLS"/*/; do
+  for file in "$dir"*.md; do
+    case "$(basename "$file")" in
+      SKILL.md|code-rules.md|completion-evidence.md) ;;
+      *) [ "$(ls "$SKILLS"/*/"$(basename "$file")" | wc -l)" -eq 1 ] || fail "$file is copied into more than one skill" ;;
+    esac
+  done
+done
+
+# Rules every skill follows live in AGENTS.md content (general.md), not in files copied into skills.
+for text in "Only write facts you verified in this session" "Cite the evidence: file path plus function" \
+            "needs a source" "Question block" "before any commit"; do
+  grep -qF -- "$text" "$GENERAL" || fail "general.md does not contain: $text"
+done
+# The ai-workspace/ layout is stated once there, with one folder per change and no dates.
+for text in "ai-workspace/context/" "ai-workspace/changes/<change>/" "<TICKET>-<slug>" "no date" \
+            "ticket ID first" "ask which" "round-<N>/" "newest" "ai-workspace/local/"; do
+  grep -qF -- "$text" "$GENERAL" || fail "general.md does not contain: $text"
+done
+# Every skill carries the essentials itself, so it works without any other file.
+for skill in plan-change implement-change verify-change review-change maintain-context; do
+  file="$SKILLS/$skill/SKILL.md"
+  for text in "Never assume" \
+              "decide only what the approved plan or an existing codebase convention settles; ask about everything else" \
+              "list every option you found, mark the one you recommend" "AskUserQuestion" \
+              "anything that leaves this session" "Keep responses minimal and every file you write human-readable" \
+              "Match the ticket ID first"; do
+    grep -qF -- "$text" "$file" || fail "$file does not contain: $text"
+  done
+done
+
+# The decision rule: general.md carries the full ask list, and no skill lets the agent decide by feel.
+for text in "the approved plan or an existing codebase convention" "even when there is only one option" \
+            "schema/API/contract changes" "names the specific deletion, dependency or state change" "Plan approval never covers" \
+            "leaves this session" "list every option you found" "requirements, scope or acceptance"; do
+  grep -qF -- "$text" "$GENERAL" || fail "general.md does not contain: $text"
+done
+! grep -qF "_shared" "$GENERAL" || fail "general.md must not link a path that dangles in other repos"
+for text in "Never make a decision yourself" "every decision" "asks before any decision"; do
+  ! grep -rqF "$text" "$SKILLS" "$ROOT/README.md" || fail "a skill or the README still says: $text"
+done
+! grep -rqF "small local edit" "$SKILLS" "$ROOT/README.md" "$ROOT/instructions" \
+  || fail "something still limits convention-settled choices to a small local edit"
+! grep -rnEi 'decide (anything|yourself) (if|when|by)|only if you (feel )?unsure' "$SKILLS" "$ROOT/README.md" \
+  --include=SKILL.md --include=README.md \
+  || fail "a skill or the README lets the agent decide by feel"
+! grep -rnE '(^|[ `(])(docs|plans)/' "$SKILLS" || fail "a skill still names docs/ or plans/"
 grep -qF "ai-workspace/" "$ROOT/README.md" || fail "README.md must describe ai-workspace/"
-grep -qF "skills/_shared/" "$ROOT/CONTRIBUTING.md" || fail "CONTRIBUTING.md does not say where shared files go"
+grep -qF "ai-workspace/context/README.md" "$GENERAL" || fail "general.md must name ai-workspace/context/"
+grep -qF "maintain-context" "$GENERAL" || fail "general.md must name the maintain-context skill"
+grep -qF "self-contained" "$ROOT/CONTRIBUTING.md" || fail "CONTRIBUTING.md must say skills are self-contained"
+! grep -qF "skills/_shared/" "$ROOT/CONTRIBUTING.md" || fail "CONTRIBUTING.md still points at _shared/"
+
 # Claude Code is the only supported runtime: no Copilot copy instructions or Copilot-only tool names.
 ! grep -qF "GitHub Copilot" "$ROOT/README.md" "$ROOT/.claude-plugin/marketplace.json" || fail "README.md or marketplace.json still has Copilot instructions"
 ! grep -rqiF "copilot" "$ROOT/README.md" "$ROOT/plugins/ai-dlc" || fail "README.md or the ai-dlc pack still mentions Copilot"
-[ ! -e "$ROOT/plugins/core/skills/generate-copilot-instructions" ] && [ ! -e "$ROOT/plugins/core/evals/generate-copilot-instructions" ] || fail "the Copilot-only generate-copilot-instructions skill or eval is back"
 ! grep -qiF "Copilot surface" "$ROOT/CONTRIBUTING.md" || fail "CONTRIBUTING.md still says skills work in Copilot"
 ! grep -qiF "required by Copilot" "$ROOT/templates/skill/SKILL.md" || fail "the skill template still says Copilot requires fields"
-! grep -rqF "askQuestions" "$ROOT/plugins/core/skills" || fail "a skill still names the Copilot question tool"
+! grep -rqF "askQuestions" "$SKILLS" || fail "a skill still names the Copilot question tool"
 
 echo PASS
