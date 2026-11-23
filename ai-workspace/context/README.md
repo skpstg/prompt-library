@@ -25,6 +25,8 @@ shipped as plugin packs. This repo's own `AGENTS.md` is its core directives, not
 ## Gotchas
 - `tests/lifecycle-flow.sh` reads `ai-workspace/changes/five-lifecycle-skills/plan.md`: moving or
   deleting that change folder fails the suite.
+- `tests/lifecycle-flow.sh` rejects round-counting words in every skill ("2 rounds", "feedback round",
+  "The loop"): write "one approval", not "one approval round".
 - A rule often lives in several files. Check [change-maps.md](change-maps.md) before editing one.
 
 ## Run and test

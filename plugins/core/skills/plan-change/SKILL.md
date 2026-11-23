@@ -1,6 +1,6 @@
 ---
 name: plan-change
-description: Plan a bug fix, feature, refactor, config or docs change before any code changes, test first. Explores the code, records new facts in ai-workspace/context/, writes user stories with Given/When/Then scenarios and the failing and regression tests to add, gets them approved, then plans the steps with their dependencies, rollback and risks. The user decides what to build, what done means and which approach; never assumes. Use when asked to plan a fix, a feature or any other change.
+description: Plan a bug fix, feature, refactor, config or docs change before any code changes, test first. Explores the code, records new facts in ai-workspace/context/, writes user stories with Given/When/Then scenarios and the failing and regression tests to add, gets them approved, then plans the steps with their dependencies, rollback and risks. The user decides what to build, what done means and which approach; never assumes. Proposes a size first: quick (one short plan, one approval) for a small change, full otherwise. Use when asked to plan a fix, a feature or any other change.
 metadata:
   owner: skpstg
   status: draft
@@ -23,7 +23,7 @@ metadata:
 - Keep responses minimal and every file you write human-readable (AGENTS.md has the full rules).
 - Change folder: `ai-workspace/changes/<TICKET>-<slug>/`, or `<slug>` when there is no ticket, never a date. Find it by listing `ai-workspace/changes/`. Match the ticket ID first, then the slug; ask which if several fit. This skill creates it, after asking for the ticket ID (offer the one in the branch name).
 - In this skill the user also decides the direction and how to test it: ask about each, even when you are confident.
-- Tests come first. Do not discuss code changes until the user approves the stories and tests.
+- Tests come first. Do not discuss code changes until the user approves the stories and tests; in `quick`, list them first and approve them with the approach in one ask.
 - Always plan to refactor only after the tests that protect existing behaviour and the tests for the new behaviour are in place, and only if the user asked for it.
 - Do not change code, tests or config. Write only the change folder's `plan.md` and, through maintain-context if it is installed, `ai-workspace/context/`.
 
@@ -37,6 +37,17 @@ metadata:
 | `config` | Settings, build or infrastructure | Done when names the observable effect and the command that shows it; stories "None" |
 | `docs` | Documentation only | Done when lists the docs and the check (paths and links resolve); tests "None" |
 
+## Sizes
+
+| Size | Propose when | Process |
+|---|---|---|
+| `quick` | The change touches one or two files, has no open product or design decision and needs no new dependency | Steps 1-4 with one short plan and one approval, then step 8 |
+| `full` | Anything else | Steps 1-8 |
+
+Quick drops sections and gates, never a Rule. In both sizes, reproduce a bug before naming its cause.
+Whenever a quick criterion fails or the root cause is not verified, at the start or during the investigation (a decision is open, or the change spreads
+to more than two files or a new dependency), tell the user which one, recommend `full` and ask; the user decides. For `full`, continue at step 4.
+
 ## Before starting
 
 - If `ai-workspace/context/README.md` exists, read it and the docs it indexes that touch this change.
@@ -49,7 +60,8 @@ metadata:
 
 1. **Understand the request.** Restate the problem in your own words: for a bug, what happens, what
    should happen and how to reproduce it; for a feature, who needs what and why. Ask the user to
-   confirm it, what "done" means and what is out of scope. Ask the user to confirm the mode.
+   confirm it, what "done" means and what is out of scope. Ask the user to confirm the mode and the size:
+   propose each with its reason, e.g. "bugfix, quick: one file, no open decision, no new dependency".
 2. **Explore.** Read the code involved. Delegate an area to a subagent where the harness has one; it
    returns facts with evidence and its doubts, and writes nothing. Find:
    - for a bug, the root cause. Reproduce it by running the code or an existing test where you can.
@@ -63,8 +75,10 @@ metadata:
 3. **Record the new facts.** If `ai-workspace/context/README.md` exists and the maintain-context
    skill is installed, follow only its steps 1-4 and 6 with them (not AGENTS.md or the close-out). Otherwise list them in your final report, and if
    `ai-workspace/context/README.md` does not exist, suggest maintain-context.
-4. **Write the stories and tests.** Show the user the behaviours the change touches, split into
-   those the requirement changes and those that must stay, and ask them to confirm the split. Then
+4. **Write the stories and tests.** In `quick`, keep only the sections the template names for
+   `quick`; the split and the section approval below become one approval at the end of this step.
+   Show the user the behaviours the change touches, split into those the requirement changes and
+   those that must stay. In `full`, ask them to confirm the split. Then
    find the change folder, as the Rules say. If there is none, create it, asking for the ticket ID.
    Start its `plan.md` from the
    [plan template](plan-template.md), asking before overwriting an existing one. Fill in Problem,
@@ -76,7 +90,14 @@ metadata:
    - existing tests that assert behaviour the requirement changes, and their new expectation
 
    Describe tests by behaviour, not by implementation, so they hold whichever approach is chosen.
-   Ask the user to approve this section and record the date in it.
+   In `full`, ask the user to approve this section and record the date in it.
+
+   In `quick`, also fill Decisions, a short Context, Steps (ordered as step 6 says, for the approach
+   you recommend) and Stop and re-plan if. Tell the user the plan's path; show the split, the stories
+   and tests, then each viable approach with its evidence (if only one, say why the others fail);
+   and ask the user to approve them and the plan in one ask. Revise until they explicitly approve, then set
+   the status to `approved on <YYYY-MM-DD>`, record the date in User stories and tests, and go to
+   step 8.
 5. **Choose the direction.** Show the user each viable approach with its evidence, trade-offs and
    what it touches, and ask them to choose. If you found only one, say why the others fail and ask
    them to confirm it.
