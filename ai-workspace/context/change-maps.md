@@ -36,7 +36,7 @@ Find all: `grep -niE 'minimal responses|human-readable artifacts' AGENTS.md inst
 Checked by: `tests/shared-rules.sh` for "Minimal responses" and "Human-readable artifacts" in both; the rest has no test.
 
 ## general.md token budget
-Rule: `instructions/base/general.md` stays under 1,450 tokens (characters / 4) so a repo's `AGENTS.md`, general.md plus the repo's own facts, fits 2,000. A new rule there needs room made or a budget decision.
+Rule: `instructions/base/general.md` stays under 1,450 tokens (characters / 4), which leaves at least 550 tokens of the 2,000-token `AGENTS.md` budget for the repo's own facts. A new rule there needs room made or a budget decision.
 Lives in: `tests/general-md.sh` (`LIMIT_TOKENS`); `CONTRIBUTING.md` "Where things go".
 Find all: `grep -rnE '1,?450' tests/general-md.sh CONTRIBUTING.md`
 Checked by: `tests/general-md.sh` (size and one phrase per rule); `tests/library-layout.sh` (CONTRIBUTING names it).
