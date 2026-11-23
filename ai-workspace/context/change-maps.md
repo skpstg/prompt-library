@@ -29,6 +29,12 @@ Lives in: `instructions/base/general.md` §1 "Never assume", §6 "Presentation",
 Find all: `grep -rlF 'Update context in same session' --include=*.md --exclude-dir=ai-workspace .`
 Checked by: `tests/shared-rules.sh` (general.md and agents-md.md); `tests/context-docs.sh` (`AGENTS.md`); `tests/maintain-context-skill.sh`.
 
+## AGENTS.md token budget
+Rule: a repo's `AGENTS.md` stays under one token budget, estimated as characters / 4, and holds no history.
+Lives in: `plugins/core/skills/maintain-context/agents-md.md` "## Size" (the number's only home in the skill) and "## What goes in" (leave-out list); `plugins/core/skills/maintain-context/SKILL.md` steps 5 and 6 and "Known failure modes" (say "the token budget", never the number); `tests/context-docs.sh` (the same number, for this repo's `AGENTS.md`).
+Find all: `grep -rnE 'token budget|2,?000' plugins/core/skills/maintain-context tests/context-docs.sh tests/maintain-context-skill.sh`
+Checked by: `tests/maintain-context-skill.sh` (`BUDGET`); `tests/context-docs.sh`.
+
 ## This repo's directives vs general.md
 Rule: `AGENTS.md` (this repo's directives) and `instructions/base/general.md` (shipped to other repos) overlap in meaning but are separate texts; editing one does not change the other.
 Lives in: `AGENTS.md`; `instructions/base/general.md`.

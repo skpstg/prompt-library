@@ -58,13 +58,15 @@ metadata:
 4. **Write.** Create or edit files in the structure, as the fact needs: a new file or an existing one.
    Change the existing sentence instead of adding a new one.
 5. **AGENTS.md and harness files.** Follow [agents-md.md](agents-md.md): create `AGENTS.md` when it
-   is missing, add any missing shared rule, update the quick facts the change altered, keep it under
-   200 lines, make sure `CLAUDE.md` imports it with `@AGENTS.md` if the repo has one, and, once the
-   user approves the list, write the path-blocking settings for Claude Code and OpenCode.
+   is missing, add any missing shared rule, add to it or edit its facts only when an every-session
+   fact changed (a command, a rule, a pointer) and never add history, keep it within the token budget (slim it as
+   agents-md.md "Size" says when it is over), make sure `CLAUDE.md` imports it with `@AGENTS.md` if
+   the repo has one, and, once the user approves the list, write the path-blocking settings for Claude Code and OpenCode.
    Other harnesses: list the setting to apply by hand in your report.
 6. **Check.** Confirm every path and symbol you cited exists. Run every search command you wrote and
    confirm it finds every place listed. Check every link between context docs resolves and the
-   README index lists every doc. Confirm `AGENTS.md` is under 200 lines.
+   README index lists every doc. Confirm `AGENTS.md` is within the token budget in agents-md.md
+   (report the estimate) and holds no history.
 7. **Close out the change folder.** Ask the user whether the change is done. Only on a yes, confirm the
    folder holds its plan and addenda, as far as they apply, and set the plan's status to
    `done on <YYYY-MM-DD>`. List anything missing.
@@ -83,4 +85,5 @@ Next: the user commits
 
 - Writing a fact from the plan or a report without checking the code.
 - Recording what the code should do instead of what it does.
-- Letting `AGENTS.md` grow past 200 lines instead of moving detail into the context docs.
+- Letting `AGENTS.md` grow past the token budget, or turning it into a changelog, instead of moving
+  detail into the context docs.
