@@ -41,6 +41,12 @@ Lives in: `AGENTS.md`; `instructions/base/general.md`.
 Find all: `grep -niE 'minimal responses|human-readable artifacts' AGENTS.md instructions/base/general.md`
 Checked by: `tests/shared-rules.sh` for "Minimal responses" and "Human-readable artifacts" in both; the rest has no test.
 
+## general.md token budget
+Rule: `instructions/base/general.md` stays under 1,450 tokens (characters / 4), which leaves at least 550 tokens of the 2,000-token `AGENTS.md` budget for the repo's own facts. A new rule there needs room made or a budget decision.
+Lives in: `tests/general-md.sh` (`LIMIT_TOKENS`); `CONTRIBUTING.md` "Where things go".
+Find all: `grep -rnE '1,?450' tests/general-md.sh CONTRIBUTING.md`
+Checked by: `tests/general-md.sh` (size and one phrase per rule); `tests/library-layout.sh` (CONTRIBUTING names it).
+
 ## ai-workspace/ layout
 Rule: skills write under `ai-workspace/`; one change folder per change, `<TICKET>-<slug>` or `<slug>`, never a date.
 Lives in: `instructions/base/general.md` §9 "Workspace"; `README.md` "Where the skills write"; each `plugins/core/skills/*/SKILL.md` "## Rules" (Change folder bullet).
