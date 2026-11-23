@@ -14,8 +14,15 @@ Run all git commands from the repo root.
    "What to change" say. For every scenario in the plan's "User stories and tests" and in the `Tests` of each addendum,
    name the test and the assertion that checks its Then; a scenario without one is a finding. Run each scenario's test
    with the repo's test command (from its package manifest or CI config; if it is unclear, return a Question block)
-   and record its result from the output. Running tests is not changing a file. If you cannot run them, list the
-   scenarios under Not checked as `required`. Then, for each function the diff adds or changes:
+   and record its result from the output. Running tests is not changing a file. Before you run them,
+   check they can run here. If they cannot, never skip them silently:
+   say what is missing in a Question block that asks the user to choose: you run them in an environment
+   `ai-workspace/context/environments.md` names, by its documented command (offer this only when that file names
+   one; ask every time; never production); the user runs the exact commands you give and pastes the output, which
+   you judge against the expected result; or stop, and you list the scenarios under Not checked as `required`.
+   Record where each test ran: here, `user-run` or the environment named, with the exact commands.
+   What nobody ran is not checked; a statement with no output is not evidence.
+   Then, for each function the diff adds or changes:
    1. List its inputs: parameters, values returned by the functions it calls, and state it reads.
       Run each input through every case: null or missing, empty, one item, boundary values,
       duplicates, malformed input, a call it makes failing or timing out, and two calls at once.
@@ -82,6 +89,6 @@ Then these lines:
 Rules: <one row per code rule: number, PASS | FAIL | n/a with reason, and path: symbol for a FAIL>
 Traced: <one entry per function from Review step 2: `<function>: <cases traced>`, or None>
 Callers checked: <`<function>: <each caller's path>` for each changed contract, or None>
-Requirements checked: <each requirement/scenario, test/assertion evidence and result>
+Requirements checked: <each requirement/scenario, test/assertion evidence, result and where it ran>
 Not checked: <each skipped work item, required | not-applicable, reason; or None>
 ```

@@ -159,4 +159,27 @@ has "$SKILL" "If the reviewer returns a Question block"
 has "$REVIEWER" "completion-evidence rules you were given"
 ! grep -qF "(completion-evidence.md)" "$REVIEWER" || fail "reviewer.md links to a file the subagent was not sent"
 has "$RULES" "a reviewer only reports it"
+# #40 protect: tests that did not run stay Not checked and required, which is never an approval;
+# running tests changes no file.
+has "$REVIEWER" "under Not checked as \`required\`"
+has "$SKILL" "required work was not checked"
+has "$REVIEWER" "Running tests is not changing a file"
+# #40 R1: before running the scenario tests the reviewer checks they can run here; never a silent skip.
+has "$REVIEWER" "check they can run here"
+has "$REVIEWER" "never skip them silently"
+has "$REVIEWER" "say what is missing"
+# #40 R2: the three options of #29, offered through a Question block because a reviewer cannot ask.
+for text in "in a Question block that asks the user to choose" "\`ai-workspace/context/environments.md\`" \
+            "ask every time" "never production" "pastes the output" "or stop"; do
+  has "$REVIEWER" "$text"
+done
+# #40 R3: where each test ran is recorded by the reviewer and reported by the skill.
+has "$REVIEWER" "Record where each test ran: here, \`user-run\` or the environment named, with the exact commands"
+grep -F "Requirements checked:" "$REVIEWER" | grep -qF "where it ran" || fail "$REVIEWER: Requirements checked must say where it ran"
+grep -F "Requirements checked:" "$SKILL" | grep -qF "where it ran" || fail "$SKILL: Requirements checked must say where it ran"
+# #40 R4: when the user stops, the scenarios stay Not checked; only what ran, with output, counts.
+has "$REVIEWER" "or stop, and you list the scenarios under Not checked as \`required\`"
+has "$REVIEWER" "What nobody ran is not checked"
+has "$REVIEWER" "a statement with no output is not evidence"
+! grep -qF "If you cannot run them, list" "$REVIEWER" || fail "$REVIEWER still offers no way to get the tests run"
 echo PASS
