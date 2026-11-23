@@ -3,7 +3,9 @@ name: implement-change
 description: Implement a change test first, from an approved plan in ai-workspace/changes/<change>/plan.md (made with plan-change or not; with no plan it asks you for the change and records it). Adds the tests that protect existing behaviour and sees them pass, adds the new tests and sees them fail for the stated reason, then changes the code one plan step at a time under checkable code rules, ticking each step. Ends with one self-review pass and a run of every static check and test the repo has. Records any later change in addendum-<N>.md (verification or review feedback, a change of direction, anything else) and does it the same way, with a reproducing test first. Never assumes; asks the user about any choice the plan and the code's conventions do not settle and records the answer in the plan. Does not commit. Use when asked to implement, build or fix something, or to change it further after verification or review.
 metadata:
   owner: skpstg
-  status: draft
+  version: 1.0.0
+  status: tested
+  last_verified: "2026-11-23"
 ---
 
 ## When to use
