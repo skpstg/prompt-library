@@ -15,7 +15,7 @@ the line, and a reviewer only reports it and changes nothing. If the fix needs a
 | 5 | A literal with meaning gets a named constant, placed with similar constants. | No unexplained number or string in the diff. |
 | 6 | Validate input at the entry point where it enters the system: handler, CLI, message consumer. | Validation appears only at entry points. |
 | 7 | Errors use the repo's existing error type, and the message names the operation, the identifier and the reason. Never swallow an error: no empty `catch`, and no `catch` that returns `null` or a default to hide the failure. Catch only what you handle. | Read every `catch`, `except` and `rescue` in the diff. |
-| 8 | Change every place the plan's Context says the same rule lives, or reuse one shared copy. | Each place is in the diff or calls the shared copy. |
+| 8 | Change every place the same rule lives, or reuse one shared copy. | Starting from the places the plan's Context lists, search the repo for the value or condition the diff changes and name your search terms. Each place found is in the diff or calls the shared copy. |
 | 9 | No code for future needs: no unused parameter, option, flag or abstraction. | Every new symbol has a caller in the diff. |
 | 10 | Nothing left behind: no commented-out code, debug output or TODO without a ticket. | Search the added lines for print and log calls, `debugger`, `TODO` and commented-out code. |
 | 11 | A comment only explains a why the code cannot show, and names its source. | Each new comment cites a ticket, the plan or the user. |
