@@ -3,7 +3,9 @@ name: plan-change
 description: Plan a bug fix, feature, refactor, config or docs change before any code changes, test first. Explores the code, records new facts in ai-workspace/context/, writes user stories with Given/When/Then scenarios and the failing and regression tests to add, gets them approved, then plans the steps with their dependencies, rollback and risks. The user decides what to build, what done means and which approach; never assumes. Proposes a size first: quick (one short plan, one approval) for a small change, full otherwise. Use when asked to plan a fix, a feature or any other change.
 metadata:
   owner: skpstg
-  status: draft
+  version: 1.0.0
+  status: tested
+  last_verified: "2026-11-23"
 ---
 
 ## When to use
