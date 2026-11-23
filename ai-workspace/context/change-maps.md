@@ -17,6 +17,12 @@ Lives in:
 Find all: `find plugins -name code-rules.md -o -name completion-evidence.md`
 Checked by: `tests/library-layout.sh` (`cmp` loop and the copy-pair loop); their content by `tests/shared-rules.sh`.
 
+## verify-change consumer modes
+Rule: verify-change verifies a change through its consumer: browser (web app, locally served static site) or HTTP API (curl); any other consumer (CLI, library, job and others) is `blocked`, not verified, with a manual checklist; `not-applicable` only for a change with no consumer. Adding a mode changes every place.
+Lives in: `plugins/core/skills/verify-change/SKILL.md` (description, steps "Classify each change by its consumer" to "Report"); `plugins/core/skills/verify-change/report-template.md` (Scope table "Consumer" column, "Not verified" section); the three `completion-evidence.md` copies ("Verification scenarios", `passed`); `README.md` core row.
+Find all: `grep -rlE 'HTTP API|browser and API|not verified,|## Not verified' README.md plugins/core/skills`
+Checked by: `tests/verify-change-skill.sh` (SKILL, template, README); `tests/shared-rules.sh` (completion-evidence copies).
+
 ## Required AGENTS.md rules
 Rule: the four rules maintain-context adds to a repo's `AGENTS.md` use the same words everywhere.
 Lives in: `instructions/base/general.md` §1 "Never assume", §6 "Presentation", §8 "Documentation"; `plugins/core/skills/maintain-context/agents-md.md` "Required rules"; this repo's `AGENTS.md`.
