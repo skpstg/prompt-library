@@ -55,13 +55,16 @@ Login: <user logged in as <role> | agent account | not needed; never the passwor
 | Scenario | Source | Result |
 |---|---|---|
 <One row per scenario. Passed requires every scenario to have run and passed. Zero scenarios, a
-missing result, a blocked scenario or a row under Not verified cannot mean passed.>
+missing result, a blocked scenario or a row under Not verified without a user-run pass cannot mean
+passed.>
 
 ## Not verified
-| Changed file: symbol | Consumer | Manual checklist: what to run and what to see |
-|---|---|---|
-<Each change whose consumer neither mode supports. Each makes the outcome blocked. "None" if every
-change was verified.>
+| Changed file: symbol | Consumer | Manual checklist: what to run and what to see | Result |
+|---|---|---|---|
+<Each change whose consumer neither mode supports. Result: blocked | pass (user-run) | fail (user-run),
+with the exact commands the user ran and the lines of the pasted output that show it, secrets as
+`<redacted>`. Only the user's pasted output makes a pass; each blocked or failed row decides the
+outcome. "None" if every change was verified by a scenario.>
 
 ## Bugs found
 | Severity | Scenario | Steps to reproduce | Expected | Actual |
@@ -72,6 +75,7 @@ change was verified.>
 
 ### 1. <Scenario name>
 Result: pass | fail | blocked
+Ran: here | user-run (API only: the user ran the requests below and pasted the responses)
 Actual: <what was on screen, or the response, at the Then, or where it stopped and why>
 Request: <API only: each exact request, method, URL, headers and body, secrets as `<redacted>`; else n/a>
 Response: <API only: each observed status code, headers and body; else n/a>

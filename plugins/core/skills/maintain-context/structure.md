@@ -12,6 +12,7 @@ only `ai-workspace/context/README.md`.
 | `ai-workspace/context/change-maps.md` | If I change this rule, where else must I change it? |
 | `ai-workspace/context/glossary.md` | What does this term mean, and what is it called in the code? |
 | `ai-workspace/context/decisions/NNNN-<slug>.md` | Why is it like this? |
+| `ai-workspace/context/environments.md` | Where can this run, and how do I reach it? |
 
 ## ai-workspace/context/README.md
 
@@ -111,3 +112,15 @@ Decision: <what was chosen>
 Why: <the stated reason>
 Source: <commit, PR, comment or "confirmed by the user on YYYY-MM-DD">
 ```
+
+## ai-workspace/context/environments.md
+
+Only when a test, a check or the app cannot run on a developer's machine, or also runs somewhere else.
+
+```markdown
+| Environment | What runs there | Cannot run locally because | How to reach it | Shared with |
+|---|---|---|---|---|
+```
+
+Never a secret: say where a credential comes from, not its value. Never list production as a place
+to run checks.

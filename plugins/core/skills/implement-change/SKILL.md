@@ -25,6 +25,7 @@ metadata:
 - Follow the [code rules](code-rules.md) for every changed line, and change only what the plan's Steps name, with the least code that works.
 - Write unit and integration tests only. A scenario that needs a real browser is left to a browser check (verify-change, if you use it); say so in the report.
 - Never edit, skip or loosen a test to make it pass, unless the plan or its addendum lists it under "Existing tests to update".
+- Before a step that runs code (a reproduction, a test, a check, the app), check it can run here. If it cannot, never skip it silently: say what is missing and ask the user to choose: you run it in an environment `ai-workspace/context/environments.md` names, by its documented command (offer this only when that file names one; ask every time; never production; never a step another rule of this skill keeps local); the user runs the exact commands you give and pastes the output, which you judge against the expected result; or stop, and the step is not verified. Record the choice in the plan's `## Decisions`, or the addendum's (in the chat while there is no `plan.md`), with a short result: the command, where it ran, who ran it, pass or fail and the lines that show it, secrets as `<redacted>`, never the full output. Report where each such step ran, the exact commands and the output. What nobody ran is not verified; a statement with no output is not evidence.
 - Run every git command from the repo root.
 - Do not commit.
 
@@ -55,7 +56,8 @@ metadata:
 4. Run `git status`. If `plan.md` has a `Base commit:` line, keep it. Otherwise, if
    `git status --porcelain -- . ':!ai-workspace'` lists anything, ask the user to commit or stash it and
    wait. Then write `Base commit: <output of git rev-parse HEAD>` under its status line. Run every check found in
-   step 3 and record the result. If anything fails before you change a line, show the user and ask
+   step 3 and record the result. For a check or test that cannot run here, now or in any step below, follow
+   the "check it can run here" bullet of Rules. If anything fails before you change a line, show the user and ask
    how to proceed; record an accepted failure in the plan's `## Decisions`.
 
 ## Steps
@@ -81,11 +83,12 @@ until they pass, and tick the step in `plan.md` when they do.
    Do not repeat the pass: a rule that still fails is listed in the report as open.
 6. **Check everything.** Only after the last step, run every static check and test the repo has, as
    found in "Before starting", including the tests from step 1. All must pass, apart from failures
-   the user accepted before you started, recorded in the plan's `## Decisions`. Fix what your change broke here, inside this skill: a
+   the user accepted before you started, recorded in the plan's `## Decisions`. A check or test nobody ran
+   has not passed: report it as not run and the change as `blocked`. Fix what your change broke here, inside this skill: a
    failure in this run is fixed here; it needs no addendum. If you cannot fix it after 3 attempts with
    no new information, stop and report. If the fix is not in the plan, re-plan.
 7. **Report:** the base commit; per plan step, the files changed and each test's failing and then
-   passing output; each check's exact command, exit code and observed output; every re-plan and the
+   passing output; each check's exact command, where it ran and who ran it, exit code and observed output; every re-plan and the
    decision recorded; open rule failures; anything you noticed but did not change; and, under
    "Conventions followed", one line per convention followed, with the file you followed, so the user
    can overrule it. Follow the [completion-evidence rules](completion-evidence.md): state
