@@ -44,11 +44,10 @@ has "$SKILLS/review-change/SKILL.md" "main agent (not independent)"
 ! grep -rqF "Team-of-Subagents Model" "$GENERAL" || fail "general.md still requires a team of subagents"
 
 # Review fixes in the shared completion-evidence copies: a plan that is
-# done is still approved, non-web repos have a not-applicable route, and failures are accepted in Decisions.
+# done is still approved, and failures are accepted in Decisions.
 for skill in implement-change verify-change review-change; do
   f="$SKILLS/$skill/completion-evidence.md"
   has "$f" "or \`done on <date>\`"
-  has "$f" "not a web app"
   has "$f" "recorded in the plan's \`## Decisions\`"
 done
 
@@ -56,6 +55,21 @@ done
 # PR #25 review 4: not-applicable approval has a home when there is no plan.md.
 for skill in implement-change verify-change review-change; do
   has "$SKILLS/$skill/completion-evidence.md" "in the chat when there is no \`plan.md\`"
+done
+
+# #16 N10: unsupported consumers are blocked; not-applicable only for a change with no consumer;
+# passed needs every browser and API scenario.
+for skill in implement-change verify-change review-change; do
+  f="$SKILLS/$skill/completion-evidence.md"
+  ! grep -qF "not a web app" "$f" || fail "$f still makes a non-web repo not-applicable"
+  has "$f" "is \`blocked\`, not verified"
+  has "$f" "only for a change with no consumer"
+  has "$f" "every browser and API scenario ran and passed"
+done
+
+# #16 protect: implementation alone is never done.
+for skill in implement-change verify-change review-change; do
+  has "$SKILLS/$skill/completion-evidence.md" "implemented, awaiting verification"
 done
 
 # PR #25 review 4: general.md yields to a skill that gives a plan in the chat or writes a file.
