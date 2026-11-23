@@ -6,9 +6,18 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIR="$ROOT/plugins/core/skills/maintain-context"
 SKILL="$DIR/SKILL.md"
 AGENTS_GUIDE="$DIR/agents-md.md"
+# The AGENTS.md token budget; agents-md.md "Size" is its only home in the skill.
+BUDGET="2,000"
 
 fail() { echo "FAIL: $1"; exit 1; }
 has() { [ -f "$1" ] && grep -qF -- "$2" "$1" || fail "$1 does not contain: $2"; }
+# Like has, but a phrase may wrap across lines.
+flat_has() { tr '\n' ' ' < "$1" | tr -s ' ' | grep -qF -- "$2" || fail "$1 does not contain: $2"; }
+# The text of SKILL.md step N, as one line.
+step_has() {
+  awk -v n="$1" '$0 ~ "^"n"\\. " {p=1; print; next} /^[0-9]+\. / {p=0} p' "$SKILL" | tr '\n' ' ' | tr -s ' ' \
+    | grep -qF -- "$2" || fail "SKILL.md step $1 does not contain: $2"
+}
 
 [ -f "$SKILL" ] || fail "missing $SKILL"
 has "$SKILL" "name: maintain-context"
@@ -45,6 +54,8 @@ has "$SKILL" "README index"
 # Closes out the change folder.
 has "$SKILL" "done on"
 has "$SKILL" "plan and addenda"
+# plan-change and verify-change name step 6 as the Check step.
+has "$SKILL" "6. **Check.**"
 
 # The agreed ai-workspace/context/ structure.
 for path in README.md modules/ flows/ reuse.md change-maps.md glossary.md decisions/; do
@@ -54,7 +65,6 @@ done
 # AGENTS.md: created when missing, kept short, the four rules present, Claude Code pointed at it.
 [ -f "$AGENTS_GUIDE" ] || fail "missing $AGENTS_GUIDE"
 has "$SKILL" "AGENTS.md"
-has "$SKILL" "under 200 lines"
 has "$SKILL" "@AGENTS.md"
 for rule in "Minimal responses — Fewest words needed. No fluff." \
             "Update context in same session as code changes." \
@@ -81,4 +91,25 @@ has "$SKILL" "Ask the user whether the change is done"
 
 # PR #25 review: deny entries have no negation, so .env files are listed by exact path.
 has "$AGENTS_GUIDE" "exact path"
+
+# #27: AGENTS.md is measured in tokens against one budget and holds only every-session facts.
+! grep -qF "200 lines" "$SKILL" "$AGENTS_GUIDE" || fail "size is measured in tokens, not lines"
+! grep -qF "Claude Code's documentation says" "$AGENTS_GUIDE" || fail "the size reason names no tool"
+flat_has "$AGENTS_GUIDE" "under $BUDGET tokens, estimated as characters / 4"
+[ "$(grep -oF -- "$BUDGET" "$AGENTS_GUIDE" | wc -l)" -eq 1 ] || fail "agents-md.md states the budget exactly once"
+! grep -qF -- "$BUDGET" "$SKILL" || fail "SKILL.md names the token budget, not its number"
+step_has 5 "the token budget"
+step_has 6 "the token budget"
+step_has 6 "report the estimate"
+step_has 6 "holds no history"
+flat_has "$AGENTS_GUIDE" "Never put history in it: dates, per-change notes, version or install narratives, branch names of past work, decision records or evidence."
+flat_has "$AGENTS_GUIDE" "Per-change notes go in the change folder, decision records in \`ai-workspace/context/decisions/\`"
+step_has 5 "only when an every-session fact changed"
+step_has 5 "never add history"
+flat_has "$AGENTS_GUIDE" "show the user, and move only what they approve"
+flat_has "$AGENTS_GUIDE" "leave a one-line pointer"
+flat_has "$AGENTS_GUIDE" "Never move a required rule"
+flat_has "$AGENTS_GUIDE" "only when the user approves"
+has "$SKILL" "grow past the token budget, or turning it into a changelog"
+has "$ROOT/ai-workspace/context/change-maps.md" "## AGENTS.md token budget"
 echo PASS
