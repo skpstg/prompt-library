@@ -62,7 +62,7 @@ metadata:
    - Plan: <ai-workspace/changes/<change>/plan.md | none>
    - Reviewer: <subagent | main agent (not independent)>
    - Scope: <uncommitted | commit <id> | branch <name>>, base <commit>
-   - Requirements checked: <each scenario of the scope documents, its test and assertion, and the result>
+   - Requirements checked: <each scenario of the scope documents, its test and assertion, the result and where it ran>
    - Traced: <from the reviewer, or None>
    - Callers checked: <from the reviewer, or None>
    - Not checked: <each work item, required | not-applicable, and the reason; or None>
