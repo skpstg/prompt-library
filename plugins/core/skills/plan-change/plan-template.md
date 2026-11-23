@@ -1,13 +1,18 @@
 # Plan template
 
-Keep every section. Write "None" when a section does not apply, so the reader knows it was
+Keep every section the size uses. Write "None" when a section does not apply, so the reader knows it was
 checked. Keep each section as short as the change allows. Point to code by path and symbol, never
 by line number.
+
+A `quick` plan keeps only Problem, Done when, Out of scope, User stories and tests, Existing behaviour to protect,
+Existing tests to update, Decisions, Context (the code involved and every other place the same rule lives, without
+its tables), Steps and Stop and re-plan if.
 
 ```markdown
 # <Change title>
 Status: draft | approved on YYYY-MM-DD | done on YYYY-MM-DD
 Mode: feature | bugfix | refactor | config | docs
+Size: quick | full
 Base commit: <written by implement-change when it starts>
 
 ## Problem

@@ -136,4 +136,6 @@ for start in "- Never assume" "- Ask with your" "- Ask first, decide little" "- 
     if [ -z "$first" ]; then first="$text"; else [ "$text" = "$first" ] || fail "$skill differs on the shared rule: $start"; fi
   done
 done
+# #28: README says plan-change proposes a size.
+grep -qF "proposes a quick or full size" "$ROOT/README.md" || fail "README.md does not say plan-change proposes a quick or full size"
 echo PASS
