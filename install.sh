@@ -29,7 +29,7 @@ usage() {
 Usage: bash install.sh <target-repo> [--dir <folder>] [--move] [--add-ignores] [--allow-downgrade]
 
 Installs or updates the $PACK skills of this checkout in <target-repo>, the top folder of a git repository that
-does not ignore the installed folders. Review and commit there.
+does not ignore the installed folders or files. Review and commit there.
   --dir <folder>      install into <folder> (relative to the target) instead of $AGENTS_SKILLS; makes no link
   --move              move every skill in a real $CLAUDE_SKILLS folder to $AGENTS_SKILLS and link it
   --add-ignores       append the installed folders to the line-based ignore files that exist
@@ -72,6 +72,18 @@ skill_paths() {
   local name
   echo "$1/$STAMP"
   for name in $(skill_names); do echo "$1/$name"; done
+}
+# The files in the five skill folders of a skills folder, relative to it.
+skill_files() {
+  local root="$1" name
+  for name in $(skill_names); do
+    [ ! -d "$root/$name" ] || (cd "$root" && find "$name" ! -type d)
+  done
+}
+# Puts a folder in front of each path read from stdin.
+under() {
+  local path
+  while IFS= read -r path; do echo "$1/$path"; done
 }
 # git status of the given paths (read from stdin, one per line) in the target.
 status_of_paths() {
@@ -145,22 +157,38 @@ check_one_copy() {
   done
 }
 
-# git status lists nothing for an ignored path, so git could neither show nor undo an update there (#8).
-check_trackable() {
-  local path="$1" result=0
-  in_target check-ignore -q --no-index -- "$path" 2>/dev/null || result=$?
-  [ "$result" -ne 0 ] \
-    || refuse "$path is ignored by git in $TARGET (git check-ignore -v $path), so git can neither show nor undo an update there: stop ignoring it, or use --dir <folder>"
-  [ "$result" -eq 1 ] \
-    || refuse "git cannot follow $path in $TARGET (a link on the way?), so it can neither show nor undo an update there: use --dir <folder>"
+# Every file this run writes, replaces or removes, relative to a skills folder. The five folders are removed
+# before they are copied, so what the target holds there counts; --move takes everything in the folder.
+touched_files() {
+  local current="$1"
+  echo "$STAMP"
+  skill_files "$SOURCE/$PACK_DIR/skills"
+  if [ "$MOVE" = false ]; then skill_files "$TARGET/$current"; return; fi
+  (cd "$TARGET/$current" && find . ! -type d) | sed 's|^\./||'
 }
 
-# Every place this run reads or writes must be one git reports on.
+# git status lists nothing for an ignored path, so git could neither show nor undo an update there (#8).
+# Reads the paths from stdin, one per line.
+check_trackable() {
+  local found result=0
+  found="$(in_target check-ignore --no-index --stdin 2>&1)" || result=$?
+  [ "$result" -ne 0 ] \
+    || refuse "this run would write paths that are ignored by git in $TARGET, so git can neither show nor undo an update there: stop ignoring them, or use --dir <folder>. The rules (file:line:rule), then the first such path:
+$(in_target check-ignore -v --no-index --stdin <<< "$found" | cut -f1 | sort -u)
+$(head -n 1 <<< "$found")"
+  [ "$result" -eq 1 ] \
+    || refuse "git cannot follow a path this run would write in $TARGET ($found), so it can neither show nor undo an update there: use --dir with a folder that has no link on the way"
+}
+
+# Every place this run reads or writes must be one git reports on: an ignore rule can cover single files (#8).
 check_all_trackable() {
-  local current="$1" folder="$2"
-  check_trackable "$current/$STAMP"
-  [ "$folder" = "$current" ] || check_trackable "$folder/$STAMP"
-  [ "$folder" != "$AGENTS_SKILLS" ] || [ -n "$CUSTOM_DIR" ] || check_trackable "$CLAUDE_SKILLS"
+  local current="$1" folder="$2" paths
+  paths="$(
+    touched_files "$current" | under "$current"
+    [ "$folder" = "$current" ] || touched_files "$current" | under "$folder"
+    [ "$folder" != "$AGENTS_SKILLS" ] || [ -n "$CUSTOM_DIR" ] || echo "$CLAUDE_SKILLS"
+  )"
+  check_trackable <<< "$paths"
 }
 
 check_no_local_edits() {
@@ -265,11 +293,13 @@ installed_paths() {
   if [ -L "$TARGET/$CLAUDE_SKILLS" ]; then echo "$CLAUDE_SKILLS"; fi
 }
 
-# An ignore file covers a folder when a whole line is the folder or one of its parents (a leading or trailing / allowed).
+# An ignore file covers a folder when a whole line is the folder or one of its parents (a leading or trailing /
+# allowed; a carriage return or spaces at the line end do not count).
 is_covered() {
-  local file="$1" entry="$2"
+  local entry="$2" lines
+  lines="$(sed 's/[[:space:]]*$//' "$1")"
   while true; do
-    if grep -qxF -e "$entry" -e "$entry/" -e "/$entry" -e "/$entry/" "$file"; then return 0; fi
+    if grep -qxF -e "$entry" -e "$entry/" -e "/$entry" -e "/$entry/" <<< "$lines"; then return 0; fi
     case "$entry" in */*) entry="${entry%/*}" ;; *) return 1 ;; esac
   done
 }

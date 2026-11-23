@@ -109,3 +109,17 @@ where an earlier copy is needed:
 | R4 | Stamp `version:` `1.0`, `v2.0.0`, `1.0.0-rc1` | pass: exit 1 each, names the stamp file and `--allow-downgrade`, no bash error |
 | R5 | The hint, then commit, then `--add-ignores` | pass: "Commit the installed skills, then run again with --add-ignores ..."; the second run adds the lines |
 | R6 | `--dir --move`; a target with a space; a plain file at `.claude/skills`; `<S>/r6c/sub` | pass: usage and exit 2; the `--move` command quotes the target; "exists and is not a folder or a link"; exit 1 "not the top folder", nothing written |
+
+## Round 3 (addendum 2), run by the build on 2026-11-23
+After the fix of `addendum-2.md`, the re-review's cases and the two nits, each in a scratch repo with the worktree's
+`install.sh`; before the fix every case but S3 gave the wrong result the finding describes. H1-H7 were not repeated:
+a run that is not refused does what it did before (`tests/install-skills.sh` I1-I20 pass unchanged).
+
+| # | Case | Result |
+|---|---|---|
+| S1 | `.gitignore` holds `*.md`; `bash install.sh <S>/a` | pass: exit 1, "ignored by git", names `.gitignore:1:*.md` and `.agents/skills/implement-change/code-rules.md`; `git status` empty, nothing written |
+| S2 | Committed install, then `.gitignore` gets `.agents/skills/plan-change/` (or `notes.md`) and an untracked `notes.md` in that folder | pass: exit 1 each, names the rule; `notes.md` is kept |
+| S3 | `.gitignore` holds `dist/` and `*.log` | pass: installs, 16 files and the link listed |
+| S4 | A dangling `.claude/skills` link and `--dir .claude/skills` | pass: exit 1, ends "use --dir with a folder that has no link on the way" |
+| S5 | `.prettierignore` holds `.agents` with a CRLF line end and `.claude` with trailing spaces | pass: no "Add to .prettierignore" line |
+| S6 | Real `.claude/skills/other`, `.gitignore` holds `.agents/skills/other/`; `--move` | pass: exit 1, names the rule; nothing moved |

@@ -27,7 +27,8 @@ Code reads it, and writes `prompt-library.version` there (pack, version, source 
 `git diff`, then commit. The same command updates: it refuses when the installed skill folders have uncommitted
 changes or the repo holds a newer version, replaces the five folders, and prints the version it moved from and to and
 every changed file. `<your-repo>` is the top folder of a git repository that does not ignore the installed folders
-(`.gitignore`): git must be able to show and undo an update.
+or any file in them (`.gitignore`, a rule such as `*.md` included): git must be able to show and undo an update, so
+the script refuses, naming the rule, and changes nothing.
 
 - A repo that already has a real `.claude/skills/` folder keeps it: the skills are installed or updated in place.
   `bash install.sh <your-repo> --move` moves every skill in that folder to `.agents/skills/` and creates the link.

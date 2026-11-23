@@ -408,6 +408,50 @@ I20() { # small refusals and notes
   [ -z "$(ls -A "$TMP/i20c/sub")" ] || fail "a refused run wrote into a subfolder of a repository"
 }
 
+I21() { # an ignore rule on any file the run writes, replaces or removes is refused, not only one on the folder
+  new_repo i21
+  echo "*.md" > "$TMP/i21/.gitignore"
+  commit_all "$TMP/i21" "ignore markdown"
+  must_refuse current "$TMP/i21"
+  out_has "ignored by git"
+  out_has ".gitignore:1:*.md"
+  [ ! -e "$TMP/i21/.agents" ] && [ ! -L "$TMP/i21/.claude/skills" ] || fail "a refused run wrote skills git ignores"
+  unchanged "$TMP/i21"
+  local rule
+  for rule in .agents/skills/plan-change/ notes.md; do
+    new_installed_repo "i21$rule"
+    echo "$rule" > "$TMP/i21$rule/.gitignore"
+    commit_all "$TMP/i21$rule" "ignore $rule afterwards"
+    echo "my local edit" > "$TMP/i21$rule/.agents/skills/plan-change/notes.md"
+    must_refuse current "$TMP/i21$rule"
+    out_has "ignored by git"
+    out_has ".gitignore:1:$rule"
+    edit_kept "$TMP/i21$rule/.agents/skills/plan-change/notes.md"
+    unchanged "$TMP/i21$rule"
+  done
+  new_repo i21b
+  printf 'dist/\n*.log\n' > "$TMP/i21b/.gitignore"
+  commit_all "$TMP/i21b" "ignore rules that match nothing installed"
+  must_install current "$TMP/i21b"
+  same_as_source current "$TMP/i21b/.agents/skills"
+  is_link_to_agents "$TMP/i21b"
+}
+
+I22() { # the refusal for a link on the way fits a run with --dir; ignore-file lines are read without line-end noise
+  new_repo i22
+  mkdir "$TMP/i22/.claude"
+  ln -s ../nowhere "$TMP/i22/.claude/skills"
+  commit_all "$TMP/i22" "a dangling link"
+  must_refuse current "$TMP/i22" --dir .claude/skills
+  out_has "use --dir with a folder that has no link on the way"
+  unchanged "$TMP/i22"
+  new_pipeline_repo i22b
+  printf '.agents\r\n.claude  \n' > "$TMP/i22b/.prettierignore"
+  commit_all "$TMP/i22b" "an ignore file with CRLF and trailing spaces"
+  must_install current "$TMP/i22b"
+  out_lacks "Add to .prettierignore"
+}
+
 new_source current
 new_source old "$OLD_VERSION"
 echo "removed upstream" > "$TMP/old/plugins/core/skills/plan-change/removed-upstream.md"
@@ -415,7 +459,7 @@ echo "old text" >> "$TMP/old/plugins/core/skills/plan-change/SKILL.md"
 commit_all "$TMP/old" "older content"
 new_source newer "$NEWER_VERSION"
 
-CASES="${*:-I1 I2 I3 I4 I5 I6 I7 I8 I9 I10 I11 I12 I13 I14 I15 I16 I17 I18 I19 I20}"
+CASES="${*:-I1 I2 I3 I4 I5 I6 I7 I8 I9 I10 I11 I12 I13 I14 I15 I16 I17 I18 I19 I20 I21 I22}"
 for case in $CASES; do
   "$case"
 done
