@@ -9,3 +9,10 @@
 7. **MODULARITY:** Write modular code. Avoid monolithic functions and classes. Each function should do one thing and do it well.
 8. **MINIMAL RESPONSES:** Fewest words needed. No fluff.
 9. **HUMAN-READABLE ARTIFACTS:** All generated files (code, docs, reports, plans, handoffs) must be clear, well-structured, and comprehensible to humans. No machine-optimized or opaque formats.
+
+## Required rules
+
+- Update context in same session as code changes.
+- Never assume — If unsure, ask. Decide only what the approved plan or existing codebase conventions settle; ask about everything else.
+
+Codebase context: `ai-workspace/context/README.md`.
