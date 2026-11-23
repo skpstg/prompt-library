@@ -75,4 +75,20 @@ done
 # PR #25 review 4: general.md yields to a skill that gives a plan in the chat or writes a file.
 has "$GENERAL" "unless a skill says to give it in the chat"
 has "$GENERAL" "unless the user asks for one or a skill creates it"
+
+# #32 protect: code rule 8 keeps its shared-copy option and example, and names no search tool.
+for skill in implement-change review-change; do
+  f="$SKILLS/$skill/code-rules.md"
+  has "$f" "or reuse one shared copy"
+  has "$f" "Good: form and API both use one \`MAX_NAME_LENGTH\`."
+  ! grep -F '| 8 |' "$f" | grep -qE 'grep|\brg\b|ripgrep|\bag ' || fail "$f rule 8 names a search tool"
+done
+
+# #32: code rule 8 searches the repo, starting from the plan's Context instead of stopping there.
+for skill in implement-change review-change; do
+  f="$SKILLS/$skill/code-rules.md"
+  has "$f" "search the repo for the value or condition the diff changes"
+  has "$f" "Starting from the places the plan's Context lists"
+  ! grep -qF "every place the plan's Context says" "$f" || fail "$f rule 8 still limits the scope to the plan's Context"
+done
 echo PASS
