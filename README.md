@@ -26,14 +26,17 @@ It copies the five `core` skills into `<your-repo>/.agents/skills/`, links `.cla
 Code reads it, and writes `prompt-library.version` there (pack, version, source commit). It commits nothing: review
 `git diff`, then commit. The same command updates: it refuses when the installed skill folders have uncommitted
 changes or the repo holds a newer version, replaces the five folders, and prints the version it moved from and to and
-every changed file.
+every changed file. `<your-repo>` is the top folder of a git repository that does not ignore the installed folders
+(`.gitignore`): git must be able to show and undo an update.
 
 - A repo that already has a real `.claude/skills/` folder keeps it: the skills are installed or updated in place.
   `bash install.sh <your-repo> --move` moves every skill in that folder to `.agents/skills/` and creates the link.
-- `--dir <folder>` installs into another folder and makes no link.
+- `--dir <folder>` installs into another folder inside the repo and makes no link.
 - CI and CD: the script prints the lines to add to the ignore files it finds (`.prettierignore`, `.eslintignore`,
   `.markdownlintignore`, `.stylelintignore`, `.dockerignore`) and the pipeline files that need a path filter.
-  `--add-ignores` appends those lines for you. It never edits a pipeline file.
+  `--add-ignores` appends those lines for you; commit the installed skills first, because a second run refuses while
+  they are uncommitted. A line counts as present when it is the folder or one of its parents. It never edits a
+  pipeline file.
 
 **Claude Code plugin** — a convenience for your own machine, instead of a committed copy. You need
 Claude Code, read access to this repository and working git credentials.
@@ -58,7 +61,7 @@ claude plugin update core@prompt-library
   checked by tests and QA, not by renewed team use.
   `install.sh` and the `.agents/skills` layout were not part of the pilot. `ai-dlc` is `draft`.
 - The `.claude/skills` link to `.agents/skills` is not documented by Claude Code. It was checked on Claude Code
-  2.1.330 on macOS and is not verified on Windows. Where it does not work, keep the skills in a real folder:
+  2.1.330 on macOS and is not verified on Windows. Where it does not work, install into a real folder from the start:
   `--dir .claude/skills`.
 - Pipeline files and linters configured in code are not edited: exclude the installed folders there by hand.
 - The version changes once per release, so a plugin installed between releases

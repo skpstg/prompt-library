@@ -15,6 +15,8 @@ LINK_TARGET="../$AGENTS_SKILLS"
 IGNORE_FILES=".prettierignore .eslintignore .markdownlintignore .stylelintignore .dockerignore"
 PIPELINE_FILES="bitbucket-pipelines.yml .gitlab-ci.yml Jenkinsfile"
 PIPELINE_FOLDER=".github/workflows"
+DIR_RULE="--dir must be a folder inside the target, given relative to it"
+VERSION_SHAPE='^[0-9]+\.[0-9]+\.[0-9]+$'
 
 TARGET=""
 CUSTOM_DIR=""
@@ -26,7 +28,8 @@ usage() {
   cat <<USAGE
 Usage: bash install.sh <target-repo> [--dir <folder>] [--move] [--add-ignores] [--allow-downgrade]
 
-Installs or updates the $PACK skills of this checkout in <target-repo>, a git repository. Review and commit there.
+Installs or updates the $PACK skills of this checkout in <target-repo>, the top folder of a git repository that
+does not ignore the installed folders. Review and commit there.
   --dir <folder>      install into <folder> (relative to the target) instead of $AGENTS_SKILLS; makes no link
   --move              move every skill in a real $CLAUDE_SKILLS folder to $AGENTS_SKILLS and link it
   --add-ignores       append the installed folders to the line-based ignore files that exist
@@ -40,7 +43,9 @@ refuse_usage() { echo "install.sh: $1" >&2; usage >&2; exit 2; }
 parse_args() {
   while [ $# -gt 0 ]; do
     case "$1" in
-      --dir) [ $# -ge 2 ] || refuse_usage "--dir needs a folder"; CUSTOM_DIR="${2%/}"; shift ;;
+      --dir)
+        [ $# -ge 2 ] && [ "${2#-}" = "$2" ] || refuse_usage "--dir needs a folder"
+        CUSTOM_DIR="${2%/}"; shift ;;
       --move) MOVE=true ;;
       --add-ignores) ADD_IGNORES=true ;;
       --allow-downgrade) ALLOW_DOWNGRADE=true ;;
@@ -52,7 +57,7 @@ parse_args() {
   [ -n "$TARGET" ] || refuse_usage "no target repository given"
   [ -z "$CUSTOM_DIR" ] || [ "$MOVE" = false ] || refuse_usage "--dir and --move cannot be used together"
   case "$CUSTOM_DIR" in
-    /*|..|../*|*/..|*/../*) refuse_usage "--dir must be a folder inside the target, given relative to it" ;;
+    /*|..|../*|*/..|*/../*) refuse_usage "$DIR_RULE" ;;
   esac
 }
 
@@ -87,6 +92,24 @@ check_target() {
   [ -d "$TARGET" ] || refuse "target $TARGET does not exist"
   in_target rev-parse --is-inside-work-tree >/dev/null 2>&1 \
     || refuse "target $TARGET is not a git repository: an update is only safe where git can undo it"
+  [ -z "$(in_target rev-parse --show-prefix)" ] \
+    || refuse "target $TARGET is not the top folder of its git repository: give $(in_target rev-parse --show-toplevel)"
+}
+
+# --dir as git sees it: git lists nothing beyond a link, so the checks must read the real folder (#8).
+resolve_custom_dir() {
+  [ -n "$CUSTOM_DIR" ] || return 0
+  local existing="$TARGET/$CUSTOM_DIR" missing="" root real
+  while [ ! -d "$existing" ]; do
+    missing="/$(basename "$existing")$missing"
+    existing="$(dirname "$existing")"
+  done
+  root="$(cd "$TARGET" && pwd -P)"
+  real="$(cd "$existing" && pwd -P)$missing"
+  case "$real" in
+    "$root"/*) CUSTOM_DIR="${real#"$root"/}" ;;
+    *) refuse_usage "$DIR_RULE" ;;
+  esac
 }
 
 # Where the skills are now (or will be installed, when nowhere yet).
@@ -122,6 +145,24 @@ check_one_copy() {
   done
 }
 
+# git status lists nothing for an ignored path, so git could neither show nor undo an update there (#8).
+check_trackable() {
+  local path="$1" result=0
+  in_target check-ignore -q --no-index -- "$path" 2>/dev/null || result=$?
+  [ "$result" -ne 0 ] \
+    || refuse "$path is ignored by git in $TARGET (git check-ignore -v $path), so git can neither show nor undo an update there: stop ignoring it, or use --dir <folder>"
+  [ "$result" -eq 1 ] \
+    || refuse "git cannot follow $path in $TARGET (a link on the way?), so it can neither show nor undo an update there: use --dir <folder>"
+}
+
+# Every place this run reads or writes must be one git reports on.
+check_all_trackable() {
+  local current="$1" folder="$2"
+  check_trackable "$current/$STAMP"
+  [ "$folder" = "$current" ] || check_trackable "$folder/$STAMP"
+  [ "$folder" != "$AGENTS_SKILLS" ] || [ -n "$CUSTOM_DIR" ] || check_trackable "$CLAUDE_SKILLS"
+}
+
 check_no_local_edits() {
   local edits
   edits="$(skill_paths "$1" | status_of_paths)"
@@ -141,9 +182,12 @@ is_older() {
 }
 
 check_no_downgrade() {
-  local installed="$1"
+  local folder="$1" installed
+  installed="$(stamp_version "$folder")"
   [ "$ALLOW_DOWNGRADE" = false ] || return 0
   [ -n "$installed" ] || return 0
+  [[ "$installed" =~ $VERSION_SHAPE ]] \
+    || refuse "$folder/$STAMP says version $installed, which is not <number>.<number>.<number>, so it cannot be compared: correct it, or use --allow-downgrade to install over it"
   ! is_older "$(source_version)" "$installed" \
     || refuse "the target holds $PACK $installed, newer than $(source_version): this would be a downgrade. Use --allow-downgrade to do it anyway"
 }
@@ -183,7 +227,11 @@ write_stamp() {
 }
 
 link_claude_skills() {
-  [ ! -e "$TARGET/$CLAUDE_SKILLS" ] && [ ! -L "$TARGET/$CLAUDE_SKILLS" ] || return 0
+  [ ! -L "$TARGET/$CLAUDE_SKILLS" ] || return 0
+  if [ -e "$TARGET/$CLAUDE_SKILLS" ]; then
+    echo "$CLAUDE_SKILLS exists and is not a folder or a link, so no link was made: Claude Code will not see the skills in $AGENTS_SKILLS."
+    return
+  fi
   mkdir -p "$TARGET/$(dirname "$CLAUDE_SKILLS")"
   ln -s "$LINK_TARGET" "$TARGET/$CLAUDE_SKILLS"
   echo "Linked $CLAUDE_SKILLS -> $LINK_TARGET, so Claude Code reads the same folder."
@@ -208,7 +256,7 @@ report() {
 explain_in_place() {
   [ "$1" = "$CLAUDE_SKILLS" ] && [ -z "$CUSTOM_DIR" ] || return 0
   echo "$CLAUDE_SKILLS is a real folder in this repo, so the skills were installed there and nothing was moved."
-  echo "To move every skill in it to $AGENTS_SKILLS and link $CLAUDE_SKILLS to it: bash install.sh $TARGET --move"
+  echo "To move every skill in it to $AGENTS_SKILLS and link $CLAUDE_SKILLS to it: bash install.sh \"$TARGET\" --move"
 }
 
 # The folders a linter, formatter or image build should skip.
@@ -217,12 +265,21 @@ installed_paths() {
   if [ -L "$TARGET/$CLAUDE_SKILLS" ]; then echo "$CLAUDE_SKILLS"; fi
 }
 
+# An ignore file covers a folder when a whole line is the folder or one of its parents (a leading or trailing / allowed).
+is_covered() {
+  local file="$1" entry="$2"
+  while true; do
+    if grep -qxF -e "$entry" -e "$entry/" -e "/$entry" -e "/$entry/" "$file"; then return 0; fi
+    case "$entry" in */*) entry="${entry%/*}" ;; *) return 1 ;; esac
+  done
+}
+
 # Says, or with --add-ignores adds, the lines an existing ignore file lacks.
 handle_ignore_file() {
   local file="$1" folder="$2" path
   [ -f "$TARGET/$file" ] || return 0
   while IFS= read -r path; do
-    if grep -qF -- "${path%%/*}" "$TARGET/$file"; then continue; fi
+    if is_covered "$TARGET/$file" "$path"; then continue; fi
     if [ "$ADD_IGNORES" = false ]; then echo "Add to $file: $path"; continue; fi
     [ -z "$(tail -c 1 "$TARGET/$file")" ] || echo >> "$TARGET/$file"
     echo "$path" >> "$TARGET/$file"
@@ -244,7 +301,7 @@ explain_pipelines() {
   echo "Keep the installed folders out of this repo's CI and CD checks:"
   lines="$(for file in $IGNORE_FILES; do handle_ignore_file "$file" "$folder"; done)"
   if [ -n "$lines" ]; then echo "$lines"; fi
-  if [ -n "$lines" ] && [ "$ADD_IGNORES" = false ]; then echo "(--add-ignores appends these lines to those files for you.)"; fi
+  if [ -n "$lines" ] && [ "$ADD_IGNORES" = false ]; then echo "(Commit the installed skills, then run again with --add-ignores to append these lines for you.)"; fi
   found="$(pipeline_files)"
   if [ -n "$found" ]; then
     echo "Pipeline files found; add a path filter by hand so a change under $(installed_paths "$folder" | tr '\n' ' ')alone does not run checks or deploys:"
@@ -257,12 +314,14 @@ main() {
   parse_args "$@"
   check_source
   check_target
+  resolve_custom_dir
   local current folder before
   current="$(current_folder)"
   folder="$(install_folder)"
   [ -n "$CUSTOM_DIR" ] || { check_link; check_move; check_one_copy; }
+  check_all_trackable "$current" "$folder"
   check_no_local_edits "$current"
-  check_no_downgrade "$(stamp_version "$current")"
+  check_no_downgrade "$current"
   before="$(installed_label "$current")"
   [ "$MOVE" = false ] || move_skills
   replace_skills "$folder"
