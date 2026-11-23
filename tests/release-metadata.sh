@@ -71,7 +71,7 @@ policy_has "tests/library-layout.sh"
 # The release steps, in order, and who decides.
 last=0
 for step in "bash .github/scripts/check.sh" "install and update check" "Bump the version" "Merge the pull request" \
-            "explicit go" "git tag -a v<version>" "gh release create v<version>"; do
+            "explicit go" "git tag -a v<version>" "gh release create v<version>" "bash install.sh ."; do
   line="$(releases | grep -nF -- "$step" | head -1 | cut -d: -f1)"
   [ -n "$line" ] || fail "CONTRIBUTING.md \"## Releases\" does not contain the step: $step"
   [ "$line" -ge "$last" ] || fail "CONTRIBUTING.md \"## Releases\" has the step out of order: $step"

@@ -85,9 +85,9 @@ Checked by: `tests/release-metadata.sh` (it reads the files line by line: keep o
 
 ## Installed layout
 Rule: `install.sh` puts the five core skills in a target repo's ".agents/skills/" folder, links ".claude/skills" to "../.agents/skills", and writes `prompt-library.version` (pack, version, commit) there; a real ".claude/skills" folder is used in place; `--dir`, `--move`, `--add-ignores` and `--allow-downgrade` change that. It never commits. It refuses a target that is not the top of its repo, an install folder or any file in it that git ignores, uncommitted changes there, and a newer or unreadable stamp; an ignore-file line counts when it is the folder or a parent of it.
-Lives in: `install.sh` (the constants at the top, `usage`); `README.md` "Use it" and "What is released, and its limits"; `CONTRIBUTING.md` "Where things go" and "Releases"; `tests/install-skills.sh` (`STAMP`, the path patterns, the output phrases); `tests/release-metadata.sh` (README phrases).
-Find all: `grep -rlE '\.agents/skills|prompt-library\.version|add-ignores|allow-downgrade' install.sh README.md CONTRIBUTING.md tests`
-Checked by: `tests/install-skills.sh` (cases I1-I22, against scratch git repos); that Claude Code reads the link has no test: check it by hand in a fresh clone (`ai-workspace/changes/8-internal-release/verification.md` H1).
+Lives in: `install.sh` (the constants at the top, `usage`); `README.md` "Use it" and "What is released, and its limits"; `CONTRIBUTING.md` "Where things go" and "Releases"; `tests/install-skills.sh` (`STAMP`, the path patterns, the output phrases); `tests/release-metadata.sh` (README phrases); for this repo's own copy, `.github/workflows/checks.yml` (`paths-ignore`) and `tests/ci-checks.sh` (the same two paths).
+Find all: `grep -rlE '\.agents/skills|prompt-library\.version|add-ignores|allow-downgrade' install.sh README.md CONTRIBUTING.md tests .github`
+Checked by: `tests/install-skills.sh` (cases I1-I22, against scratch git repos); `tests/ci-checks.sh` (the workflow's `paths-ignore`); that Claude Code reads the link has no test: check it by hand in a fresh clone (`ai-workspace/changes/8-internal-release/verification.md` H1).
 
 ## Pinned CI tool versions
 Rule: local checks use the versions CI uses: Node, Python, Claude Code and OpenSpec.

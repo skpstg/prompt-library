@@ -3,10 +3,25 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 RUNNER="$ROOT/.github/scripts/check.sh"
+WORKFLOW="$ROOT/.github/workflows/checks.yml"
 
 fail() { echo "FAIL: $1"; exit 1; }
 
 [ -f "$RUNNER" ] || fail "missing .github/scripts/check.sh"
+
+# The workflow runs on every pull request and every push to main.
+# The lines under a trigger of the workflow, up to the next key at its level or above.
+trigger() { awk -v key="  $1:" '$0 == key {on=1; next} /^ {0,2}[^ ]/ {on=0} on' "$WORKFLOW"; }
+grep -qx '  pull_request:' "$WORKFLOW" || fail "checks.yml no longer runs on pull requests"
+grep -qx '  push:' "$WORKFLOW" || fail "checks.yml no longer runs on pushes"
+trigger push | grep -qx '      - main' || fail "checks.yml no longer runs on pushes to main"
+# A change to the installed copy of the skills alone starts no run: the checks do not read it.
+for event in pull_request push; do
+  trigger "$event" | grep -qx '    paths-ignore:' || fail "checks.yml $event has no paths-ignore"
+  for path in '.agents/skills/**' '.claude/skills'; do
+    trigger "$event" | grep -qxF "      - \"$path\"" || fail "checks.yml $event does not ignore $path"
+  done
+done
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
