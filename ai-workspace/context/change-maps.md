@@ -1,0 +1,48 @@
+# Change maps
+
+Rules that live in more than one file. Change every place, then run the test named.
+
+## Shared Rules block
+Rule: four Rules bullets, from "Never assume" to "Keep responses minimal", are identical in every core skill so each works alone (`CONTRIBUTING.md` "Where things go").
+Lives in: `plugins/core/skills/*/SKILL.md`: "## Rules" — one copy per skill. Not in the ai-dlc pack.
+Find all: `grep -nE '^- (Never assume|Ask with your|Ask first, decide little|Keep responses minimal)' plugins/*/skills/*/SKILL.md`
+Checked by: `tests/library-layout.sh` (the essentials loop and the identical-bullets loop).
+
+## Files copied into several skills
+Rule: a file two skills need is an identical copy in each; only these two files are copied (`CONTRIBUTING.md` "Where things go").
+Lives in:
+- `plugins/core/skills/implement-change/code-rules.md`, `plugins/core/skills/review-change/code-rules.md`
+- `plugins/core/skills/implement-change/completion-evidence.md`, `plugins/core/skills/verify-change/completion-evidence.md`, `plugins/core/skills/review-change/completion-evidence.md`
+
+Find all: `find plugins -name code-rules.md -o -name completion-evidence.md`
+Checked by: `tests/library-layout.sh` (`cmp` loop and the copy-pair loop); their content by `tests/shared-rules.sh`.
+
+## Required AGENTS.md rules
+Rule: the four rules maintain-context adds to a repo's `AGENTS.md` use the same words everywhere.
+Lives in: `instructions/base/general.md` §1 "Never assume", §6 "Presentation", §8 "Documentation"; `plugins/core/skills/maintain-context/agents-md.md` "Required rules"; this repo's `AGENTS.md`.
+Find all: `grep -rlF 'Update context in same session' --include=*.md --exclude-dir=ai-workspace .`
+Checked by: `tests/shared-rules.sh` (general.md and agents-md.md); `tests/context-docs.sh` (`AGENTS.md`); `tests/maintain-context-skill.sh`.
+
+## This repo's directives vs general.md
+Rule: `AGENTS.md` (this repo's directives) and `instructions/base/general.md` (shipped to other repos) overlap in meaning but are separate texts; editing one does not change the other.
+Lives in: `AGENTS.md`; `instructions/base/general.md`.
+Find all: `grep -niE 'minimal responses|human-readable artifacts' AGENTS.md instructions/base/general.md`
+Checked by: `tests/shared-rules.sh` for "Minimal responses" and "Human-readable artifacts" in both; the rest has no test.
+
+## ai-workspace/ layout
+Rule: skills write under `ai-workspace/`; one change folder per change, `<TICKET>-<slug>` or `<slug>`, never a date.
+Lives in: `instructions/base/general.md` §9 "Workspace"; `README.md` "Where the skills write"; each `plugins/core/skills/*/SKILL.md` "## Rules" (Change folder bullet).
+Find all: `grep -rlF 'ai-workspace/' README.md instructions plugins/core/skills`
+Checked by: `tests/library-layout.sh` (general.md texts, README names `ai-workspace/`, "Match the ticket ID first" in each skill).
+
+## Core skill list
+Rule: the core pack holds exactly the five lifecycle skills.
+Lives in: `plugins/core/skills/` folders; `README.md` "Packs"; `.claude-plugin/marketplace.json` and `plugins/core/.claude-plugin/plugin.json` descriptions; `tests/library-layout.sh` (`ACTUAL`).
+Find all: `grep -rlE 'five(-skill| lifecycle)|plan-change' README.md .claude-plugin plugins/core/.claude-plugin tests/library-layout.sh`
+Checked by: `tests/library-layout.sh` (folders and README); the two descriptions have no test.
+
+## Pinned CI tool versions
+Rule: local checks use the versions CI uses: Node, Python, Claude Code and OpenSpec.
+Lives in: `CONTRIBUTING.md` "Before opening a PR"; `.github/workflows/checks.yml` (`node-version`, `python-version`, "Install validation tools").
+Find all: `grep -rnE 'claude-code@|openspec@|node-version|python-version|Node [0-9]|Python [0-9]' CONTRIBUTING.md .github`
+Checked by: no test.
