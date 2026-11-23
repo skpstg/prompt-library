@@ -182,7 +182,7 @@ I7() { # an existing real .claude/skills holding the five is updated in place
   [ ! -e "$TMP/i7/.agents" ] || fail ".agents was created beside a real .claude/skills"
   out_has ".claude/skills is a real folder"
   out_has "core unknown version -> $(source_version current)"
-  out_has "bash install.sh $TMP/i7 --move"
+  out_has "bash install.sh \"$TMP/i7\" --move"
   only_changed "$TMP/i7" '\.claude/skills/(implement-change|maintain-context|plan-change|review-change|verify-change|prompt-library\.version)' 2
 }
 
@@ -283,6 +283,131 @@ I14() { # the installer touches nothing else and never commits
   [ -z "$(git -C "$TMP/current" status --porcelain)" ] || fail "install.sh changed its own checkout"
 }
 
+# A committed default install of the old source, at $TMP/<name>.
+new_installed_repo() {
+  new_repo "$1"
+  must_install old "$TMP/$1"
+  commit_all "$TMP/$1" "skills $OLD_VERSION"
+}
+edit_kept() { [ "$(tail -1 "$1")" = "my local edit" ] || fail "the local edit in $1 was overwritten"; }
+out_lacks() { ! grep -qF -- "$1" "$TMP/out" || { cat "$TMP/out"; fail "output contains: $1"; }; }
+
+I15() { # an install folder git ignores is refused: git could not show or undo the update
+  local ignored
+  for ignored in .agents/ .claude/; do
+    new_repo "i15$ignored"
+    echo "$ignored" > "$TMP/i15$ignored/.gitignore"
+    commit_all "$TMP/i15$ignored" "ignore $ignored"
+    must_refuse current "$TMP/i15$ignored"
+    out_has "ignored by git"
+    [ ! -e "$TMP/i15$ignored/.agents" ] && [ ! -L "$TMP/i15$ignored/.claude/skills" ] || fail "a refused run wrote into $ignored"
+    unchanged "$TMP/i15$ignored"
+  done
+  new_installed_repo i15
+  echo ".agents/" > "$TMP/i15/.gitignore"
+  commit_all "$TMP/i15" "ignore the skills afterwards"
+  echo "my local edit" >> "$TMP/i15/.agents/skills/plan-change/SKILL.md"
+  echo "my local edit" > "$TMP/i15/.agents/skills/plan-change/notes.md"
+  must_refuse current "$TMP/i15"
+  out_has "ignored by git"
+  edit_kept "$TMP/i15/.agents/skills/plan-change/SKILL.md"
+  edit_kept "$TMP/i15/.agents/skills/plan-change/notes.md"
+}
+
+I16() { # --dir through a link is checked and written as the real folder
+  new_installed_repo i16
+  echo "my local edit" >> "$TMP/i16/.agents/skills/plan-change/SKILL.md"
+  must_refuse current "$TMP/i16" --dir .claude/skills
+  out_has "uncommitted changes"
+  out_has ".agents/skills/plan-change/SKILL.md"
+  edit_kept "$TMP/i16/.agents/skills/plan-change/SKILL.md"
+  git -C "$TMP/i16" checkout -q -- .agents
+  must_install current "$TMP/i16" --dir .claude/skills
+  same_as_source current "$TMP/i16/.agents/skills"
+  out_has ".agents/skills/plan-change/SKILL.md"
+  is_link_to_agents "$TMP/i16"
+  new_repo i16b
+  mkdir "$TMP/outside16"
+  ln -s "$TMP/outside16" "$TMP/i16b/ext"
+  commit_all "$TMP/i16b" "a link out of the repo"
+  must_refuse current "$TMP/i16b" --dir ext/skills
+  out_has "inside the target"
+  [ -z "$(ls -A "$TMP/outside16")" ] || fail "--dir wrote outside the target through a link"
+  new_repo i16c
+  must_install current "$TMP/i16c" --dir .claude/skills
+  [ -d "$TMP/i16c/.claude/skills" ] && [ ! -L "$TMP/i16c/.claude/skills" ] || fail "--dir .claude/skills did not make a real folder"
+  commit_all "$TMP/i16c" "skills in a real folder"
+  must_install current "$TMP/i16c"
+  out_has "Nothing to change"
+  [ ! -e "$TMP/i16c/.agents" ] || fail ".agents was created beside a real .claude/skills"
+}
+
+I17() { # an ignore entry covers a folder only when the whole line is the folder or a parent of it
+  new_pipeline_repo i17
+  printf 'node_modules\n.claude/settings.local.json\n# .agents notes\n' > "$TMP/i17/.prettierignore"
+  printf '/.agents/\n.claude\n' > "$TMP/i17/.dockerignore"
+  commit_all "$TMP/i17" "ignore files that mention the folders"
+  must_install current "$TMP/i17"
+  out_has "Add to .prettierignore: .agents/skills"
+  out_has "Add to .prettierignore: .claude/skills"
+  out_lacks "Add to .dockerignore"
+  new_pipeline_repo i17b
+  echo "tools-cache" > "$TMP/i17b/.prettierignore"
+  echo "tools/" > "$TMP/i17b/.dockerignore"
+  commit_all "$TMP/i17b" "ignore files that mention tools"
+  must_install current "$TMP/i17b" --dir tools/skills
+  out_has "Add to .prettierignore: tools/skills"
+  out_lacks "Add to .dockerignore"
+}
+
+I18() { # a stamp whose version is not three numbers is refused, not compared
+  local version
+  for version in 1.0 v2.0.0; do
+    new_installed_repo "i18$version"
+    sed -i.bak "s/^version: .*/version: $version/" "$TMP/i18$version/.agents/skills/$STAMP"
+    rm "$TMP/i18$version/.agents/skills/$STAMP.bak"
+    commit_all "$TMP/i18$version" "a hand-edited stamp"
+    must_refuse current "$TMP/i18$version"
+    out_has ".agents/skills/$STAMP"
+    out_has "--allow-downgrade"
+    out_lacks "install.sh: line"
+    unchanged "$TMP/i18$version"
+    must_install current "$TMP/i18$version" --allow-downgrade
+    stamp_says "$TMP/i18$version/.agents/skills" current
+  done
+}
+
+I19() { # the --add-ignores hint works when followed
+  new_pipeline_repo i19
+  must_install current "$TMP/i19"
+  out_has "Commit the installed skills, then run again with --add-ignores"
+  commit_all "$TMP/i19" "skills"
+  must_install current "$TMP/i19" --add-ignores
+  out_has "Added to .prettierignore: .agents/skills"
+}
+
+I20() { # small refusals and notes
+  new_repo i20
+  must_refuse current "$TMP/i20" --dir --move
+  out_has "Usage:"
+  unchanged "$TMP/i20"
+  new_claude_skills_repo "i 20"
+  must_install current "$TMP/i 20"
+  out_has "bash install.sh \"$TMP/i 20\" --move"
+  new_repo i20b
+  mkdir "$TMP/i20b/.claude"
+  echo "not a folder" > "$TMP/i20b/.claude/skills"
+  commit_all "$TMP/i20b" "a plain file where the link goes"
+  must_install current "$TMP/i20b"
+  out_has ".claude/skills exists and is not a folder or a link"
+  [ "$(cat "$TMP/i20b/.claude/skills")" = "not a folder" ] || fail "a plain .claude/skills file was changed"
+  new_repo i20c
+  mkdir "$TMP/i20c/sub"
+  must_refuse current "$TMP/i20c/sub"
+  out_has "not the top folder"
+  [ -z "$(ls -A "$TMP/i20c/sub")" ] || fail "a refused run wrote into a subfolder of a repository"
+}
+
 new_source current
 new_source old "$OLD_VERSION"
 echo "removed upstream" > "$TMP/old/plugins/core/skills/plan-change/removed-upstream.md"
@@ -290,7 +415,7 @@ echo "old text" >> "$TMP/old/plugins/core/skills/plan-change/SKILL.md"
 commit_all "$TMP/old" "older content"
 new_source newer "$NEWER_VERSION"
 
-CASES="${*:-I1 I2 I3 I4 I5 I6 I7 I8 I9 I10 I11 I12 I13 I14}"
+CASES="${*:-I1 I2 I3 I4 I5 I6 I7 I8 I9 I10 I11 I12 I13 I14 I15 I16 I17 I18 I19 I20}"
 for case in $CASES; do
   "$case"
 done

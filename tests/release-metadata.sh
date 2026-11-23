@@ -86,6 +86,7 @@ has "$README" "claude plugin marketplace add skpstg/prompt-library"
 has "$README" "claude plugin install core@prompt-library"
 has "$README" "bash install.sh <your-repo>"
 has "$README" "The same command updates"
+has "$README" "commit the installed skills first"
 has "$README" "claude plugin marketplace update prompt-library"
 has "$README" "claude plugin update core@prompt-library"
 # Prerequisites.

@@ -94,3 +94,18 @@ plugin command.
 - Note: its checksum differs between the H6 run and the H5 run. The file changed once in between, at a time no
   scratch command was running: the `lastUpdated` of its only entry, `claude-plugins-official`, was refreshed by Claude
   Code itself. It holds no `prompt-library` entry.
+
+## Round 2 (addendum 1), run by the build on 2026-11-23
+After the fixes of `addendum-1.md`, H1-H4 were run again the same way and gave the same results as above (Claude
+Code 2.1.330 lists the five skills in a fresh clone, and `other` after `--move`). H5-H7 were not repeated: the plugin
+path does not use `install.sh`. The findings' cases, each in a scratch repo, `<S>/old` installed and committed first
+where an earlier copy is needed:
+
+| # | Case | Result |
+|---|---|---|
+| R1 | `.gitignore` holds `.agents/` and `.claude/`; `bash <S>/src/install.sh <S>/r1` | pass: exit 1, "is ignored by git", nothing written. With the folder ignored after a committed install and a local edit: exit 1, the edit is kept |
+| R2 | Default install, local edit, `--dir .claude/skills` | pass: exit 1, "uncommitted changes", ` M .agents/skills/plan-change/SKILL.md`, the edit is kept. Without the edit: `core 0.2.0 -> 1.0.0 ... in <S>/r2/.agents/skills`, 16 files listed |
+| R3 | `.prettierignore` holds `.claude/settings.local.json` and `# .agents notes`; `--add-ignores` | pass: both lines added and printed |
+| R4 | Stamp `version:` `1.0`, `v2.0.0`, `1.0.0-rc1` | pass: exit 1 each, names the stamp file and `--allow-downgrade`, no bash error |
+| R5 | The hint, then commit, then `--add-ignores` | pass: "Commit the installed skills, then run again with --add-ignores ..."; the second run adds the lines |
+| R6 | `--dir --move`; a target with a space; a plain file at `.claude/skills`; `<S>/r6c/sub` | pass: usage and exit 2; the `--move` command quotes the target; "exists and is not a folder or a link"; exit 1 "not the top folder", nothing written |
