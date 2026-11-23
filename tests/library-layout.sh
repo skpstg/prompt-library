@@ -112,6 +112,7 @@ grep -qF "ai-workspace/context/README.md" "$GENERAL" || fail "general.md must na
 grep -qF "maintain-context" "$GENERAL" || fail "general.md must name the maintain-context skill"
 grep -qF "self-contained" "$ROOT/CONTRIBUTING.md" || fail "CONTRIBUTING.md must say skills are self-contained"
 ! grep -qF "skills/_shared/" "$ROOT/CONTRIBUTING.md" || fail "CONTRIBUTING.md still points at _shared/"
+grep -qF "tests/general-md.sh" "$ROOT/CONTRIBUTING.md" || fail "CONTRIBUTING.md must name tests/general-md.sh (general.md token budget)"
 
 # Claude Code is the only supported runtime: no Copilot copy instructions or Copilot-only tool names.
 ! grep -qF "GitHub Copilot" "$ROOT/README.md" "$ROOT/.claude-plugin/marketplace.json" || fail "README.md or marketplace.json still has Copilot instructions"

@@ -7,6 +7,9 @@
 | Always-on rules for a repo (AGENTS.md content) | `instructions/base/` or `instructions/stacks/` | `instructions/base/general.md` |
 | Skill — task know-how, a slash command, a generator or a playbook | `plugins/<pack>/skills/<name>/SKILL.md` | `templates/skill/SKILL.md` |
 
+`instructions/base/general.md` stays under 1,400 tokens (`tests/general-md.sh`), so a repo's AGENTS.md, general.md plus
+the repo's own facts, fits 2,000.
+
 Packs are grouped by audience. `core` is for everyone. To add a pack (e.g. `frontend`), create
 `plugins/<pack>/.claude-plugin/plugin.json` and add an entry to `.claude-plugin/marketplace.json`.
 The entry `name` and the `plugin.json` `name` must match.
