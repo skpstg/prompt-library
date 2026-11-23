@@ -14,7 +14,8 @@ shipped as plugin packs. This repo's own `AGENTS.md` is its core directives, not
 | Marketplace | `.claude-plugin/marketplace.json` | Lists the packs; `plugins/<pack>/.claude-plugin/plugin.json` holds each pack's name and version |
 | Installer | `install.sh` | Copies the core skills of this checkout into another git repo, where they are committed; bash and git only |
 | Tests | `tests/` | Bash scripts that check the prompt text and pack layout; each prints `PASS` |
-| CI | `.github/` | `.github/workflows/checks.yml` runs `.github/scripts/check.sh` |
+| CI | `.github/` | `.github/workflows/checks.yml` runs `.github/scripts/check.sh`; a change under the installed copy alone starts no run (`paths-ignore`) |
+| Installed copy | `.agents/skills/` | The released core skills, installed with `install.sh` for work on this repo; `prompt-library.version` there names the version; `.claude/skills` links to it. Never edit it by hand: change `plugins/core/skills/`. The tests read the source, not this copy |
 | Change folders | `ai-workspace/changes/` | One folder per change of this repo, with its `plan.md` |
 
 ## Dependency rules

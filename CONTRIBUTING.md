@@ -74,6 +74,7 @@ date of that pull request.
 6. `git tag -a v<version> -m "core <version>" <merge commit>` and `git push origin v<version>`.
 7. `gh release create v<version> --verify-tag --title "v<version>" --notes-file <notes>`, with
    release notes the maintainer approved.
+8. In the next pull request, update this repo's own copy from the tagged commit: `bash install.sh .`, then commit.
 
 Tagging and releasing need the maintainer's explicit go; merging the pull request does not give it.
 
