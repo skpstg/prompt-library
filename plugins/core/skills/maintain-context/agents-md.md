@@ -1,8 +1,8 @@
 # AGENTS.md and harness files
 
-`AGENTS.md` is loaded into every agent session. Claude Code's documentation says to target under
-200 lines (longer files reduce adherence), to write instructions concrete enough to verify, to group
-them under headings, and warns that contradictory instructions get picked arbitrarily.
+`AGENTS.md` is loaded into every agent session, so its size is paid in every session, and longer
+files and contradictory instructions are followed less reliably. Write instructions concrete enough
+to verify and group them under headings.
 
 ## What goes in
 
@@ -15,6 +15,11 @@ them under headings, and warns that contradictory instructions get picked arbitr
 Leave out what a file listing or a manifest already shows, long reference material, per-feature
 notes and credentials. Write each instruction concrete enough to verify: "Run `npm test` before
 committing", not "Test your changes".
+
+Never put history in it: dates, per-change notes, version or install narratives, branch names of
+past work, decision records or evidence. Per-change notes go in the change folder, decision records
+in `ai-workspace/context/decisions/`, other detail in a context doc listed in the index; link to
+them, never `@`-import them.
 
 ## Required rules
 
@@ -30,8 +35,14 @@ both and ask which to keep.
 
 ## Size
 
-Keep it under 200 lines. Move detail into `ai-workspace/context/` docs and link to them when it is
-longer, and delete statements the code now contradicts.
+Keep it under 2,000 tokens, estimated as characters / 4 (`wc -c < AGENTS.md`, divided by 4).
+Delete statements the code now contradicts.
+
+When it is over the budget or holds history, list each block to move with its target, show the
+user, and move only what they approve. Move detail into `ai-workspace/context/` docs and leave a
+one-line pointer in its place. Never move a required rule or a rule the repo wrote itself; if the
+rules alone exceed the budget, report the estimate and say so. Delete history that has no home only
+when the user approves.
 
 ## Harness files
 

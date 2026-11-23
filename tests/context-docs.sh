@@ -30,9 +30,9 @@ for rule in "Update context in same session as code changes." \
   grep -qF -- "$rule" "$AGENTS" || fail "AGENTS.md does not contain: $rule"
 done
 
-# AGENTS.md is loaded into every session: under 1,000 tokens, estimated as characters / 4.
+# AGENTS.md is loaded into every session: under 2,000 tokens, estimated as characters / 4 (the budget in maintain-context's agents-md.md "Size").
 tokens=$(( $(wc -c < "$AGENTS") / 4 ))
-[ "$tokens" -lt 1000 ] || fail "AGENTS.md is about $tokens tokens (limit 1000)"
+[ "$tokens" -lt 2000 ] || fail "AGENTS.md is about $tokens tokens (limit 2000)"
 
 [ -f "$CONTEXT/README.md" ] || fail "ai-workspace/context/README.md missing"
 grep -qF "ai-workspace/context/README.md" "$AGENTS" || fail "AGENTS.md does not point to ai-workspace/context/README.md"
