@@ -56,11 +56,20 @@ has "$SKILL" "done on"
 has "$SKILL" "plan and addenda"
 # plan-change and verify-change name step 6 as the Check step.
 has "$SKILL" "6. **Check.**"
+# #29 protect: the step numbers other skills name stay.
+has "$SKILL" "8. **Report:**"
 
 # The agreed ai-workspace/context/ structure.
-for path in README.md modules/ flows/ reuse.md change-maps.md glossary.md decisions/; do
+for path in README.md modules/ flows/ reuse.md change-maps.md glossary.md decisions/ environments.md; do
   has "$DIR/structure.md" "ai-workspace/context/$path"
 done
+
+# #29 N11: where things run has a standard place, with a template and no secret.
+has "$DIR/structure.md" "## ai-workspace/context/environments.md"
+has "$DIR/structure.md" "| Environment |"
+has "$DIR/structure.md" "Never a secret"
+# #29 addendum 1: the description lists it with the other context files.
+grep -q '^description:.*decisions, environments)' "$SKILL" || fail "description must list environments"
 
 # AGENTS.md: created when missing, kept short, the four rules present, Claude Code pointed at it.
 [ -f "$AGENTS_GUIDE" ] || fail "missing $AGENTS_GUIDE"

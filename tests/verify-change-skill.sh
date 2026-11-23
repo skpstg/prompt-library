@@ -79,6 +79,8 @@ has "$SKILL" "outside the repo"
 has "$SKILL" "mktemp -d"
 has "$SKILL" "Refuse to run against anything that is not a local address"
 has "$SKILL" "localhost"
+# #29 protect: the scenarios this skill runs never leave the local machine.
+has "$SKILL" "Never test against production or a shared environment"
 # Login: the user logs in until the agent has its own account; then its credentials live only in a
 # gitignored ai-workspace/local/ file, confirmed ignored before writing.
 has "$SKILL" "--headed"
@@ -220,4 +222,27 @@ has "$TEMPLATE" "Classification confirmed by the user: yes, <when or in which me
 has "$TEMPLATE" "or the requests, for an API scenario"
 # N17: Critical covers an API client too.
 has "$SKILL" "the user or client cannot finish the flow"
+# #29 N7: a consumer neither mode supports can pass on what the user ran and pasted.
+! grep -qF "Never run it here. Each makes the outcome" "$SKILL" || fail "an unsupported consumer still has no user-run path"
+has "$SKILL" "whether they will run its checklist now"
+has "$SKILL" "what to see"
+has "$SKILL" "\`user-run\`"
+has "$TEMPLATE" "| Changed file: symbol | Consumer | Manual checklist: what to run and what to see | Result |"
+# #29 N5: each result says where it ran.
+has "$TEMPLATE" "Ran: here | user-run"
+# #29 N10: an API scenario may be user-run; a browser scenario never.
+has "$SKILL" "an API scenario may be \`user-run\`"
+has "$SKILL" "a browser scenario that cannot run here stays \`blocked\`"
+# #29 addendum 1: a change with no browser or API scenario can pass on user-run passes alone; an empty
+# list without them still cannot.
+! grep -qF "or an empty scenario list cannot satisfy verification" "$SKILL" || fail "an empty scenario list can never pass"
+has "$SKILL" "Nor can an empty scenario list, unless"
+has "$SKILL" "every checklist there has a \`user-run\` pass"
+has "$TEMPLATE" "Zero scenarios can mean passed only when"
+has "$TEMPLATE" "every row is \`pass (user-run)\`"
+# #29 addendum 1: the local-only limits are for what the agent runs, not for a user-run API scenario.
+has "$SKILL" "These limits are for what you run"
+# #29 N12: found and described for the user-run path.
+grep -q '^description:.*user-run' "$SKILL" || fail "description must mention user-run"
+grep -F '| `core` |' "$ROOT/README.md" | grep -F "cannot run" | grep -qF "user-run" || fail "README core row must mention steps that cannot run and user-run"
 echo PASS
