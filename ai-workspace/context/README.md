@@ -1,0 +1,41 @@
+# prompt-library
+
+Prompts for Claude Code: always-on instructions that become other repos' `AGENTS.md`, and skills
+shipped as plugin packs. This repo's own `AGENTS.md` is its core directives, not a copy of
+`instructions/base/general.md`.
+
+## Codemap
+| Module | Path | Purpose |
+|---|---|---|
+| core pack | `plugins/core/` | The five lifecycle skills, one folder each under `plugins/core/skills/` |
+| ai-dlc pack | `plugins/ai-dlc/` | `ai-dlc-baseline` skill on top of OpenSpec |
+| Instructions | `instructions/base/general.md` | Text users copy into their repo's `AGENTS.md` |
+| Skill template | `templates/skill/SKILL.md` | Starting file for a new skill |
+| Marketplace | `.claude-plugin/marketplace.json` | Lists the packs; `plugins/<pack>/.claude-plugin/plugin.json` holds each pack's name and version |
+| Tests | `tests/` | Bash scripts that check the prompt text and pack layout; each prints `PASS` |
+| CI | `.github/` | `.github/workflows/checks.yml` runs `.github/scripts/check.sh` |
+| Change folders | `ai-workspace/changes/` | One folder per change of this repo, with its `plan.md` |
+
+## Dependency rules
+- A skill folder links only to files inside itself and works copied alone; checked by
+  `tests/library-layout.sh` ("Each skill is self-contained").
+- `instructions/base/general.md` is copied into other repos, so it must not link a path that dangles
+  there; `tests/library-layout.sh` rejects `_shared` in it.
+
+## Gotchas
+- `tests/lifecycle-flow.sh` reads `ai-workspace/changes/five-lifecycle-skills/plan.md`: moving or
+  deleting that change folder fails the suite.
+- A rule often lives in several files. Check [change-maps.md](change-maps.md) before editing one.
+
+## Run and test
+```bash
+DISABLE_AUTOUPDATER=1 bash .github/scripts/check.sh
+```
+It validates the marketplace and every pack with `claude plugin validate`, then runs every
+`tests/*.sh` and stops at the first failure. Tool versions and install: `CONTRIBUTING.md` "Before
+opening a PR".
+
+## Docs index
+| Doc | Holds |
+|---|---|
+| [change-maps.md](change-maps.md) | Rules that live in more than one file, how to find every place, and the test that checks them |
