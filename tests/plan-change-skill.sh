@@ -90,4 +90,26 @@ has "$SKILL" "follow only its steps 1-4 and 6"
 
 # PR #25 review 4: Steps are checkboxes so implement-change can tick them.
 has "$TEMPLATE" "- [ ] 1. Add the tests"
+
+# #28: a bug is reproduced before its cause is named.
+has "$SKILL" "A symptom is not a cause"
+
+# #28: a size next to the mode, proposed with its reason; quick is one plan and one approval.
+has "$SKILL" "## Sizes"
+has "$SKILL" "\`quick\`"
+has "$SKILL" "\`full\`"
+has "$SKILL" "Ask the user to confirm the mode and the size"
+has "$SKILL" "with its reason"
+has "$SKILL" "touches one or two files, has no open product or design decision and needs no new dependency"
+has "$SKILL" "approve them and the plan in one ask"
+has "$SKILL" "in \`quick\`, list them first and approve them with the approach in one ask"
+has "$SKILL" "Whenever a quick criterion fails, at the start or during the investigation"
+has "$SKILL" "the root cause is not verified, a decision is open, or the change spreads"
+# The switch is not automatic: the user decides (user, 2026-11-23, Q627).
+has "$SKILL" "tell the user which one, recommend \`full\` and ask; the user decides"
+has "$SKILL" "Quick drops sections and gates, never a Rule"
+has "$SKILL" "In both sizes, reproduce a bug before naming its cause"
+has "$TEMPLATE" "Size: quick | full"
+grep -F "A \`quick\` plan keeps only" "$TEMPLATE" | grep -qF "Existing behaviour to protect" \
+  || fail "template must name the sections a quick plan keeps, including Existing behaviour to protect"
 echo PASS

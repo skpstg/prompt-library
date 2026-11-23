@@ -40,7 +40,7 @@ metadata:
      evidence and trade-offs, and ask the user to choose the approach, even when you found only one.
      Write the Steps as `- [ ] <file: symbol, and the tests it needs>` items, one per change. Create the folder if there is none, asking for the ticket ID, and write
      their answers to `plan.md`. Start it with a `# <title>` line, `Status: draft` and
-     `Mode: <feature | bugfix | refactor | config | docs>`, then `## Problem`, `## Done when` and
+     `Mode: <feature | bugfix | refactor | config | docs>` and `Size: quick`, then `## Problem`, `## Done when` and
      `## Out of scope`, then the headings the Steps read: `## User stories and tests`
      (each scenario as Given/When/Then, with its test and "Fails today because"),
      `### Existing behaviour to protect`, `### Existing tests to update`, `## Steps`,
