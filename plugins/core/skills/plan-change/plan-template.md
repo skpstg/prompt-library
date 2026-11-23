@@ -16,8 +16,9 @@ Size: quick | full
 Base commit: <written by implement-change when it starts>
 
 ## Problem
-<Bug: what happens, what should happen, how to reproduce it, and the root cause with its
-evidence. Feature: who needs what, and why.>
+<Bug: what happens, what should happen, how to reproduce it, where the reproduction ran (here,
+user-run or the environment named) and the root cause with its evidence, or "root cause not
+verified" if nobody ran it. Feature: who needs what, and why.>
 
 ## Done when
 <Every test in User stories and tests passes, the existing suite passes, and any other check the

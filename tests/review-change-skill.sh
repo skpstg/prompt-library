@@ -136,6 +136,8 @@ has "$REVIEWER" "':!ai-workspace'"
 has "$REVIEWER" "Question block"
 has "$SKILL" "Question block"
 for skill in review-change; do has "$ROOT/plugins/core/skills/$skill/completion-evidence.md" "mark the plan-dependent review work \`not-applicable\`"; done
+# #29 N13: the verdict reads user-run evidence as the shared completion-evidence copy says.
+has "$ROOT/plugins/core/skills/review-change/completion-evidence.md" "recorded \`user-run\` or other-environment evidence"
 
 # PR #25 review 4: the default scope starts at the newest addendum's base commit.
 has "$SKILL" "newest \`addendum-<N>.md\`"

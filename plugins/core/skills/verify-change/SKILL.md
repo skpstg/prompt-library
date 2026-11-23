@@ -1,6 +1,6 @@
 ---
 name: verify-change
-description: Verify a change the way its real consumer uses it, on the developer's local machine - a web app like a user in a real browser, an HTTP API with real requests. Scopes the uncommitted changes, or the commit or branch you name, and the plan from plan-change if there is one. Classifies each change by its consumer and asks you to confirm. Writes the scenarios (the plan's Given/When/Then plus a regression scenario for every flow the changed code reaches, taken from the plan's protect rows), runs each with agent-browser or curl, then a short off-script pass. A change no supported mode reaches (CLI, library, job and others) is reported blocked, not verified, with a manual checklist. Reports the results and a severity table in the chat and writes no report file. Reports failures; never fixes them. Use when asked to verify, QA, acceptance-test or test a change like a user or a client.
+description: Verify a change the way its real consumer uses it, on the developer's local machine - a web app like a user in a real browser, an HTTP API with real requests. Scopes the uncommitted changes, or the commit or branch you name, and the plan from plan-change if there is one. Classifies each change by its consumer and asks you to confirm. Writes the scenarios (the plan's Given/When/Then plus a regression scenario for every flow the changed code reaches, taken from the plan's protect rows), runs each with agent-browser or curl, then a short off-script pass. A change no supported mode reaches (CLI, library, job and others) is reported blocked, not verified, with a manual checklist, until you run the checklist and paste the output (user-run). Reports the results and a severity table in the chat and writes no report file. Reports failures; never fixes them. Use when asked to verify, QA, acceptance-test or test a change like a user or a client.
 metadata:
   owner: skpstg
   status: draft
@@ -31,6 +31,7 @@ metadata:
 - **Act like a user** in a browser scenario. Test only through `agent-browser`: clicks, typing, key presses, scrolling, back and refresh. Find elements by their visible text, label or role, never by CSS or XPath selectors or `data-testid`. Reach pages by clicking; do not type a deep URL the scenario does not give you. Never run JavaScript in the page (`agent-browser eval`), read its HTML, or call the app's API. Do not fall back to HTTP requests, scripts or reading the database to check a result. Judge a result only by what is on screen: the page, its text and its accessibility snapshot.
 - **Call it like a client** in an API scenario. Send each When as a real HTTP request with `curl` to the running app, through its public routes only, as the API's consumer would. Judge the Then by the response's status code, headers and body, and an effect (data saved, changed or deleted) only through another public request, never the database, logs or the app's internals. The expected result comes from the scenario's Then, never from the code or a response.
 - Refuse to run against anything that is not a local address (`localhost`, `127.0.0.1`, `::1`); this holds for every request URL. Never test against production or a shared environment.
+- Before a step that runs code (a reproduction, a test, a check, the app), check it can run here. If it cannot, never skip it silently: say what is missing and ask the user to choose: you run it in an environment `ai-workspace/context/environments.md` names, by its documented command (offer this only when that file names one; ask every time; never production; never a step another rule of this skill keeps local); the user runs the exact commands you give and pastes the output, which you judge against the expected result; or stop, and the step is not verified. Record the choice in the plan's `## Decisions`, or the addendum's (in the chat while there is no `plan.md`), with a short result: the command, where it ran, who ran it, pass or fail and the lines that show it, secrets as `<redacted>`, never the full output. Report where each such step ran, the exact commands and the output. What nobody ran is not verified; a statement with no output is not evidence.
 - Write no password anywhere else than the file in [Login](#login), except when the user gives it in the chat for that file. Not in the plan, a report or a log. Keep an API token only in the working folder. Show any token or password in a request or response as `<redacted>`.
 - Run every git command from the repo root.
 - Do not change code, tests or config. Write no report file. Write only the plan's `## Decisions` and protect rows (ask first when the plan is `approved` or `done`, and add `Revised on <YYYY-MM-DD>: <what changed>` under its status; without a plan.md, keep them in the chat), the `ai-workspace/local/` line in `.gitignore` when the user approves, and, through maintain-context if it is installed, `ai-workspace/context/`, and, when the user approves, the credentials file under `ai-workspace/local/`. Keep the browser tool's files and saved responses in a working folder outside the repo. Do not commit.
@@ -73,7 +74,7 @@ metadata:
      add it to the plan as a protect row. Without a plan.md, keep it in the chat.
    - Not verified: for each change of another kind, a manual checklist of what a user would run and
      what they should see, taken from the scope documents or the protect rows; if neither has it, ask
-     the user. Never run it here. Each makes the outcome `blocked`.
+     the user. Never run it yourself. Each makes the outcome `blocked` until the user has run it (step 5).
 
    For a Given a user cannot set up through the UI, such as seed data, ask how to set it up and
    record the documented route under "Setup outside the UI".
@@ -91,6 +92,10 @@ metadata:
      keeps running after the command returns, for example
      `nohup <command> > <working folder>/app.log 2>&1 & echo $! > <working folder>/app.pid`, and wait until
      its URL responds. Note its port: [Clean up](#clean-up) stops the app by it.
+   - If the app cannot start here, follow the "check it can run here" bullet of Rules, within these limits: you
+     never run a scenario anywhere else; an API scenario may be `user-run` (give the user the exact `curl`
+     commands, with a placeholder for any secret, to run where the app runs, never production, and judge the
+     output they paste against the Then); a browser scenario that cannot run here stays `blocked`.
    - [Log in](#login) if a scenario needs a logged-in user or client.
 5. **Run each scenario.** Run every scenario in your list, one at a time, in order. For each:
    1. Do its setup outside the UI, if any, by its documented route.
@@ -107,6 +112,10 @@ metadata:
       console errors, and the same flow at a mobile-size viewport. Use `agent-browser --help` for
       the commands; if the tool has none, say so. Observations never fail a scenario.
    5. State its result in the chat before starting the next one.
+
+   Then, for each change under Not verified, ask the user whether they will run its checklist now. If
+   they will, give the exact commands and judge the output they paste against the checklist's "what to see":
+   `pass` or `fail`, marked `user-run`. If they decline, or answer without the output, it stays `blocked`.
 6. **Off-script pass.** After the last scenario, spend a short, time-boxed effort (about 10
    minutes) on user-like exploration of the changed pages: back, refresh, cancel, invalid input,
    empty fields; and of the changed routes: missing or invalid fields, a wrong method, no token.
@@ -117,7 +126,8 @@ metadata:
    Report in the chat in the format of the [report template](report-template.md): the scope verified,
    the summary, the severity table, each scenario's result, what was not verified and the observations. Tell the user how many
    scenarios passed, failed and were blocked, and each failure in one line. Report any blocked scenario,
-   and every change under Not verified, as `blocked`, never as successful verification. Fixing is implement-change's job; the user asks for
+   and every change under Not verified whose checklist the user did not run with pasted output, as `blocked`,
+   never as successful verification. Say where each result ran: here or `user-run`. Fixing is implement-change's job; the user asks for
    it. Do not start another skill yourself. Do not change code. Do not commit.
 
 Next: review-change (the user decides; skip it if it is not available)
@@ -163,6 +173,8 @@ The first two bullets are for browser scenarios.
 - Checking a browser result with an API call or a database query when the browser is awkward.
 - Taking an API scenario's expected result from the response or the code instead of its Then.
 - Recording a CLI, library or job change as `not-applicable` instead of not verified.
+- Marking a check `pass` on the user's word, without the output they pasted.
+- Skipping a step that cannot run here without saying what is missing.
 - Writing a regression Then from what the code does instead of the plan's protect row.
 - Typing a deep URL or running JavaScript in the page to get past a hard-to-find control.
 - Letting an observation fail the run, or skipping the observations to save time.

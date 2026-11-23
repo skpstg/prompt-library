@@ -25,6 +25,7 @@ metadata:
 - In this skill the user also decides the direction and how to test it: ask about each, even when you are confident.
 - Tests come first. Do not discuss code changes until the user approves the stories and tests; in `quick`, list them first and approve them with the approach in one ask.
 - Always plan to refactor only after the tests that protect existing behaviour and the tests for the new behaviour are in place, and only if the user asked for it.
+- Before a step that runs code (a reproduction, a test, a check, the app), check it can run here. If it cannot, never skip it silently: say what is missing and ask the user to choose: you run it in an environment `ai-workspace/context/environments.md` names, by its documented command (offer this only when that file names one; ask every time; never production; never a step another rule of this skill keeps local); the user runs the exact commands you give and pastes the output, which you judge against the expected result; or stop, and the step is not verified. Record the choice in the plan's `## Decisions`, or the addendum's (in the chat while there is no `plan.md`), with a short result: the command, where it ran, who ran it, pass or fail and the lines that show it, secrets as `<redacted>`, never the full output. Report where each such step ran, the exact commands and the output. What nobody ran is not verified; a statement with no output is not evidence.
 - Do not change code, tests or config. Write only the change folder's `plan.md` and, through maintain-context if it is installed, `ai-workspace/context/`.
 
 ## Modes
@@ -64,8 +65,9 @@ to more than two files or a new dependency), tell the user which one, recommend 
    propose each with its reason, e.g. "bugfix, quick: one file, no open decision, no new dependency".
 2. **Explore.** Read the code involved. Delegate an area to a subagent where the harness has one; it
    returns facts with evidence and its doubts, and writes nothing. Find:
-   - for a bug, the root cause. Reproduce it by running the code or an existing test where you can.
-     A symptom is not a cause.
+   - for a bug, the root cause. Reproduce it by running the code or an existing test; if it cannot run here,
+     follow the "check it can run here" bullet of Rules. If nobody ran it, the root cause is not verified:
+     say so in the plan's Problem. A symptom is not a cause.
    - code to reuse, where new code belongs and the types to extend: fill the Context tables
    - every other place the same rule lives, and its callers (see `ai-workspace/context/change-maps.md` if present)
    - every existing behaviour the change touches, and the tests that cover each one, or "no test"
