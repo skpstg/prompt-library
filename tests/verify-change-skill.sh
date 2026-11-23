@@ -23,7 +23,7 @@ done
 # Model-invocable.
 ! grep -qF "disable-model-invocation" "$SKILL" || fail "skill must be model-invocable"
 
-# Web apps only.
+# Browser mode for web apps.
 has "$SKILL" "web app"
 
 # No assumptions: follow the decision rules; ask with the question tool and wait.
@@ -169,4 +169,45 @@ has "$SKILL" "however the run ends"
 
 # PR #25 review 6: only the listener is killed, never a browser connected to the port.
 has "$SKILL" "-sTCP:LISTEN"
+
+# #16 protect: regression Then never from the code; setup outside the UI; an unreachable Given is blocked.
+has "$SKILL" "never infer it from the code"
+has "$SKILL" "Do its setup outside the UI"
+has "$SKILL" "blocked when the Given cannot be reached"
+
+# #16 N1: every change is classified by its consumer interface, with evidence.
+has "$SKILL" "**Classify each change by its consumer.**"
+for kind in "browser" "HTTP API" "CLI" "library" "job"; do has "$SKILL" "$kind"; done
+has "$TEMPLATE" "| Changed file: symbol | Consumer | Evidence | Scenario |"
+# N2: the user confirms the classification before the scenarios are written.
+before "$SKILL" "confirm the classification" "**Write the scenarios.**"
+# N3: an unclear consumer is asked about, never skipped or not-applicable.
+has "$SKILL" "consumer is unclear, ask"
+! grep -qF "not reachable from the UI" "$SKILL" "$TEMPLATE" || fail "a change no page reaches must be classified, not set aside"
+# N12: found for API changes.
+grep -q '^description:.*HTTP API' "$SKILL" || fail "description must mention HTTP API"
+# N4: API mode sends real requests with curl; missing curl blocks, nothing is installed.
+has "$SKILL" "curl"
+has "$SKILL" "command -v curl"
+has "$SKILL" "install nothing"
+# N5: assert status, headers and body; effects through another public request, never the database.
+has "$SKILL" "status code, headers and body"
+has "$SKILL" "another public request"
+has "$SKILL" "never the database"
+# N6: expected results from the plan, never from the code or a response.
+has "$SKILL" "never from the code or a response"
+# N7: a request never stands in for a browser scenario.
+has "$SKILL" "never stands in for a browser scenario"
+# N8: local only for every request; tokens only in the working folder, redacted in the report.
+has "$SKILL" "every request URL"
+has "$SKILL" "only in the working folder"
+has "$SKILL" "<redacted>"
+# N9: a consumer neither mode supports is blocked, not verified, with a manual checklist.
+has "$SKILL" "not verified"
+has "$SKILL" "manual checklist"
+has "$TEMPLATE" "## Not verified"
+# N11: the exact request and the observed response are reported.
+for field in "Request:" "Response:" "API client:"; do has "$TEMPLATE" "$field"; done
+# N13: README describes the scope.
+grep -o '`verify-change` tests[^|]*' "$ROOT/README.md" | grep -qF "HTTP API" || fail "README verify-change text must mention HTTP API"
 echo PASS
