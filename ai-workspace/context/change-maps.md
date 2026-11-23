@@ -61,9 +61,33 @@ Checked by: `tests/library-layout.sh` (general.md texts, README names `ai-worksp
 
 ## Core skill list
 Rule: the core pack holds exactly the five lifecycle skills.
-Lives in: `plugins/core/skills/` folders; `README.md` "Packs"; `.claude-plugin/marketplace.json` and `plugins/core/.claude-plugin/plugin.json` descriptions; `tests/library-layout.sh` (`ACTUAL`).
-Find all: `grep -rlE 'five(-skill| lifecycle)|plan-change' README.md .claude-plugin plugins/core/.claude-plugin tests/library-layout.sh`
-Checked by: `tests/library-layout.sh` (folders and README); the two descriptions have no test.
+Lives in: `plugins/core/skills/` folders; `README.md` "Packs"; `.claude-plugin/marketplace.json` and `plugins/core/.claude-plugin/plugin.json` descriptions; `tests/library-layout.sh` (`ACTUAL`); `tests/install-skills.sh` (`SKILL_NAMES`). `install.sh` reads the folders (`skill_names`), so it needs no change.
+Find all: `grep -rlE 'five(-skill| lifecycle)|plan-change' README.md .claude-plugin plugins/core/.claude-plugin tests/library-layout.sh tests/install-skills.sh`
+Checked by: `tests/library-layout.sh` (folders and README); `tests/release-metadata.sh` (the two descriptions are equal; it does not check they name five skills).
+
+## Pack version and release
+Rule: the `core` version is one number, changed once per release in the pull request that prepares it; a release is the tag `v<version>` on that pull request's merge commit (`CONTRIBUTING.md` "Releases").
+Lives in: `plugins/core/.claude-plugin/plugin.json` (`version`); `plugins/core/skills/*/SKILL.md` frontmatter (`metadata.version`); `tests/library-layout.sh` (`has_version`). `install.sh` reads `plugin.json` (`source_version`) and writes it to the target's `prompt-library.version`.
+Find all: `grep -rnE '"version"|^  version:|has_version' plugins/core tests/library-layout.sh`
+Checked by: `tests/release-metadata.sh` (each `SKILL.md` equals `plugin.json`; three numbers; no `version` in the marketplace); `tests/library-layout.sh` (the pinned number).
+
+## Core skill status
+Rule: a release marks a core skill `tested` with `last_verified`, only with real-repository use named in the pull request; what that use covered is stated without overstating.
+Lives in: `plugins/core/skills/*/SKILL.md` frontmatter (`metadata.status`, `metadata.last_verified`); `README.md` "What is released, and its limits"; `CONTRIBUTING.md` "Releases" (Status) and "Quality bar".
+Find all: `grep -rnE 'status: (draft|tested)|last_verified|tested' plugins/core/skills/*/SKILL.md README.md CONTRIBUTING.md`
+Checked by: `tests/release-metadata.sh` (frontmatter lines, README and policy phrases, the forbidden words).
+
+## Marketplace and pack metadata
+Rule: every folder under `plugins/` has one marketplace entry with the same `name`, `source` `./plugins/<name>` and `description`; `version` is set in `plugin.json` only.
+Lives in: `.claude-plugin/marketplace.json` (`plugins[]`); `plugins/<pack>/.claude-plugin/plugin.json`; `CONTRIBUTING.md` "Where things go".
+Find all: `grep -rnE '"(name|source|description|version)"' .claude-plugin plugins/*/.claude-plugin`
+Checked by: `tests/release-metadata.sh` (it reads the files line by line: keep one key per line, two-space indent in `plugin.json`).
+
+## Installed layout
+Rule: `install.sh` puts the five core skills in a target repo's ".agents/skills/" folder, links ".claude/skills" to "../.agents/skills", and writes `prompt-library.version` (pack, version, commit) there; a real ".claude/skills" folder is used in place; `--dir`, `--move`, `--add-ignores` and `--allow-downgrade` change that. It never commits.
+Lives in: `install.sh` (the constants at the top, `usage`); `README.md` "Use it" and "What is released, and its limits"; `CONTRIBUTING.md` "Where things go" and "Releases"; `tests/install-skills.sh` (`STAMP`, the path patterns, the output phrases); `tests/release-metadata.sh` (README phrases).
+Find all: `grep -rlE '\.agents/skills|prompt-library\.version|add-ignores|allow-downgrade' install.sh README.md CONTRIBUTING.md tests`
+Checked by: `tests/install-skills.sh` (cases I1-I14, against scratch git repos); that Claude Code reads the link has no test: check it by hand in a fresh clone (`ai-workspace/changes/8-internal-release/verification.md` H1).
 
 ## Pinned CI tool versions
 Rule: local checks use the versions CI uses: Node, Python, Claude Code and OpenSpec.

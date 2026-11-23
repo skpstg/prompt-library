@@ -3,7 +3,9 @@ name: verify-change
 description: Verify a change the way its real consumer uses it, on the developer's local machine - a web app like a user in a real browser, an HTTP API with real requests. Scopes the uncommitted changes, or the commit or branch you name, and the plan from plan-change if there is one. Classifies each change by its consumer and asks you to confirm. Writes the scenarios (the plan's Given/When/Then plus a regression scenario for every flow the changed code reaches, taken from the plan's protect rows), runs each with agent-browser or curl, then a short off-script pass. A change no supported mode reaches (CLI, library, job and others) is reported blocked, not verified, with a manual checklist, until you run the checklist and paste the output (user-run). Reports the results and a severity table in the chat and writes no report file. Reports failures; never fixes them. Use when asked to verify, QA, acceptance-test or test a change like a user or a client.
 metadata:
   owner: skpstg
-  status: draft
+  version: 1.0.0
+  status: tested
+  last_verified: "2026-11-23"
 ---
 
 ## When to use
