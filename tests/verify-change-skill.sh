@@ -210,4 +210,14 @@ has "$TEMPLATE" "## Not verified"
 for field in "Request:" "Response:" "API client:"; do has "$TEMPLATE" "$field"; done
 # N13: README describes the scope.
 grep -o '`verify-change` tests[^|]*' "$ROOT/README.md" | grep -qF "HTTP API" || fail "README verify-change text must mention HTTP API"
+# N14: secrets are read from files in the working folder, never written in a command.
+has "$SKILL" "-H @<working folder>/auth-header"
+has "$SKILL" "--data @<working folder>/login.json"
+has "$SKILL" "never in a command"
+# N15: the confirmation line says when the user confirmed.
+has "$TEMPLATE" "Classification confirmed by the user: yes, <when or in which message>"
+# N16: steps to reproduce also cover an API scenario's requests.
+has "$TEMPLATE" "or the requests, for an API scenario"
+# N17: Critical covers an API client too.
+has "$SKILL" "the user or client cannot finish the flow"
 echo PASS

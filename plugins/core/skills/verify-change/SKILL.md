@@ -98,6 +98,8 @@ metadata:
       says the user is logged out. Do each When as a user would. Take a snapshot to read the screen
       (`agent-browser snapshot -i`). In an API scenario, send each When with `curl -sS -i`, adding the
       token unless the Given says the client is logged out, and check each effect with another public request.
+      Read a token or a body holding a secret from a file in the working folder
+      (`-H @<working folder>/auth-header`, `--data @<working folder>/login.json`): a secret is never in a command.
    3. Mark it pass when the screen, or the response and its effects, match the Then, fail when they do not or a When step cannot be
       done as written, blocked when the Given cannot be reached. On a failure, retry once from a
       fresh session.
@@ -144,12 +146,15 @@ The first two bullets are for browser scenarios.
   nothing unless the path is ignored.
 - **For an API scenario**, get a token through the app's public login request with the credentials in
   `ai-workspace/local/agent-account.md`, or ask the user for one in the chat. Keep it only in the working folder.
+  Write the login body to `<working folder>/login.json` with your file tool and send it with
+  `--data @<working folder>/login.json`; write the token's header to `<working folder>/auth-header` and send it
+  with `-H @<working folder>/auth-header`.
 
 ## Severity
 
 | Severity | Meaning |
 |---|---|
-| Critical | A scenario fails and the user cannot finish the flow, or data is lost or wrong |
+| Critical | A scenario fails and the user or client cannot finish the flow, or data is lost or wrong |
 | Major | A scenario fails but the user can finish by another route |
 | Minor | An observation: friction or a cosmetic issue. Never fails a scenario or the run |
 
