@@ -193,7 +193,5 @@ None.
 - A safeguard cannot be kept in one approval.
 
 ## Facts for maintain-context
-`ai-workspace/context/` does not exist yet; record these when it does.
-- `tests/lifecycle-flow.sh` forbids "a round", "2 rounds", "feedback round" in every skill: approval wording says "one approval".
-- implement-change's no-plan `plan.md` is a quick plan (`Size: quick`); code rule 8 reads the plan's Context.
-- Only shell wording tests run in CI; behavioural evals were removed in c3edba7.
+Recorded in `ai-workspace/context/` after main brought it in (#34): change-maps.md "Plan size (quick | full)"; README.md Gotchas (round-counting words).
+Not recorded: the removed behavioural evals (no doc mentions evals, so nothing to correct).
