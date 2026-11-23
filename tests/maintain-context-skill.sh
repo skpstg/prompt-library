@@ -68,6 +68,8 @@ done
 has "$DIR/structure.md" "## ai-workspace/context/environments.md"
 has "$DIR/structure.md" "| Environment |"
 has "$DIR/structure.md" "Never a secret"
+# #29 addendum 1: the description lists it with the other context files.
+grep -q '^description:.*decisions, environments)' "$SKILL" || fail "description must list environments"
 
 # AGENTS.md: created when missing, kept short, the four rules present, Claude Code pointed at it.
 [ -f "$AGENTS_GUIDE" ] || fail "missing $AGENTS_GUIDE"

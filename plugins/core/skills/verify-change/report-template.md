@@ -54,9 +54,10 @@ Login: <user logged in as <role> | agent account | not needed; never the passwor
 ## Summary
 | Scenario | Source | Result |
 |---|---|---|
-<One row per scenario. Passed requires every scenario to have run and passed. Zero scenarios, a
-missing result, a blocked scenario or a row under Not verified without a user-run pass cannot mean
-passed.>
+<One row per scenario. Passed requires every scenario to have run and passed. A missing result, a
+blocked scenario or a row under Not verified without a user-run pass cannot mean passed.
+Zero scenarios can mean passed only when Not verified has at least one row and
+every row is `pass (user-run)`.>
 
 ## Not verified
 | Changed file: symbol | Consumer | Manual checklist: what to run and what to see | Result |

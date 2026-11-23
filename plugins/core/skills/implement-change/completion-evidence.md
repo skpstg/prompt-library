@@ -20,10 +20,12 @@ as it was when it ran: after any code change, run it again.
   What nobody ran is not verified. A browser scenario is never `user-run`. Show a secret in pasted
   output as `<redacted>`; only a short result goes into a file (the plan's `## Decisions`), never the full output.
 - **Scenarios:** for each plan scenario, the test and assertion that check its Then, and the result.
-- **Verification scenarios:** the full list of browser and API scenarios, each with its result. An
-  empty list, a blocked scenario or a scenario that did not run cannot pass. A change whose consumer
+- **Verification scenarios:** the full list of browser and API scenarios, each with its result. A
+  blocked scenario or a scenario that did not run cannot pass. A change whose consumer
   neither mode supports (a CLI, library, job or another kind) is `blocked`, not verified, with the
-  checks a user would run listed, until the user has run them as **Where it ran** says. `not-applicable` is only for a change with no consumer, such as docs
+  checks a user would run listed, until the user has run them as **Where it ran** says.
+  An empty list cannot pass either, with one exception: a change that has only such consumers has no scenarios, and
+  can pass once every listed check has a recorded `user-run` pass. `not-applicable` is only for a change with no consumer, such as docs
   only, with the reason and the user's approval in the plan's Decisions (in the chat when there is no `plan.md`). Ask for
   it without running verify-change.
 - **Review exclusions:** mark each work item skipped as `required` or `not-applicable`, with the
@@ -33,7 +35,7 @@ as it was when it ran: after any code change, run it again.
 
 - `passed`: approved scope implemented; required checks complete with no unapproved failure;
   every browser and API scenario ran and passed, and every check listed for a change neither mode
-  supports, here or as recorded `user-run` or other-environment evidence; review approved; no unresolved Blocker or Question;
+  supports passed, each where its skill allows: here or as recorded `user-run` or other-environment evidence; review approved; no unresolved Blocker or Question;
   each result complete. Suggestions and Nits stay for the user.
 - `awaiting-user`: an approval or explicit decision is missing. An ambiguous, unrelated or missing
   answer is not a resolution; ask again.

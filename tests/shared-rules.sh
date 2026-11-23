@@ -72,7 +72,6 @@ for skill in implement-change verify-change review-change; do
   has "$SKILLS/$skill/completion-evidence.md" "implemented, awaiting verification"
 done
 
-# PR #25 review 4: general.md yields to a skill that gives a plan in the chat or writes a file.
 # #29: a step that runs code and cannot run here is never skipped silently. The three skills that run
 # code carry one Rules bullet with the same words.
 first=""
@@ -97,8 +96,15 @@ for skill in implement-change verify-change review-change; do
               "<redacted>" "a short result" "never the full output"; do
     has "$f" "$text"
   done
+  # #29 addendum 1: an empty scenario list passes only for a change whose every listed check has a
+  # recorded user-run pass; the passed line says the listed checks passed and where evidence may come from.
+  ! grep -qF "empty list, a blocked scenario" "$f" || fail "$f still lets no empty scenario list pass"
+  has "$f" "An empty list cannot pass either"
+  has "$f" "can pass once every listed check has a recorded \`user-run\` pass"
+  has "$f" "supports passed, each where its skill allows"
 done
 
+# PR #25 review 4: general.md yields to a skill that gives a plan in the chat or writes a file.
 has "$GENERAL" "unless a skill says to give it in the chat"
 has "$GENERAL" "unless the user asks for one or a skill creates it"
 
