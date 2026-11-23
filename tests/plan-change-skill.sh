@@ -93,6 +93,10 @@ has "$TEMPLATE" "- [ ] 1. Add the tests"
 
 # #28: a bug is reproduced before its cause is named.
 has "$SKILL" "A symptom is not a cause"
+# #29: the reproduction is never skipped silently, and the plan says where it ran.
+! grep -qF "where you can" "$SKILL" || fail "plan-change still lets a reproduction be skipped where it cannot run"
+has "$SKILL" "if it cannot run here"
+has "$TEMPLATE" "where the reproduction ran"
 
 # #28: a size next to the mode, proposed with its reason; quick is one plan and one approval.
 has "$SKILL" "## Sizes"

@@ -18,10 +18,16 @@ Find all: `find plugins -name code-rules.md -o -name completion-evidence.md`
 Checked by: `tests/library-layout.sh` (`cmp` loop and the copy-pair loop); their content by `tests/shared-rules.sh`.
 
 ## verify-change consumer modes
-Rule: verify-change verifies a change through its consumer: browser (web app, locally served static site) or HTTP API (curl); any other consumer (CLI, library, job and others) is `blocked`, not verified, with a manual checklist; `not-applicable` only for a change with no consumer. Adding a mode changes every place.
-Lives in: `plugins/core/skills/verify-change/SKILL.md` (description, steps "Classify each change by its consumer" to "Report"); `plugins/core/skills/verify-change/report-template.md` (Scope table "Consumer" column, "Not verified" section); the three `completion-evidence.md` copies ("Verification scenarios", `passed`); `README.md` core row.
+Rule: verify-change verifies a change through its consumer: browser (web app, locally served static site) or HTTP API (curl); any other consumer (CLI, library, job and others) is `blocked`, not verified, with a manual checklist, until the user runs the checklist and pastes the output (`user-run`); `not-applicable` only for a change with no consumer. An empty scenario list passes only when every such checklist has a `user-run` pass. Adding a mode changes every place.
+Lives in: `plugins/core/skills/verify-change/SKILL.md` (description, Rules completion-evidence bullet, steps "Classify each change by its consumer" to "Report"); `plugins/core/skills/verify-change/report-template.md` (Scope table "Consumer" column, Summary note, "Not verified" section); the three `completion-evidence.md` copies ("Verification scenarios", `passed`); `README.md` core row.
 Find all: `grep -rlE 'HTTP API|browser and API|not verified,|## Not verified' README.md plugins/core/skills`
 Checked by: `tests/verify-change-skill.sh` (SKILL, template, README); `tests/shared-rules.sh` (completion-evidence copies).
+
+## Steps that cannot run here
+Rule: before a step that runs code, the skill checks it can run here; if not it says what is missing and asks: run it in an environment the repo's `environments.md` context doc names (asked every time, never production), the user runs the given commands and pastes the output (`user-run`), or stop. Where it ran is recorded; what nobody ran is not verified. verify-change runs its own scenarios locally only: an API scenario may be `user-run`, a browser scenario never.
+Lives in: the "Before a step that runs code" Rules bullet, same words, in `plugins/core/skills/plan-change/SKILL.md`, `plugins/core/skills/implement-change/SKILL.md` and `plugins/core/skills/verify-change/SKILL.md`, and the steps that point at it (plan-change step 2; implement-change "Before starting" 4, Steps 6 and 7; verify-change steps 3, 4, 5 and 7); `plugins/core/skills/plan-change/plan-template.md` "## Problem"; the three `completion-evidence.md` copies ("Where it ran", "Verification scenarios", `passed`); `plugins/core/skills/verify-change/report-template.md` (`Ran:`, "Not verified" Result column); `plugins/core/skills/maintain-context/structure.md` (`environments.md`); `README.md` core row.
+Find all: `grep -rlE 'can run here|user-run|environments\.md' README.md plugins/core/skills`
+Checked by: `tests/shared-rules.sh` (the three-skill bullet loop and the completion-evidence loop); `tests/verify-change-skill.sh`, `tests/plan-change-skill.sh`, `tests/implement-change-skill.sh`, `tests/maintain-context-skill.sh` (#29 lines).
 
 ## Required AGENTS.md rules
 Rule: the four rules maintain-context adds to a repo's `AGENTS.md` use the same words everywhere.

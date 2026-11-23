@@ -84,6 +84,9 @@ has "$SKILL" "unit and integration tests only"
 has "$SKILL" "verify-change"
 # A failure in the final run is fixed here and needs no addendum.
 has "$SKILL" "it needs no addendum"
+# #29: a check that cannot run here is never skipped silently, and the report says where each ran.
+has "$SKILL" "A check or test nobody ran"
+has "$SKILL" "where it ran and who ran it"
 # No tiered gates: every check runs.
 ! grep -qiE 'strict|light' "$SKILL" || fail "no tiered quality gates"
 # New code rules apply to implementation too.

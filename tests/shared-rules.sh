@@ -57,8 +57,8 @@ for skill in implement-change verify-change review-change; do
   has "$SKILLS/$skill/completion-evidence.md" "in the chat when there is no \`plan.md\`"
 done
 
-# #16 N10: unsupported consumers are blocked; not-applicable only for a change with no consumer;
-# passed needs every browser and API scenario.
+# #16 N10: unsupported consumers are blocked until the user has run their checks (#29); not-applicable
+# only for a change with no consumer; passed needs every browser and API scenario.
 for skill in implement-change verify-change review-change; do
   f="$SKILLS/$skill/completion-evidence.md"
   ! grep -qF "not a web app" "$f" || fail "$f still makes a non-web repo not-applicable"
@@ -70,6 +70,38 @@ done
 # #16 protect: implementation alone is never done.
 for skill in implement-change verify-change review-change; do
   has "$SKILLS/$skill/completion-evidence.md" "implemented, awaiting verification"
+done
+
+# #29: a step that runs code and cannot run here is never skipped silently. The three skills that run
+# code carry one Rules bullet with the same words.
+first=""
+for skill in plan-change implement-change verify-change; do
+  f="$SKILLS/$skill/SKILL.md"
+  for text in "- Before a step that runs code (a reproduction, a test, a check, the app), check it can run here." \
+              "never skip it silently" "say what is missing" "pastes the output" "or stop" \
+              "\`ai-workspace/context/environments.md\`" "ask every time" "never production" \
+              "a short result" "never the full output" "<redacted>" "What nobody ran is not verified"; do
+    has "$f" "$text"
+  done
+  text=$(grep -F -- "- Before a step that runs code" "$f" | head -1)
+  if [ -z "$first" ]; then first="$text"; else [ "$text" = "$first" ] || fail "$f differs on the rule: Before a step that runs code"; fi
+done
+# #29: where it ran is recorded; user-run evidence counts only with the pasted output of the exact
+# commands; what nobody ran is not verified; no secret and no full output reaches a file.
+for skill in implement-change verify-change review-change; do
+  f="$SKILLS/$skill/completion-evidence.md"
+  for text in "**Where it ran:**" "exact commands" "\`user-run\`" "What nobody ran is not verified" \
+              "A statement with no output is not evidence" "A browser scenario is never \`user-run\`" \
+              "recorded \`user-run\` or other-environment evidence" "until the user has run them" \
+              "<redacted>" "a short result" "never the full output"; do
+    has "$f" "$text"
+  done
+  # #29 addendum 1: an empty scenario list passes only for a change whose every listed check has a
+  # recorded user-run pass; the passed line says the listed checks passed and where evidence may come from.
+  ! grep -qF "empty list, a blocked scenario" "$f" || fail "$f still lets no empty scenario list pass"
+  has "$f" "An empty list cannot pass either"
+  has "$f" "can pass once every listed check has a recorded \`user-run\` pass"
+  has "$f" "supports passed, each where its skill allows"
 done
 
 # PR #25 review 4: general.md yields to a skill that gives a plan in the chat or writes a file.
