@@ -35,7 +35,7 @@ both and ask which to keep.
 
 ## Size
 
-Keep it under 2,000 tokens, estimated as characters / 4 (`wc -c < AGENTS.md`, divided by 4).
+Keep it under 2,000 tokens, estimated as characters / 4.
 Delete statements the code now contradicts.
 
 When it is over the budget or holds history, list each block to move with its target, show the

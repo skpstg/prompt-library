@@ -58,8 +58,8 @@ metadata:
 4. **Write.** Create or edit files in the structure, as the fact needs: a new file or an existing one.
    Change the existing sentence instead of adding a new one.
 5. **AGENTS.md and harness files.** Follow [agents-md.md](agents-md.md): create `AGENTS.md` when it
-   is missing, add any missing shared rule, change it only when an every-session fact changed (a
-   command, a rule, a pointer) and never add history, keep it within the token budget (slim it as
+   is missing, add any missing shared rule, add to it or edit its facts only when an every-session
+   fact changed (a command, a rule, a pointer) and never add history, keep it within the token budget (slim it as
    agents-md.md "Size" says when it is over), make sure `CLAUDE.md` imports it with `@AGENTS.md` if
    the repo has one, and, once the user approves the list, write the path-blocking settings for Claude Code and OpenCode.
    Other harnesses: list the setting to apply by hand in your report.
