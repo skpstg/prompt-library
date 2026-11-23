@@ -45,7 +45,7 @@ metadata:
 | `full` | Anything else | Steps 1-8 |
 
 Quick drops sections and gates, never a Rule. In both sizes, reproduce a bug before naming its cause.
-Whenever a quick criterion fails, at the start or during the investigation (the root cause is not verified, a decision is open, or the change spreads
+Whenever a quick criterion fails or the root cause is not verified, at the start or during the investigation (a decision is open, or the change spreads
 to more than two files or a new dependency), tell the user which one, recommend `full` and ask; the user decides. For `full`, continue at step 4.
 
 ## Before starting
@@ -78,7 +78,7 @@ to more than two files or a new dependency), tell the user which one, recommend 
 4. **Write the stories and tests.** In `quick`, keep only the sections the template names for
    `quick`; the split and the section approval below become one approval at the end of this step.
    Show the user the behaviours the change touches, split into those the requirement changes and
-   those that must stay, and ask them to confirm the split. Then
+   those that must stay. In `full`, ask them to confirm the split. Then
    find the change folder, as the Rules say. If there is none, create it, asking for the ticket ID.
    Start its `plan.md` from the
    [plan template](plan-template.md), asking before overwriting an existing one. Fill in Problem,
@@ -90,7 +90,7 @@ to more than two files or a new dependency), tell the user which one, recommend 
    - existing tests that assert behaviour the requirement changes, and their new expectation
 
    Describe tests by behaviour, not by implementation, so they hold whichever approach is chosen.
-   Ask the user to approve this section and record the date in it.
+   In `full`, ask the user to approve this section and record the date in it.
 
    In `quick`, also fill Decisions, a short Context, Steps (ordered as step 6 says, for the approach
    you recommend) and Stop and re-plan if. Tell the user the plan's path; show the split, the stories

@@ -141,4 +141,6 @@ has "$RULES" "a reviewer only reports it"
 ! grep -qF "If a rule fails, fix the line" "$RULES" || fail "code-rules.md tells a reviewer to fix lines"
 # #28: the plan written when there is none is a quick plan.
 has "$SKILL" "\`Size: quick\`"
+# Review S734: that quick plan has the short Context plan-change's template keeps for quick.
+has "$SKILL" "\`## Context\` (the code involved and every other place the same rule lives)"
 echo PASS
