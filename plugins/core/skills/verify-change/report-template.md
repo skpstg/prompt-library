@@ -24,7 +24,7 @@ Verified: <uncommitted changes | commit <id> | branch <name>>, base <commit>
 (scenario "not verified") | none (scenario "not-applicable", with the user's approval). Evidence: the
 caller chain, page or route. A plan scenario no consumer can observe is listed here as "not visible
 to a consumer".>
-Classification confirmed by the user: yes
+Classification confirmed by the user: yes, <when or in which message>
 
 ### 1. <Scenario name>
 Mode: browser | API
@@ -75,7 +75,7 @@ Result: pass | fail | blocked
 Actual: <what was on screen, or the response, at the Then, or where it stopped and why>
 Request: <API only: each exact request, method, URL, headers and body, secrets as `<redacted>`; else n/a>
 Response: <API only: each observed status code, headers and body; else n/a>
-Steps to reproduce: <numbered user actions, for a failure; otherwise n/a>
+Steps to reproduce: <for a failure: numbered user actions, or the requests, for an API scenario; otherwise n/a>
 Reproduced on retry: yes | no | n/a
 Evidence: <console errors and failed network requests, or None>
 
