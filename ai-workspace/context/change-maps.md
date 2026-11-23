@@ -57,4 +57,4 @@ Checked by: no test.
 Rule: plan-change proposes `quick` or `full`; a quick plan keeps a fixed set of sections, and implement-change's no-plan path writes a quick plan.
 Lives in: `plugins/core/skills/plan-change/SKILL.md` "## Sizes", steps 1 and 4 and the tests-first Rules bullet; `plugins/core/skills/plan-change/plan-template.md` ("A `quick` plan keeps only", `Size:` line); `plugins/core/skills/implement-change/SKILL.md` step 1 (`Size: quick` and its headings); `README.md` "Packs" core row.
 Find all: `grep -rnE 'quick' README.md plugins/core/skills/plan-change plugins/core/skills/implement-change`
-Checked by: `tests/plan-change-skill.sh` (#28 block), `tests/implement-change-skill.sh` (`Size: quick`), `tests/library-layout.sh` (README). The two section lists are not compared by any test.
+Checked by: `tests/plan-change-skill.sh` (#28 block), `tests/implement-change-skill.sh` (`Size: quick`), `tests/library-layout.sh` (README). The two quick section lists (template note, implement-change step 1) match; no test compares them.

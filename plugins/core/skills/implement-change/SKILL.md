@@ -41,7 +41,8 @@ metadata:
      Write the Steps as `- [ ] <file: symbol, and the tests it needs>` items, one per change. Create the folder if there is none, asking for the ticket ID, and write
      their answers to `plan.md`. Start it with a `# <title>` line, `Status: draft` and
      `Mode: <feature | bugfix | refactor | config | docs>` and `Size: quick`, then `## Problem`, `## Done when` and
-     `## Out of scope`, then the headings the Steps read: `## User stories and tests`
+     `## Out of scope`, a short `## Context` (the code involved and every other place the same rule lives),
+     then the headings the Steps read: `## User stories and tests`
      (each scenario as Given/When/Then, with its test and "Fails today because"),
      `### Existing behaviour to protect`, `### Existing tests to update`, `## Steps`,
      `## Decisions` and `## Stop and re-plan if`. Set its status to `approved on <YYYY-MM-DD>`
