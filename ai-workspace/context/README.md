@@ -12,6 +12,7 @@ shipped as plugin packs. This repo's own `AGENTS.md` is its core directives, not
 | Instructions | `instructions/base/general.md` | Text users copy into their repo's `AGENTS.md` |
 | Skill template | `templates/skill/SKILL.md` | Starting file for a new skill |
 | Marketplace | `.claude-plugin/marketplace.json` | Lists the packs; `plugins/<pack>/.claude-plugin/plugin.json` holds each pack's name and version |
+| Installer | `install.sh` | Copies the core skills of this checkout into another git repo, where they are committed; bash and git only |
 | Tests | `tests/` | Bash scripts that check the prompt text and pack layout; each prints `PASS` |
 | CI | `.github/` | `.github/workflows/checks.yml` runs `.github/scripts/check.sh` |
 | Change folders | `ai-workspace/changes/` | One folder per change of this repo, with its `plan.md` |
@@ -27,6 +28,10 @@ shipped as plugin packs. This repo's own `AGENTS.md` is its core directives, not
   deleting that change folder fails the suite.
 - `tests/lifecycle-flow.sh` rejects round-counting words in every skill ("2 rounds", "feedback round",
   "The loop"): write "one approval", not "one approval round".
+- `tests/library-layout.sh` rejects the folder names "workflows/" and "hooks/" in `CONTRIBUTING.md`, and "agents/" in
+  `README.md` and `CONTRIBUTING.md` unless it is ".agents/": write "pipeline", not the folder name.
+- `install.sh` refuses to run from a checkout with uncommitted changes under `plugins/core` (its stamp names the
+  commit): to try it on uncommitted work, commit a copy in a scratch clone, as `tests/install-skills.sh` does.
 - A rule often lives in several files. Check [change-maps.md](change-maps.md) before editing one.
 
 ## Run and test

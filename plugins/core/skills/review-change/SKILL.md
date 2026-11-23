@@ -3,7 +3,9 @@ name: review-change
 description: Review a change's code before it is committed or merged. Scopes the uncommitted changes, or the commit or branch you name, and the plan from plan-change if there is one. A reviewer checks the code does what the plan says and passes every shared code rule, verifies each finding, and reports tagged findings ([Blocker], [Suggestion], [Question], [Nit]), a pass/fail row per rule and a verdict in the chat, in the chat only. Only objective failures block, so a review ends. Never fixes anything. Use when asked to review or code-review a change, branch or diff.
 metadata:
   owner: skpstg
-  status: draft
+  version: 1.0.0
+  status: tested
+  last_verified: "2026-11-23"
 ---
 
 ## When to use

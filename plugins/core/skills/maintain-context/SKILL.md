@@ -3,7 +3,9 @@ name: maintain-context
 description: Make a repo's context correct. Creates or updates ai-workspace/context/ (overview and codemap, module notes, key flows, reuse catalogue, change maps, glossary, decisions, environments) from facts verified in the code, and creates or updates AGENTS.md (short, with the shared rules) so every agent session starts with it. After a change it starts from the change folder's plan and reports, fixes statements that drifted, and closes out the change folder. Also sets up CLAUDE.md and path-blocking settings. Run it before any commit. Use when asked to document or onboard a codebase, refresh its context, or after any change.
 metadata:
   owner: skpstg
-  status: draft
+  version: 1.0.0
+  status: tested
+  last_verified: "2026-11-23"
 ---
 
 ## When to use

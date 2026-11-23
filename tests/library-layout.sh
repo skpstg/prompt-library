@@ -11,7 +11,8 @@ fail() { echo "FAIL: $1"; exit 1; }
 
 ! ls -d "$ROOT"/plugins/*/agents >/dev/null 2>&1 || fail "a pack still has an agents/ folder"
 [ ! -e "$ROOT/templates/agent.md" ] || fail "templates/agent.md must be removed"
-! grep -qF "agents/" "$ROOT/README.md" "$ROOT/CONTRIBUTING.md" \
+# `.agents/skills` is where install.sh puts the skills in a target repo (#8), not a pack's agents/ folder.
+! grep -qE '(^|[^.])agents/' "$ROOT/README.md" "$ROOT/CONTRIBUTING.md" \
   || fail "README.md or CONTRIBUTING.md still documents agents/"
 ! grep -qiF "skills and subagents" "$ROOT/README.md" "$ROOT/.claude-plugin/marketplace.json" \
   || fail "descriptions still say the library ships subagents"
@@ -121,9 +122,9 @@ grep -qF "tests/general-md.sh" "$ROOT/CONTRIBUTING.md" || fail "CONTRIBUTING.md 
 ! grep -qiF "required by Copilot" "$ROOT/templates/skill/SKILL.md" || fail "the skill template still says Copilot requires fields"
 ! grep -rqF "askQuestions" "$SKILLS" || fail "a skill still names the Copilot question tool"
 
-# The core plugin dropped skills, so its version moved past 0.1.0.
-has_version() { grep -qF '"version": "0.2.0"' "$ROOT/plugins/core/.claude-plugin/plugin.json"; }
-has_version || fail "core plugin version must be 0.2.0"
+# The number is pinned so a bump is deliberate: a release changes this line in the same commit (CONTRIBUTING.md "Releases").
+has_version() { grep -qF '"version": "1.0.0"' "$ROOT/plugins/core/.claude-plugin/plugin.json"; }
+has_version || fail "core plugin version must be 1.0.0"
 
 
 # The four shared Rules bullets are an identical copy in every skill, and CONTRIBUTING says so.

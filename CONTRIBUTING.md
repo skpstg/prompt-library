@@ -14,6 +14,9 @@ Packs are grouped by audience. `core` is for everyone. To add a pack (e.g. `fron
 `plugins/<pack>/.claude-plugin/plugin.json` and add an entry to `.claude-plugin/marketplace.json`.
 The entry `name` and the `plugin.json` `name` must match.
 
+`install.sh` at the repo root copies the `core` skills into another repo, where they are committed; its cases are in
+`tests/install-skills.sh`.
+
 Write slash commands as skills with `disable-model-invocation: true`, not as `.claude/commands/` or
 `.prompt.md` files: the library ships skills only.
 
@@ -32,6 +35,47 @@ harness only. `tests/library-layout.sh` checks all of this.
 - Reviewed by someone in the role it targets.
 - No contradictory rules. Read the prompt as the model would: if two rules can both apply, which wins?
 - `last_verified` is updated whenever someone re-checks the prompt against current tools.
+
+## Releases
+
+A release is the tag `v<version>` on the evaluated commit on `main`: the merge commit of the pull request that
+prepared it. There is one version for the repository while only `core` is released; `ai-dlc` is not part of a release.
+
+**When the version changes.** The `core` version changes once per release, in the pull request that prepares it,
+not in every pull request. A copy installed earlier, with `install.sh` or as a Claude Code plugin,
+receives nothing until the version changes.
+
+**What the numbers mean.** Skills and the files they write are committed in other repos, so:
+
+- **MAJOR**: a repo already using the skills must change something: the `ai-workspace/` layout or a file format that
+  existing change folders or context docs must follow, a skill removed or renamed, a rule reversed.
+- **MINOR**: a skill behaves differently or gains something, and everything already committed stays valid.
+- **PATCH**: wording or a bug fix, with no change in what a skill does.
+
+`1.0.0` is the first release the team relies on.
+
+**Where the version lives.** `plugins/core/.claude-plugin/plugin.json` (`version`), `metadata.version` in each core
+`SKILL.md`, and the pin in `tests/library-layout.sh`. `tests/release-metadata.sh` fails when they differ or when the
+marketplace and a pack disagree. `install.sh` writes the version and the source commit to `prompt-library.version` in
+the target repo's skills folder.
+
+**Status.** A release marks a skill `status: tested`
+only with use on a real repository, named in the pull request (see "Quality bar"), and sets `last_verified` to the
+date of that pull request.
+
+**Steps.**
+
+1. `DISABLE_AUTOUPDATER=1 bash .github/scripts/check.sh` passes.
+2. Run the install and update check: `install.sh` into a scratch git repo, fresh and over the previous release, and
+   the Claude Code plugin install and update in a separate configuration (`CLAUDE_CONFIG_DIR`), never your own.
+3. Bump the version in the places above, in the release pull request.
+4. Merge the pull request.
+5. The maintainer gives an explicit go.
+6. `git tag -a v<version> -m "core <version>" <merge commit>` and `git push origin v<version>`.
+7. `gh release create v<version> --verify-tag --title "v<version>" --notes-file <notes>`, with
+   release notes the maintainer approved.
+
+Tagging and releasing need the maintainer's explicit go; merging the pull request does not give it.
 
 ## Before opening a PR
 
