@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs install.sh for real against scratch git repos under a temp folder (#8): fresh install, update,
 # refusals, an existing .claude/skills folder, --move, --dir and the pipeline notes. Bash and git only.
-# The user mode (I23-I28) installs into a scratch CLAUDE_CONFIG_DIR, never your own, and needs jq.
+# The user mode (I23-I32) installs into a scratch CLAUDE_CONFIG_DIR, never your own, and needs jq.
 # Run one case by naming it: bash tests/install-skills.sh I3
 set -euo pipefail
 
@@ -15,7 +15,7 @@ fail() { echo "FAIL: $1"; exit 1; }
 
 [ -f "$ROOT/install.sh" ] || fail "install.sh does not exist"
 
-TMP=$(mktemp -d)
+TMP=$(cd "$(mktemp -d)" && pwd -P)  # a real path: macOS links /var to /private/var
 trap 'rm -rf "$TMP"' EXIT
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.invalid
@@ -549,6 +549,44 @@ I28() { # --user takes no target or repo option, and refuses a settings.json it 
   [ "$(cat "$TMP/cfg28/settings.json")" = '{not json' ] || fail "--user changed an unreadable settings.json"
 }
 
+I29() { # --help prints the usage and exits 0
+  must_install current --help
+  out_has "Usage: bash install.sh"
+  out_has "--user"
+}
+
+I30() { # --user copies a user-level skill that differs from the source aside before replacing it, and says where
+  use_config cfg30
+  must_install current --user
+  out_lacks "skills-backup"
+  echo "my edit" >> "$TMP/cfg30/skills/plan-change/SKILL.md"
+  must_install current --user
+  same_as_source current "$TMP/cfg30/skills"
+  local backup
+  backup="$(find "$TMP/cfg30/skills-backup" -mindepth 2 -maxdepth 2 -type d -name plan-change 2>/dev/null || true)"
+  [ -n "$backup" ] || fail "--user replaced an edited skill without copying it to skills-backup/"
+  tail -n 1 "$backup/SKILL.md" | grep -qx "my edit" || fail "the backup does not hold the edit"
+  [ "$(find "$TMP/cfg30/skills-backup" -mindepth 2 -maxdepth 2 -type d | wc -l | tr -d ' ')" = 1 ] \
+    || fail "--user backed up a skill that matched the source"
+  out_has "$backup"
+}
+
+I31() { # --user writes valid JSON in a new settings.json when the config path holds a quote or a backslash
+  use_config 'cfg31 "a\b'
+  must_install current --user
+  settings_allows "$(read_rule)"
+}
+
+I32() { # --user allows both the linked and the real path when the skills folder is a symlink (Claude Code checks the linked one)
+  use_config cfg32
+  mkdir -p "$TMP/cfg32" "$TMP/dotfiles32/skills"
+  ln -s "$TMP/dotfiles32/skills" "$TMP/cfg32/skills"
+  must_install current --user
+  same_as_source current "$TMP/dotfiles32/skills"
+  settings_allows "$(read_rule)"
+  settings_allows "Read(/$TMP/cfg32/skills/**)"
+}
+
 new_source current
 new_source old "$OLD_VERSION"
 echo "removed upstream" > "$TMP/old/plugins/core/skills/plan-change/removed-upstream.md"
@@ -556,7 +594,7 @@ echo "old text" >> "$TMP/old/plugins/core/skills/plan-change/SKILL.md"
 commit_all "$TMP/old" "older content"
 new_source newer "$NEWER_VERSION"
 
-CASES="${*:-I1 I2 I3 I4 I5 I6 I7 I8 I9 I10 I11 I12 I13 I14 I15 I16 I17 I18 I19 I20 I21 I22 I23 I24 I25 I26 I27 I28}"
+CASES="${*:-I1 I2 I3 I4 I5 I6 I7 I8 I9 I10 I11 I12 I13 I14 I15 I16 I17 I18 I19 I20 I21 I22 I23 I24 I25 I26 I27 I28 I29 I30 I31 I32}"
 for case in $CASES; do
   "$case"
 done

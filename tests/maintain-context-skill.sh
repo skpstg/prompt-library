@@ -103,6 +103,9 @@ flat_has "$AGENTS_GUIDE" "If the block's version is newer, leave it and tell the
 flat_has "$AGENTS_GUIDE" "If the versions match but the text differs, show the user the diff and ask"
 flat_has "$AGENTS_GUIDE" "without the markers"
 flat_has "$AGENTS_GUIDE" "replace it with the block only after the user approves"
+# A repo maintained by 1.0.0 holds required rules outside the markers that the block now repeats.
+flat_has "$AGENTS_GUIDE" "outside the markers repeats a rule in the block word for word"
+flat_has "$AGENTS_GUIDE" "remove them only after the user approves"
 has "$AGENTS_GUIDE" "CLAUDE.local.md"
 flat_has "$AGENTS_GUIDE" "stops Claude Code reading \`AGENTS.md\`"
 step_has 5 "shared rules block"

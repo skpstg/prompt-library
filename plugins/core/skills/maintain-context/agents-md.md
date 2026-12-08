@@ -43,6 +43,9 @@ rule inside them. When `AGENTS.md` already has a block, compare its version with
 If `AGENTS.md` holds general.md's rules without the markers (a hand copy), show the user and replace it with the
 block only after the user approves.
 
+If a rule outside the markers repeats a rule in the block word for word (an earlier version of this skill added
+some), list them to the user and remove them only after the user approves.
+
 If a rule outside the markers says "never decide without asking" or contradicts the block's "Never assume" rule,
 show the user both and ask which to keep.
 

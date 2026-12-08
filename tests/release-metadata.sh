@@ -114,6 +114,8 @@ has "$README" "not released until it is tagged"
 use_it() { awk '/^## Use it$/ {on=1; next} /^## / {on=0} on' "$README"; }
 use_it | grep -qF "bash install.sh --user" || fail "README.md \"## Use it\" does not name: bash install.sh --user"
 use_it | grep -qF "shared rules block" || fail "README.md \"## Use it\" does not name the shared rules block"
+use_it | tr '\n' ' ' | grep -qF "about 1,450 of the 2,000-token budget" \
+  || fail "README.md \"## Use it\" does not say the block's share of the AGENTS.md token budget"
 ! grep -qF "copy into your repo's \`AGENTS.md\`" "$README" || fail "README.md still says to copy general.md by hand"
 policy_has "bash install.sh --user"
 policy_has "a throwaway \`CLAUDE_CONFIG_DIR\`"

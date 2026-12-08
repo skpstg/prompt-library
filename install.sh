@@ -3,7 +3,8 @@
 # Needs bash and git only. It never commits, never stages and never touches anything but the skills folder,
 # its version stamp, the .claude/skills link and (with --add-ignores) existing ignore files.
 # With --user it installs them in the user's Claude Code skills folder instead, and adds the settings rule that lets
-# a skill read its own files there (jq merges it into an existing settings.json; without jq it prints the rule).
+# a skill read its own files there (jq merges it into an existing settings.json; without jq it prints the rule). A
+# user-level skill that differs from the source is copied to skills-backup/ beside the skills folder before it is replaced.
 # Policy and layout: CONTRIBUTING.md "Releases" and README.md "Use it".
 set -euo pipefail
 
@@ -57,6 +58,7 @@ parse_args() {
       --add-ignores) ADD_IGNORES=true ;;
       --allow-downgrade) ALLOW_DOWNGRADE=true ;;
       --user) USER_MODE=true ;;
+      -h|--help) usage; exit 0 ;;
       -*) refuse_usage "unknown option $1" ;;
       *) [ -z "$TARGET" ] || refuse_usage "more than one target given"; TARGET="$1" ;;
     esac
@@ -371,6 +373,20 @@ check_user_no_downgrade() {
   done
 }
 
+# An installed skill holds no record of what was installed, so an edit cannot be told from an older version: a folder
+# that differs from the source is copied aside, outside the skills folder so it is never loaded, before it is replaced.
+backup_changed_skills() {
+  local config="$1" backup name
+  backup="$config/skills-backup/$(date -u +%Y%m%dT%H%M%SZ)"
+  for name in $(skill_names); do
+    [ -d "$config/skills/$name" ] || continue
+    ! diff -r "$SOURCE/$PACK_DIR/skills/$name" "$config/skills/$name" > /dev/null || continue
+    mkdir -p "$backup"
+    cp -R "$config/skills/$name" "$backup/$name"
+    echo "Copied $config/skills/$name to $backup/$name before replacing it, as it differs from this version."
+  done
+}
+
 # A settings.json the merge cannot read is refused before anything is copied. Without jq it is not read at all.
 check_settings() {
   local settings="$1"
@@ -387,12 +403,18 @@ settings_allow() {
   fi
 }
 
+# A JSON string of a value, its backslashes and double quotes escaped.
+json_string() {
+  local value="${1//\\/\\\\}"
+  printf '"%s"' "${value//\"/\\\"}"
+}
+
 # A skill reads its own files outside the session folder; Claude Code asks, or denies in a headless run, unless a
 # user-settings rule allows the folder. "//" starts an absolute path in a rule.
 add_read_rule() {
   local settings="$1" rule="$2" merged
   if [ ! -e "$settings" ]; then
-    printf '{\n  "permissions": {\n    "allow": [\n      "%s"\n    ]\n  }\n}\n' "$rule" > "$settings"
+    printf '{\n  "permissions": {\n    "allow": [\n      %s\n    ]\n  }\n}\n' "$(json_string "$rule")" > "$settings"
     echo "Created $settings allowing $rule, so the skills can read their own files."
     return
   fi
@@ -407,16 +429,21 @@ add_read_rule() {
 }
 
 main_user() {
-  local config skills
+  local config skills linked real
   config="$(config_folder)"
   skills="$config/skills"
   check_source
   check_settings "$config/$USER_SETTINGS"
   check_user_no_downgrade "$skills"
+  backup_changed_skills "$config"
   TARGET="$config"
   replace_skills skills
   echo "$PACK $(source_version) (commit $(source_commit)) installed in $skills: $(skill_names | tr '\n' ' ')"
-  add_read_rule "$config/$USER_SETTINGS" "Read(/$(cd "$skills" && pwd -P)/**)"
+  # Claude Code checks the path it reads, the linked one when the folder is reached through a symlink, so both.
+  linked="$(cd "$skills" && pwd -L)"
+  real="$(cd "$skills" && pwd -P)"
+  add_read_rule "$config/$USER_SETTINGS" "Read(/$real/**)"
+  [ "$linked" = "$real" ] || add_read_rule "$config/$USER_SETTINGS" "Read(/$linked/**)"
 }
 
 main() {
