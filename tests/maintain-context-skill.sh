@@ -96,7 +96,7 @@ has "$AGENTS_GUIDE" "(general.md)"
 for link in $(grep -o '](\.\{0,2\}[^)#:<]*\.md)' "$AGENTS_GUIDE" | sed 's/^](//; s/)$//'); do
   [ -f "$DIR/$link" ] || fail "$AGENTS_GUIDE links to missing $link"
 done
-flat_has "$AGENTS_GUIDE" "Change nothing outside the markers"
+flat_has "$AGENTS_GUIDE" "Writing or refreshing the block changes nothing outside the markers"
 flat_has "$AGENTS_GUIDE" "never move a repo rule inside them"
 flat_has "$AGENTS_GUIDE" "If the skill's version is newer, replace the block"
 flat_has "$AGENTS_GUIDE" "If the block's version is newer, leave it and tell the user to update their skills"

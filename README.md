@@ -12,8 +12,9 @@ Prompts for Claude Code: always-on instructions and skills.
 ## Use it
 
 **Instructions** — the maintain-context skill writes `instructions/base/general.md` into your repo's `AGENTS.md` as
-the shared rules block, between versioned markers, and refreshes it only when your skills are newer. Text outside the
-markers is yours and changed only with your approval. If the repo also has a `CLAUDE.md`, put `@AGENTS.md` on its
+the shared rules block, between versioned markers, and refreshes it only when your skills are newer. Writing the block changes nothing outside the markers;
+there the skill adds only what its guide lists, such as the pointer to `ai-workspace/context/`, and moves or removes
+your text only with your approval. If the repo also has a `CLAUDE.md`, put `@AGENTS.md` on its
 first line so Claude Code reads both. The block takes about 1,450 of the 2,000-token budget maintain-context keeps
 for `AGENTS.md`, so in a long `AGENTS.md` it proposes moving repo detail into `ai-workspace/context/`.
 
@@ -29,7 +30,8 @@ It copies the five `core` skills into `${CLAUDE_CONFIG_DIR:-~/.claude}/skills/` 
 It creates `settings.json` when missing; it merges into an existing one with `jq`, keeping every entry (`jq` rewrites
 the file's formatting); without `jq` it prints the rule to add by hand. It refuses to replace a newer skill unless
 `--allow-downgrade` is given. Before it replaces a skill that differs from the version it installs (your edits, or
-an older version), it copies it to `skills-backup/<time>/` beside the skills folder and says so. A skill installed
+an older version), it copies it to `skills-backup/<time>/` beside the skills folder and says so; `skills-backup/` can be deleted once
+you have checked it. A skill installed
 for your user wins over a committed copy with the same name. Other agents: copy the five folders into your agent's
 user skills folder; the read rule is for Claude Code only. Cloud sessions do not read your user skills folder: commit
 the skills into the repo instead.

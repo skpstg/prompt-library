@@ -116,6 +116,10 @@ use_it | grep -qF "bash install.sh --user" || fail "README.md \"## Use it\" does
 use_it | grep -qF "shared rules block" || fail "README.md \"## Use it\" does not name the shared rules block"
 use_it | tr '\n' ' ' | grep -qF "about 1,450 of the 2,000-token budget" \
   || fail "README.md \"## Use it\" does not say the block's share of the AGENTS.md token budget"
+use_it | tr '\n' ' ' | grep -qF "Writing the block changes nothing outside the markers" \
+  || fail "README.md \"## Use it\" does not say writing the block changes nothing outside the markers"
+use_it | tr '\n' ' ' | grep -qF "\`skills-backup/\` can be deleted once you have checked it" \
+  || fail "README.md \"## Use it\" does not say skills-backup/ can be deleted"
 ! grep -qF "copy into your repo's \`AGENTS.md\`" "$README" || fail "README.md still says to copy general.md by hand"
 policy_has "bash install.sh --user"
 policy_has "a throwaway \`CLAUDE_CONFIG_DIR\`"

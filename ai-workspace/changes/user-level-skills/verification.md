@@ -24,6 +24,17 @@ Addendum 1 runs (same setup, round 2):
 Every `permission_denials` entry was a `Bash` command outside the run's `--allowedTools` list, except one `Read` of
 the repo-root `README.md` in R3, which is the expected denial without a grant.
 
-Full suite: `DISABLE_AUTOUPDATER=1 bash .github/scripts/check.sh` passes (I1-I32 in `tests/install-skills.sh`).
+Addendum 2 (round 3) changed only `install.sh` and text; its cases run the installer for real in throwaway config
+folders (`tests/install-skills.sh`):
+
+| Case | Scenario | Result |
+|---|---|---|
+| I33-I35 | Config path holding a tab, a newline, an escape character | pass: exit 1 naming the control character, nothing written |
+| I36 | Skills folder linking to a path holding a tab | pass: refused before copying |
+| I37 | Two edited reruns in the same second | pass: two backups side by side, the second named in the output |
+| I38 | No `jq`, symlinked skills folder | pass: the new `settings.json` allows both paths |
+| I39 | No `jq`, config path holding `"`, run twice | pass: the second run says it already allows the rule |
+
+Full suite: `DISABLE_AUTOUPDATER=1 bash .github/scripts/check.sh` passes (I1-I39 in `tests/install-skills.sh`).
 
 Not covered: interactive sessions, Windows, other agents' user skill folders (plan "Out of scope").

@@ -33,8 +33,8 @@ The shared rules are [general.md](general.md), a copy of this library's always-o
 <!-- prompt-library core: end -->
 ```
 
-The marker carries a version to compare, not history. Change nothing outside the markers, and never move a repo
-rule inside them. When `AGENTS.md` already has a block, compare its version with the skill's:
+The marker carries a version to compare, not history. Writing or refreshing the block changes nothing outside the
+markers; never move a repo rule inside them. When `AGENTS.md` already has a block, compare its version with the skill's:
 
 - If the skill's version is newer, replace the block with the text of general.md.
 - If the block's version is newer, leave it and tell the user to update their skills.

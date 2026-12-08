@@ -376,14 +376,39 @@ check_user_no_downgrade() {
 # An installed skill holds no record of what was installed, so an edit cannot be told from an older version: a folder
 # that differs from the source is copied aside, outside the skills folder so it is never loaded, before it is replaced.
 backup_changed_skills() {
-  local config="$1" backup name
-  backup="$config/skills-backup/$(date -u +%Y%m%dT%H%M%SZ)"
+  local config="$1" backup="" name
   for name in $(skill_names); do
     [ -d "$config/skills/$name" ] || continue
     ! diff -r "$SOURCE/$PACK_DIR/skills/$name" "$config/skills/$name" > /dev/null || continue
-    mkdir -p "$backup"
+    [ -n "$backup" ] || backup="$(new_backup_folder "$config")"
     cp -R "$config/skills/$name" "$backup/$name"
     echo "Copied $config/skills/$name to $backup/$name before replacing it, as it differs from this version."
+  done
+}
+
+# A new folder per run, named by its UTC time: a second run in the same second gets a numbered one beside it.
+new_backup_folder() {
+  local base folder n=1
+  base="$1/skills-backup/$(date -u +%Y%m%dT%H%M%SZ)"
+  folder="$base"
+  while [ -e "$folder" ]; do n=$((n + 1)); folder="$base-$n"; done
+  mkdir -p "$folder"
+  echo "$folder"
+}
+
+# The real path a folder has, or will have once created: its nearest existing parent resolved, then the rest.
+real_path() {
+  local path="$1" rest=""
+  until [ -d "$path" ]; do rest="/$(basename "$path")$rest"; path="$(dirname "$path")"; done
+  echo "$(cd "$path" && pwd -P)$rest"
+}
+
+# The read rules go into settings.json, so a path holding a control character is refused before anything is copied.
+check_no_control_character() {
+  local path
+  for path in "$@"; do
+    [[ "$path" != *[[:cntrl:]]* ]] \
+      || refuse "'$path' holds a control character, such as a tab or a line break: use a config folder whose path has none"
   done
 }
 
@@ -399,11 +424,11 @@ settings_allow() {
   if command -v jq > /dev/null; then
     jq -e --arg rule "$2" '(.permissions.allow // []) | index($rule) != null' "$1" > /dev/null
   else
-    grep -qF "\"$2\"" "$1"
+    grep -qF "$(json_string "$2")" "$1"
   fi
 }
 
-# A JSON string of a value, its backslashes and double quotes escaped.
+# A JSON string of a value, its backslashes and double quotes escaped (control characters are refused earlier).
 json_string() {
   local value="${1//\\/\\\\}"
   printf '"%s"' "${value//\"/\\\"}"
@@ -411,13 +436,20 @@ json_string() {
 
 # A skill reads its own files outside the session folder; Claude Code asks, or denies in a headless run, unless a
 # user-settings rule allows the folder. "//" starts an absolute path in a rule.
-add_read_rule() {
-  local settings="$1" rule="$2" merged
-  if [ ! -e "$settings" ]; then
-    printf '{\n  "permissions": {\n    "allow": [\n      %s\n    ]\n  }\n}\n' "$(json_string "$rule")" > "$settings"
-    echo "Created $settings allowing $rule, so the skills can read their own files."
+add_read_rules() {
+  local settings="$1" rule allow="" separator=$',\n      '
+  shift
+  if [ -e "$settings" ]; then
+    for rule in "$@"; do add_read_rule "$settings" "$rule"; done
     return
   fi
+  for rule in "$@"; do allow="${allow:+$allow$separator}$(json_string "$rule")"; done
+  printf '{\n  "permissions": {\n    "allow": [\n      %s\n    ]\n  }\n}\n' "$allow" > "$settings"
+  echo "Created $settings allowing $*, so the skills can read their own files."
+}
+
+add_read_rule() {
+  local settings="$1" rule="$2" merged
   if settings_allow "$settings" "$rule"; then echo "$settings already allows $rule."; return; fi
   if ! command -v jq > /dev/null; then
     echo "jq was not found, so $settings was not changed. Add \"$rule\" to permissions.allow there, so the skills can read their own files."
@@ -433,6 +465,7 @@ main_user() {
   config="$(config_folder)"
   skills="$config/skills"
   check_source
+  check_no_control_character "$config" "$(real_path "$skills")"
   check_settings "$config/$USER_SETTINGS"
   check_user_no_downgrade "$skills"
   backup_changed_skills "$config"
@@ -442,8 +475,11 @@ main_user() {
   # Claude Code checks the path it reads, the linked one when the folder is reached through a symlink, so both.
   linked="$(cd "$skills" && pwd -L)"
   real="$(cd "$skills" && pwd -P)"
-  add_read_rule "$config/$USER_SETTINGS" "Read(/$real/**)"
-  [ "$linked" = "$real" ] || add_read_rule "$config/$USER_SETTINGS" "Read(/$linked/**)"
+  if [ "$linked" = "$real" ]; then
+    add_read_rules "$config/$USER_SETTINGS" "Read(/$real/**)"
+  else
+    add_read_rules "$config/$USER_SETTINGS" "Read(/$real/**)" "Read(/$linked/**)"
+  fi
 }
 
 main() {
