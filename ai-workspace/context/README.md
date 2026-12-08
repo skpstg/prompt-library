@@ -12,7 +12,7 @@ shipped as plugin packs. This repo's own `AGENTS.md` is its core directives, not
 | Instructions | `instructions/base/general.md` | Text users copy into their repo's `AGENTS.md` |
 | Skill template | `templates/skill/SKILL.md` | Starting file for a new skill |
 | Marketplace | `.claude-plugin/marketplace.json` | Lists the packs; `plugins/<pack>/.claude-plugin/plugin.json` holds each pack's name and version |
-| Installer | `install.sh` | Copies the core skills of this checkout into another git repo, where they are committed; bash and git only |
+| Installer | `install.sh` | Copies the core skills of this checkout into another git repo, where they are committed, or with `--user` into the user's Claude Code skills folder and adds the read rule to its `settings.json`; bash and git (`jq` for the settings merge) |
 | Tests | `tests/` | Bash scripts that check the prompt text and pack layout; each prints `PASS` |
 | CI | `.github/` | `.github/workflows/checks.yml` runs `.github/scripts/check.sh`; a change under the installed copy alone starts no run (`paths-ignore`) |
 | Installed copy | `.agents/skills/` | The released core skills, installed with `install.sh` for work on this repo; `prompt-library.version` there names the version; `.claude/skills` links to it. Never edit it by hand: change `plugins/core/skills/`. The tests read the source, not this copy |

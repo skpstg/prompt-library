@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs install.sh for real against scratch git repos under a temp folder (#8): fresh install, update,
 # refusals, an existing .claude/skills folder, --move, --dir and the pipeline notes. Bash and git only.
+# The user mode (I23-I28) installs into a scratch CLAUDE_CONFIG_DIR, never your own, and needs jq.
 # Run one case by naming it: bash tests/install-skills.sh I3
 set -euo pipefail
 
@@ -452,6 +453,102 @@ I22() { # the refusal for a link on the way fits a run with --dir; ignore-file l
   out_lacks "Add to .prettierignore"
 }
 
+# User mode: a scratch Claude Code configuration folder per case, at $TMP/<name>.
+use_config() { export CLAUDE_CONFIG_DIR="$TMP/$1"; }
+read_rule() { echo "Read(/$(cd "$CLAUDE_CONFIG_DIR/skills" && pwd -P)/**)"; }
+settings_allows() {
+  jq -e --arg rule "$1" '.permissions.allow | index($rule) != null' "$CLAUDE_CONFIG_DIR/settings.json" > /dev/null \
+    || { cat "$CLAUDE_CONFIG_DIR/settings.json"; fail "settings.json does not allow: $1"; }
+}
+must_exit_2() {
+  local code=0
+  install_from "$@" || code=$?
+  [ "$code" -eq 2 ] || { cat "$TMP/out"; fail "install.sh $* must exit 2, exited $code"; }
+}
+
+I23() { # --user installs the five folders into the user's skills folder, beside other skills
+  use_config cfg23
+  mkdir -p "$TMP/cfg23/skills/other"
+  echo "other skill" > "$TMP/cfg23/skills/other/SKILL.md"
+  must_install current --user
+  same_as_source current "$TMP/cfg23/skills"
+  [ "$(cat "$TMP/cfg23/skills/other/SKILL.md")" = "other skill" ] || fail "--user changed another skill"
+  [ "$(ls "$TMP/cfg23/skills" | tr '\n' ' ')" = "implement-change maintain-context other plan-change review-change verify-change " ] \
+    || fail "--user wrote something else into the skills folder: $(ls "$TMP/cfg23/skills")"
+  out_has "$TMP/cfg23/skills"
+}
+
+I24() { # --user refuses a downgrade unless told
+  use_config cfg24
+  must_install current --user
+  sed -i.bak "s/^  version: .*/  version: $NEWER_VERSION/" "$TMP/cfg24/skills/plan-change/SKILL.md"
+  rm "$TMP/cfg24/skills/plan-change/SKILL.md.bak"
+  must_refuse current --user
+  out_has "downgrade"
+  out_has "--allow-downgrade"
+  grep -qx "  version: $NEWER_VERSION" "$TMP/cfg24/skills/plan-change/SKILL.md" || fail "a refused run replaced the newer skill"
+  must_install current --user --allow-downgrade
+  same_as_source current "$TMP/cfg24/skills"
+}
+
+I25() { # --user creates settings.json with the rule that lets a skill read its own files
+  use_config cfg25
+  must_install current --user
+  [ -f "$TMP/cfg25/settings.json" ] || fail "--user did not create settings.json"
+  settings_allows "$(read_rule)"
+  out_has "$(read_rule)"
+}
+
+I26() { # --user adds the rule to an existing settings.json, keeps every other entry, and does it once
+  use_config cfg26
+  mkdir -p "$TMP/cfg26"
+  echo '{"model":"m","env":{"A":"1"},"permissions":{"allow":["Bash(ls:*)"],"deny":["Read(./.env)"]}}' > "$TMP/cfg26/settings.json"
+  must_install current --user
+  settings_allows "$(read_rule)"
+  settings_allows "Bash(ls:*)"
+  jq -e '.model == "m" and .env.A == "1" and .permissions.deny == ["Read(./.env)"] and (.permissions.allow | length) == 2' \
+    "$TMP/cfg26/settings.json" > /dev/null || { cat "$TMP/cfg26/settings.json"; fail "--user changed another settings entry"; }
+  cp "$TMP/cfg26/settings.json" "$TMP/cfg26-before.json"
+  must_install current --user
+  cmp -s "$TMP/cfg26/settings.json" "$TMP/cfg26-before.json" || fail "a second --user run changed settings.json"
+}
+
+I27() { # without jq, --user installs the skills, leaves settings.json alone and says what to add
+  local bin="$TMP/no-jq-bin" dir cmd dirs
+  mkdir -p "$bin"
+  IFS=: read -r -a dirs <<< "$PATH"
+  for dir in "${dirs[@]}"; do
+    for cmd in "$dir"/*; do
+      [ -x "$cmd" ] && [ "$(basename "$cmd")" != jq ] && [ ! -e "$bin/$(basename "$cmd")" ] || continue
+      ln -s "$cmd" "$bin/$(basename "$cmd")"
+    done
+  done
+  use_config cfg27
+  mkdir -p "$TMP/cfg27"
+  echo '{"model":"m"}' > "$TMP/cfg27/settings.json"
+  cp "$TMP/cfg27/settings.json" "$TMP/cfg27-before.json"
+  PATH="$bin" must_install current --user
+  same_as_source current "$TMP/cfg27/skills"
+  cmp -s "$TMP/cfg27/settings.json" "$TMP/cfg27-before.json" || fail "--user without jq changed settings.json"
+  out_has "$(read_rule)"
+  out_has "$TMP/cfg27/settings.json"
+}
+
+I28() { # --user takes no target or repo option, and refuses a settings.json it cannot read before copying
+  use_config cfg28
+  must_exit_2 current --user "$TMP/somewhere"
+  must_exit_2 current --user --dir tools/skills
+  must_exit_2 current --user --move
+  must_exit_2 current --user --add-ignores
+  [ ! -e "$TMP/cfg28" ] || fail "a refused --user run wrote something"
+  mkdir -p "$TMP/cfg28"
+  echo '{not json' > "$TMP/cfg28/settings.json"
+  must_refuse current --user
+  out_has "$TMP/cfg28/settings.json"
+  [ ! -e "$TMP/cfg28/skills" ] || fail "--user copied skills before refusing an unreadable settings.json"
+  [ "$(cat "$TMP/cfg28/settings.json")" = '{not json' ] || fail "--user changed an unreadable settings.json"
+}
+
 new_source current
 new_source old "$OLD_VERSION"
 echo "removed upstream" > "$TMP/old/plugins/core/skills/plan-change/removed-upstream.md"
@@ -459,7 +556,7 @@ echo "old text" >> "$TMP/old/plugins/core/skills/plan-change/SKILL.md"
 commit_all "$TMP/old" "older content"
 new_source newer "$NEWER_VERSION"
 
-CASES="${*:-I1 I2 I3 I4 I5 I6 I7 I8 I9 I10 I11 I12 I13 I14 I15 I16 I17 I18 I19 I20 I21 I22}"
+CASES="${*:-I1 I2 I3 I4 I5 I6 I7 I8 I9 I10 I11 I12 I13 I14 I15 I16 I17 I18 I19 I20 I21 I22 I23 I24 I25 I26 I27 I28}"
 for case in $CASES; do
   "$case"
 done

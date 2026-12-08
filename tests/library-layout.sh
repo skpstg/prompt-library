@@ -138,6 +138,16 @@ for start in "- Never assume" "- Ask with your" "- Ask first, decide little" "- 
     if [ -z "$first" ]; then first="$text"; else [ "$text" = "$first" ] || fail "$skill differs on the shared rule: $start"; fi
   done
 done
+# Every skill writes at the git root, found the same way in each, and stops outside a git repo.
+first=""
+for skill in "$SKILLS"/*/SKILL.md; do
+  text=$(grep -F -- "- Repo root:" "$skill" | head -1 || true)
+  [ -n "$text" ] || fail "$skill lacks the rule: Repo root"
+  for part in "\`git rev-parse --show-toplevel\`" "Outside a git repo, stop and ask" "suggest starting the session at the repo root"; do
+    grep -qF -- "$part" <<< "$text" || fail "$skill Repo root rule does not contain: $part"
+  done
+  if [ -z "$first" ]; then first="$text"; else [ "$text" = "$first" ] || fail "$skill differs on the rule: Repo root"; fi
+done
 # #28: README says plan-change proposes a size.
 grep -qF "proposes a quick or full size" "$ROOT/README.md" || fail "README.md does not say plan-change proposes a quick or full size"
 echo PASS

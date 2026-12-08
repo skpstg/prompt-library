@@ -8,14 +8,16 @@
 | Skill — task know-how, a slash command, a generator or a playbook | `plugins/<pack>/skills/<name>/SKILL.md` | `templates/skill/SKILL.md` |
 
 `instructions/base/general.md` stays under 1,450 tokens (`tests/general-md.sh`), which leaves at least 550 tokens of the
-2,000-token AGENTS.md budget for the repo's own facts.
+2,000-token AGENTS.md budget for the repo's own facts. `plugins/core/skills/maintain-context/general.md` is a byte
+copy of it, so maintain-context writes the shared rules block from its own folder: change both together
+(`tests/shared-rules.sh`).
 
 Packs are grouped by audience. `core` is for everyone. To add a pack (e.g. `frontend`), create
 `plugins/<pack>/.claude-plugin/plugin.json` and add an entry to `.claude-plugin/marketplace.json`.
 The entry `name` and the `plugin.json` `name` must match.
 
-`install.sh` at the repo root copies the `core` skills into another repo, where they are committed; its cases are in
-`tests/install-skills.sh`.
+`install.sh` at the repo root copies the `core` skills into another repo, where they are committed, or with `--user`
+into the user's Claude Code skills folder; its cases are in `tests/install-skills.sh`.
 
 Write slash commands as skills with `disable-model-invocation: true`, not as `.claude/commands/` or
 `.prompt.md` files: the library ships skills only.
@@ -67,7 +69,8 @@ date of that pull request.
 
 1. `DISABLE_AUTOUPDATER=1 bash .github/scripts/check.sh` passes.
 2. Run the install and update check: `install.sh` into a scratch git repo, fresh and over the previous release, and
-   the Claude Code plugin install and update in a separate configuration (`CLAUDE_CONFIG_DIR`), never your own.
+   the Claude Code plugin install and update in a separate configuration (`CLAUDE_CONFIG_DIR`), never your own, and
+   `bash install.sh --user` fresh and over the previous release in a throwaway `CLAUDE_CONFIG_DIR`.
 3. Bump the version in the places above, in the release pull request.
 4. Merge the pull request.
 5. The maintainer gives an explicit go.
