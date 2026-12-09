@@ -36,6 +36,8 @@ tokens=$(( $(wc -c < "$AGENTS") / 4 ))
 
 [ -f "$CONTEXT/README.md" ] || fail "ai-workspace/context/README.md missing"
 grep -qF "ai-workspace/context/README.md" "$AGENTS" || fail "AGENTS.md does not point to ai-workspace/context/README.md"
+grep -F '| Instructions |' "$CONTEXT/README.md" | grep -qF "Written into a repo's \`AGENTS.md\` by maintain-context" \
+  || fail "ai-workspace/context/README.md Instructions row does not say maintain-context writes the shared rules block"
 
 # Every doc is in the index, and every relative link and backticked repo path resolves.
 # A backticked token counts as a path when it has a slash and no spaces; <placeholders> and URLs are skipped.

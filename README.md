@@ -6,15 +6,37 @@ Prompts for Claude Code: always-on instructions and skills.
 |---|---|---|
 | `instructions/` | AGENTS.md content | Claude Code |
 | `plugins/<pack>/skills/` | Skills (`SKILL.md`), including slash commands | Claude Code |
-| `install.sh` | Installs or updates the `core` skills in another repo | Any agent |
+| `install.sh` | Installs or updates the `core` skills in another repo, or for your user | Any agent |
 | `templates/` | Starting files for new prompts | Contributors |
 
 ## Use it
 
-**Instructions** — copy into your repo's `AGENTS.md`. If the repo also has a `CLAUDE.md`, put
-`@AGENTS.md` on its first line so Claude Code reads both.
+**Instructions** — the maintain-context skill writes `instructions/base/general.md` into your repo's `AGENTS.md` as
+the shared rules block, between versioned markers, and refreshes it only when your skills are newer. Writing the block changes nothing outside the markers;
+there the skill adds only what its guide lists, such as the pointer to `ai-workspace/context/`, and moves or removes
+your text only with your approval. If the repo also has a `CLAUDE.md`, put `@AGENTS.md` on its
+first line so Claude Code reads both. The block takes about 1,450 of the 2,000-token budget maintain-context keeps
+for `AGENTS.md`, so in a long `AGENTS.md` it proposes moving repo detail into `ai-workspace/context/`.
 
-**Skills** — install the `core` skills into your repo, where you commit them.
+**Skills for every repo on your machine** — from a checkout of this repository at the version you want:
+
+```bash
+bash install.sh --user
+```
+
+It copies the five `core` skills into `${CLAUDE_CONFIG_DIR:-~/.claude}/skills/` and adds to `permissions.allow` in
+`settings.json` beside it the rule `Read(//<that skills folder>/**)`, so a skill can read its own files from any repo
+(when the folder is reached through a symlink, one rule for the linked path and one for the real path).
+It creates `settings.json` when missing; it merges into an existing one with `jq`, keeping every entry (`jq` rewrites
+the file's formatting); without `jq` it prints the rule to add by hand. It refuses to replace a newer skill unless
+`--allow-downgrade` is given. Before it replaces a skill that differs from the version it installs (your edits, or
+an older version), it copies it to `skills-backup/<time>/` beside the skills folder and says so; `skills-backup/` can be deleted once
+you have checked it. A skill installed
+for your user wins over a committed copy with the same name. Other agents: copy the five folders into your agent's
+user skills folder; the read rule is for Claude Code only. Cloud sessions do not read your user skills folder: commit
+the skills into the repo instead.
+
+**Skills in a repo** — install the `core` skills into your repo, where you commit them.
 The release is the `core` pack, for internal use; `ai-dlc` is not part of the release.
 You need bash and git, and a checkout of this repository at the version you want. From that checkout:
 
@@ -64,6 +86,8 @@ claude plugin update core@prompt-library
 - The `.claude/skills` link to `.agents/skills` is not documented by Claude Code. It was checked on Claude Code
   2.1.330 on macOS and is not verified on Windows. Where it does not work, install into a real folder from the start:
   `--dir .claude/skills`.
+- `install.sh --user` and its read rule were checked with headless Claude Code runs on macOS, not in an interactive
+  session or on Windows.
 - Pipeline files and linters configured in code are not edited: exclude the installed folders there by hand.
 - The version changes once per release, so a plugin installed between releases
   can hold newer content under an old version number, and a plugin update arrives only when the version changes.
@@ -72,7 +96,9 @@ claude plugin update core@prompt-library
 
 ## Where the skills write
 
-Everything goes under `ai-workspace/` in your repo, so it never mixes with docs other tools generate:
+Everything goes under `ai-workspace/` in your repo, so it never mixes with docs other tools generate. The skills find
+the repo with `git rev-parse --show-toplevel` and write `AGENTS.md` and `ai-workspace/` there, even when the session
+starts in a package or subfolder; outside a git repo they stop and ask.
 
 ```
 ai-workspace/

@@ -9,7 +9,7 @@ Find all: `grep -nE '^- (Never assume|Ask with your|Ask first, decide little|Kee
 Checked by: `tests/library-layout.sh` (the essentials loop and the identical-bullets loop).
 
 ## Files copied into several skills
-Rule: a file two skills need is an identical copy in each; only these two files are copied (`CONTRIBUTING.md` "Where things go").
+Rule: a file two skills need is an identical copy in each; only these two files are copied (`CONTRIBUTING.md` "Where things go"). Separately, `plugins/core/skills/maintain-context/general.md` is a copy of `instructions/base/general.md` (see "Shared rules block in AGENTS.md").
 Lives in:
 - `plugins/core/skills/implement-change/code-rules.md`, `plugins/core/skills/review-change/code-rules.md`
 - `plugins/core/skills/implement-change/completion-evidence.md`, `plugins/core/skills/verify-change/completion-evidence.md`, `plugins/core/skills/review-change/completion-evidence.md`
@@ -30,10 +30,16 @@ Find all: `grep -rlE 'can run here|user-run|environments\.md' README.md plugins/
 Checked by: `tests/shared-rules.sh` (the three-skill bullet loop and the completion-evidence loop); `tests/verify-change-skill.sh`, `tests/plan-change-skill.sh`, `tests/implement-change-skill.sh`, `tests/maintain-context-skill.sh` (#29 lines); `tests/review-change-skill.sh` (#40 lines).
 
 ## Required AGENTS.md rules
-Rule: the four rules maintain-context adds to a repo's `AGENTS.md` use the same words everywhere.
-Lives in: `instructions/base/general.md` §1 "Never assume", §6 "Presentation", §8 "Documentation"; `plugins/core/skills/maintain-context/agents-md.md` "Required rules"; this repo's `AGENTS.md`.
+Rule: the four required rules use the same words everywhere; a repo gets them inside the shared rules block.
+Lives in: `instructions/base/general.md` §1 "Never assume", §6 "Presentation", §8 "Documentation"; its copy `plugins/core/skills/maintain-context/general.md`; this repo's `AGENTS.md`.
 Find all: `grep -rlF 'Update context in same session' --include=*.md --exclude-dir=ai-workspace .`
-Checked by: `tests/shared-rules.sh` (general.md and agents-md.md); `tests/context-docs.sh` (`AGENTS.md`); `tests/maintain-context-skill.sh`.
+Checked by: `tests/shared-rules.sh` (general.md and its copy); `tests/context-docs.sh` (`AGENTS.md`); `tests/maintain-context-skill.sh`.
+
+## Shared rules block in AGENTS.md
+Rule: maintain-context writes its `general.md` into a repo's `AGENTS.md` between `<!-- prompt-library core <version>: start -->` and `<!-- prompt-library core: end -->`, `<version>` being its `metadata.version`; it changes nothing outside the markers, replaces an older block, leaves a newer one, and asks on a same-version difference; rules outside the markers that repeat a block rule word for word are listed and removed only on the user's approval.
+Lives in: `plugins/core/skills/maintain-context/agents-md.md` "Shared rules block"; `plugins/core/skills/maintain-context/general.md` (a byte copy of `instructions/base/general.md`); `plugins/core/skills/maintain-context/SKILL.md` step 5; `README.md` "Use it"; `CONTRIBUTING.md` "Where things go".
+Find all: `grep -rlF 'prompt-library core' plugins README.md CONTRIBUTING.md tests`
+Checked by: `tests/shared-rules.sh` (`cmp` of the copy); `tests/maintain-context-skill.sh` (markers and version rules); `tests/release-metadata.sh` (no literal version in the markers).
 
 ## AGENTS.md token budget
 Rule: a repo's `AGENTS.md` stays under one token budget, estimated as characters / 4, and holds no history.
@@ -55,9 +61,9 @@ Checked by: `tests/general-md.sh` (size and one phrase per rule); `tests/library
 
 ## ai-workspace/ layout
 Rule: skills write under `ai-workspace/`; one change folder per change, `<TICKET>-<slug>` or `<slug>`, never a date.
-Lives in: `instructions/base/general.md` §9 "Workspace"; `README.md` "Where the skills write"; each `plugins/core/skills/*/SKILL.md` "## Rules" (Change folder bullet).
+Lives in: `instructions/base/general.md` §9 "Workspace"; `README.md` "Where the skills write"; each `plugins/core/skills/*/SKILL.md` "## Rules" (Change folder and Repo root bullets: the git root from `git rev-parse --show-toplevel`; outside git, stop and ask).
 Find all: `grep -rlF 'ai-workspace/' README.md instructions plugins/core/skills`
-Checked by: `tests/library-layout.sh` (general.md texts, README names `ai-workspace/`, "Match the ticket ID first" in each skill).
+Checked by: `tests/library-layout.sh` (general.md texts, README names `ai-workspace/`, "Match the ticket ID first" and one identical Repo root bullet in each skill).
 
 ## Core skill list
 Rule: the core pack holds exactly the five lifecycle skills.
@@ -84,10 +90,10 @@ Find all: `grep -rnE '"(name|source|description|version)"' .claude-plugin plugin
 Checked by: `tests/release-metadata.sh` (it reads the files line by line: keep one key per line, two-space indent in `plugin.json`).
 
 ## Installed layout
-Rule: `install.sh` puts the five core skills in a target repo's ".agents/skills/" folder, links ".claude/skills" to "../.agents/skills", and writes `prompt-library.version` (pack, version, commit) there; a real ".claude/skills" folder is used in place; `--dir`, `--move`, `--add-ignores` and `--allow-downgrade` change that. It never commits. It refuses a target that is not the top of its repo, an install folder or any file in it that git ignores, uncommitted changes there, and a newer or unreadable stamp; an ignore-file line counts when it is the folder or a parent of it.
+Rule: `install.sh` puts the five core skills in a target repo's ".agents/skills/" folder, links ".claude/skills" to "../.agents/skills", and writes `prompt-library.version` (pack, version, commit) there; a real ".claude/skills" folder is used in place; `--dir`, `--move`, `--add-ignores` and `--allow-downgrade` change that. It never commits. It refuses a target that is not the top of its repo, an install folder or any file in it that git ignores, uncommitted changes there, and a newer or unreadable stamp; an ignore-file line counts when it is the folder or a parent of it. `--user` instead replaces the five folders in `${CLAUDE_CONFIG_DIR:-~/.claude}/skills` (no stamp, no link; a newer `metadata.version` is refused; a folder that differs from the source is first copied to a new `skills-backup/<UTC time>/` beside it; a config path, or the real skills path, holding a control character is refused before anything is copied) and adds `Read(//<real skills path>/**)`, plus the linked path when the skills folder is reached through a symlink, to `permissions.allow` in `settings.json` there (created, merged with `jq`, or printed without `jq`); it takes no target or repo option.
 Lives in: `install.sh` (the constants at the top, `usage`); `README.md` "Use it" and "What is released, and its limits"; `CONTRIBUTING.md` "Where things go" and "Releases"; `tests/install-skills.sh` (`STAMP`, the path patterns, the output phrases); `tests/release-metadata.sh` (README phrases); for this repo's own copy, `.github/workflows/checks.yml` (`paths-ignore`) and `tests/ci-checks.sh` (the same two paths).
 Find all: `grep -rlE '\.agents/skills|prompt-library\.version|add-ignores|allow-downgrade' install.sh README.md CONTRIBUTING.md tests .github`
-Checked by: `tests/install-skills.sh` (cases I1-I22, against scratch git repos); `tests/ci-checks.sh` (the workflow's `paths-ignore`); that Claude Code reads the link has no test: check it by hand in a fresh clone (`ai-workspace/changes/8-internal-release/verification.md` H1).
+Checked by: `tests/install-skills.sh` (cases I1-I22 against scratch git repos, I23-I32 against a scratch `CLAUDE_CONFIG_DIR`); `tests/ci-checks.sh` (the workflow's `paths-ignore`); that Claude Code reads the link has no test: check it by hand in a fresh clone (`ai-workspace/changes/8-internal-release/verification.md` H1).
 
 ## Pinned CI tool versions
 Rule: local checks use the versions CI uses: Node, Python, Claude Code and OpenSpec.

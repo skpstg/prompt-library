@@ -6,7 +6,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SKILLS="$ROOT/plugins/core/skills"
 GENERAL="$ROOT/instructions/base/general.md"
-GUIDE="$SKILLS/maintain-context/agents-md.md"
+COPY="$SKILLS/maintain-context/general.md"
 
 fail() { echo "FAIL: $1"; exit 1; }
 has() { [ -f "$1" ] && grep -qF -- "$2" "$1" || fail "$1 does not contain: $2"; }
@@ -21,12 +21,16 @@ for skill in plan-change implement-change verify-change review-change maintain-c
   has "$SKILLS/$skill/SKILL.md" "Keep responses minimal and every file you write human-readable"
 done
 
+# maintain-context carries general.md in its own folder, so it works installed alone at user level.
+[ -f "$COPY" ] || fail "maintain-context has no copy of general.md"
+cmp -s "$GENERAL" "$COPY" || fail "$COPY differs from $GENERAL"
+
 # The rules maintain-context puts into a new AGENTS.md are the same words as general.md's.
 for rule in "Minimal responses — Fewest words needed. No fluff." \
             "Update context in same session as code changes." \
             "Never assume — If unsure, ask. Decide only what the approved plan or existing codebase conventions settle; ask about everything else." \
             "Human-readable artifacts — All generated files (code, docs, reports, plans, handoffs) must be clear, well-structured, and comprehensible to humans. No machine-optimized or opaque formats."; do
-  has "$GUIDE" "$rule"
+  has "$COPY" "$rule"
   has "$GENERAL" "$rule"
 done
 

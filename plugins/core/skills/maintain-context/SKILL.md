@@ -26,6 +26,7 @@ metadata:
 - Ask with your ask-the-user tool (`AskUserQuestion` in Claude Code) and wait for the answer; list every option you found, mark the one you recommend and say why. A subagent cannot ask: it returns a Question block (the question, the options with their evidence, its recommendation) and stops.
 - Ask first, decide little: decide only what the approved plan or an existing codebase convention settles; ask about everything else, even when there is only one option. That covers requirements, scope and what "done" means, which behaviour changes, which approach, anything others rely on (an API, a schema, a config key), a new dependency or a deletion, shared or production state, and anything that leaves this session (a commit, push, pull request or message). Plan approval never covers that last one. Name the plan line or file you followed.
 - Keep responses minimal and every file you write human-readable (AGENTS.md has the full rules).
+- Repo root: `AGENTS.md` and `ai-workspace/` live at the git root, found with `git rev-parse --show-toplevel`, even when the session starts in a package or subfolder. Outside a git repo, stop and ask. If you may not write at the root, say so and suggest starting the session at the repo root.
 - Change folder: `ai-workspace/changes/<TICKET>-<slug>/`, or `<slug>` when there is no ticket, never a date. Find it by listing `ai-workspace/changes/`. Match the ticket ID first, then the slug; ask which if several fit. This skill never creates it.
 - Write only under `ai-workspace/context/`, in the [structure](structure.md); the change folder's plan status; `AGENTS.md`; `CLAUDE.md`; and the path-blocking settings in step 5, as [agents-md.md](agents-md.md) says. Create a file when you have a verified fact for it and no existing file is its home.
 - Do not commit.
@@ -60,7 +61,7 @@ metadata:
 4. **Write.** Create or edit files in the structure, as the fact needs: a new file or an existing one.
    Change the existing sentence instead of adding a new one.
 5. **AGENTS.md and harness files.** Follow [agents-md.md](agents-md.md): create `AGENTS.md` when it
-   is missing, add any missing shared rule, add to it or edit its facts only when an every-session
+   is missing, write or refresh the shared rules block, add to it or edit its facts only when an every-session
    fact changed (a command, a rule, a pointer) and never add history, keep it within the token budget (slim it as
    agents-md.md "Size" says when it is over), make sure `CLAUDE.md` imports it with `@AGENTS.md` if
    the repo has one, and, once the user approves the list, write the path-blocking settings for Claude Code and OpenCode.

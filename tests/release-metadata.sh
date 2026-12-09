@@ -110,6 +110,24 @@ has "$README" "linters configured in code"
 has "$README" "can hold newer content under an old version number"
 has "$README" "No licence"
 has "$README" "not released until it is tagged"
+# The user-level route: one install command, and the shared rules arrive in AGENTS.md through maintain-context.
+use_it() { awk '/^## Use it$/ {on=1; next} /^## / {on=0} on' "$README"; }
+use_it | grep -qF "bash install.sh --user" || fail "README.md \"## Use it\" does not name: bash install.sh --user"
+use_it | grep -qF "shared rules block" || fail "README.md \"## Use it\" does not name the shared rules block"
+use_it | tr '\n' ' ' | grep -qF "about 1,450 of the 2,000-token budget" \
+  || fail "README.md \"## Use it\" does not say the block's share of the AGENTS.md token budget"
+use_it | tr '\n' ' ' | grep -qF "Writing the block changes nothing outside the markers" \
+  || fail "README.md \"## Use it\" does not say writing the block changes nothing outside the markers"
+use_it | tr '\n' ' ' | grep -qF "\`skills-backup/\` can be deleted once you have checked it" \
+  || fail "README.md \"## Use it\" does not say skills-backup/ can be deleted"
+! grep -qF "copy into your repo's \`AGENTS.md\`" "$README" || fail "README.md still says to copy general.md by hand"
+policy_has "bash install.sh --user"
+policy_has "a throwaway \`CLAUDE_CONFIG_DIR\`"
+has "$CONTRIBUTING" "\`plugins/core/skills/maintain-context/general.md\`"
+# The block markers carry the release version as a placeholder, never a literal number.
+AGENTS_GUIDE="$SKILLS/maintain-context/agents-md.md"
+has "$AGENTS_GUIDE" "<!-- prompt-library core <version>: start -->"
+! grep -qE 'prompt-library core [0-9]+\.[0-9]+\.[0-9]+: start' "$AGENTS_GUIDE" || fail "agents-md.md markers carry a literal version"
 for text in "adoption-ready" "production-ready" "stable release"; do
   ! grep -qiF -- "$text" "$README" || fail "README.md overstates the release: $text"
 done

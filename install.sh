@@ -2,6 +2,9 @@
 # Installs or updates the core skills of this checkout in a target git repo, where you then commit them (#8).
 # Needs bash and git only. It never commits, never stages and never touches anything but the skills folder,
 # its version stamp, the .claude/skills link and (with --add-ignores) existing ignore files.
+# With --user it installs them in the user's Claude Code skills folder instead, and adds the settings rule that lets
+# a skill read its own files there (jq merges it into an existing settings.json; without jq it prints the rule). A
+# user-level skill that differs from the source is copied to skills-backup/ beside the skills folder before it is replaced.
 # Policy and layout: CONTRIBUTING.md "Releases" and README.md "Use it".
 set -euo pipefail
 
@@ -17,16 +20,19 @@ PIPELINE_FILES="bitbucket-pipelines.yml .gitlab-ci.yml Jenkinsfile"
 PIPELINE_FOLDER=".github/workflows"
 DIR_RULE="--dir must be a folder inside the target, given relative to it"
 VERSION_SHAPE='^[0-9]+\.[0-9]+\.[0-9]+$'
+USER_SETTINGS="settings.json"
 
 TARGET=""
 CUSTOM_DIR=""
 MOVE=false
 ADD_IGNORES=false
 ALLOW_DOWNGRADE=false
+USER_MODE=false
 
 usage() {
   cat <<USAGE
 Usage: bash install.sh <target-repo> [--dir <folder>] [--move] [--add-ignores] [--allow-downgrade]
+       bash install.sh --user [--allow-downgrade]
 
 Installs or updates the $PACK skills of this checkout in <target-repo>, the top folder of a git repository that
 does not ignore the installed folders or files. Review and commit there.
@@ -34,6 +40,8 @@ does not ignore the installed folders or files. Review and commit there.
   --move              move every skill in a real $CLAUDE_SKILLS folder to $AGENTS_SKILLS and link it
   --add-ignores       append the installed folders to the line-based ignore files that exist
   --allow-downgrade   install even when the target holds a newer version
+  --user              install in your Claude Code skills folder (\${CLAUDE_CONFIG_DIR:-~/.claude}/skills) for every
+                      repo, and allow the skills to read their own files in its $USER_SETTINGS
 USAGE
 }
 
@@ -49,11 +57,18 @@ parse_args() {
       --move) MOVE=true ;;
       --add-ignores) ADD_IGNORES=true ;;
       --allow-downgrade) ALLOW_DOWNGRADE=true ;;
+      --user) USER_MODE=true ;;
+      -h|--help) usage; exit 0 ;;
       -*) refuse_usage "unknown option $1" ;;
       *) [ -z "$TARGET" ] || refuse_usage "more than one target given"; TARGET="$1" ;;
     esac
     shift
   done
+  if [ "$USER_MODE" = true ]; then
+    [ -z "$TARGET" ] && [ -z "$CUSTOM_DIR" ] && [ "$MOVE" = false ] && [ "$ADD_IGNORES" = false ] \
+      || refuse_usage "--user takes no target, --dir, --move or --add-ignores"
+    return
+  fi
   [ -n "$TARGET" ] || refuse_usage "no target repository given"
   [ -z "$CUSTOM_DIR" ] || [ "$MOVE" = false ] || refuse_usage "--dir and --move cannot be used together"
   case "$CUSTOM_DIR" in
@@ -97,7 +112,7 @@ check_source() {
   git -C "$SOURCE" rev-parse HEAD >/dev/null 2>&1 \
     || refuse "$SOURCE is not a git checkout: the version stamp needs its commit"
   [ -z "$(git -C "$SOURCE" status --porcelain -- "$PACK_DIR")" ] \
-    || refuse "$SOURCE/$PACK_DIR has uncommitted changes: commit or discard them, so the stamp names what is installed"
+    || refuse "$SOURCE/$PACK_DIR has uncommitted changes: commit or discard them, so the version and commit reported name what is installed"
 }
 
 check_target() {
@@ -340,8 +355,136 @@ explain_pipelines() {
   echo "Linters configured in code (for example eslint.config.js) are not detected: exclude the folders there by hand."
 }
 
+# User mode: the Claude Code configuration folder and the metadata.version of an installed SKILL.md.
+config_folder() { echo "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"; }
+skill_version() { sed -n 's/^  version: //p' "$1" | head -n 1; }
+
+# At user level the installed version is each skill's own metadata.version: no stamp sits among the user's skills.
+check_user_no_downgrade() {
+  local skills="$1" name installed
+  [ "$ALLOW_DOWNGRADE" = false ] || return 0
+  for name in $(skill_names); do
+    [ -f "$skills/$name/SKILL.md" ] || continue
+    installed="$(skill_version "$skills/$name/SKILL.md")"
+    [[ "$installed" =~ $VERSION_SHAPE ]] \
+      || refuse "$skills/$name/SKILL.md says version '$installed', which is not <number>.<number>.<number>, so it cannot be compared: use --allow-downgrade to install over it"
+    ! is_older "$(source_version)" "$installed" \
+      || refuse "$skills/$name holds $PACK $installed, newer than $(source_version): this would be a downgrade. Use --allow-downgrade to do it anyway"
+  done
+}
+
+# An installed skill holds no record of what was installed, so an edit cannot be told from an older version: a folder
+# that differs from the source is copied aside, outside the skills folder so it is never loaded, before it is replaced.
+backup_changed_skills() {
+  local config="$1" backup="" name
+  for name in $(skill_names); do
+    [ -d "$config/skills/$name" ] || continue
+    ! diff -r "$SOURCE/$PACK_DIR/skills/$name" "$config/skills/$name" > /dev/null || continue
+    [ -n "$backup" ] || backup="$(new_backup_folder "$config")"
+    cp -R "$config/skills/$name" "$backup/$name"
+    echo "Copied $config/skills/$name to $backup/$name before replacing it, as it differs from this version."
+  done
+}
+
+# A new folder per run, named by its UTC time: a second run in the same second gets a numbered one beside it.
+new_backup_folder() {
+  local base folder n=1
+  base="$1/skills-backup/$(date -u +%Y%m%dT%H%M%SZ)"
+  folder="$base"
+  while [ -e "$folder" ]; do n=$((n + 1)); folder="$base-$n"; done
+  mkdir -p "$folder"
+  echo "$folder"
+}
+
+# The real path a folder has, or will have once created: its nearest existing parent resolved, then the rest.
+real_path() {
+  local path="$1" rest=""
+  until [ -d "$path" ]; do rest="/$(basename "$path")$rest"; path="$(dirname "$path")"; done
+  echo "$(cd "$path" && pwd -P)$rest"
+}
+
+# The read rules go into settings.json, so a path holding a control character is refused before anything is copied.
+check_no_control_character() {
+  local path
+  for path in "$@"; do
+    [[ "$path" != *[[:cntrl:]]* ]] \
+      || refuse "'$path' holds a control character, such as a tab or a line break: use a config folder whose path has none"
+  done
+}
+
+# A settings.json the merge cannot read is refused before anything is copied. Without jq it is not read at all.
+check_settings() {
+  local settings="$1"
+  [ -f "$settings" ] && command -v jq > /dev/null || return 0
+  jq -e '(.permissions // {} | type == "object") and ((.permissions.allow // []) | type == "array")' "$settings" > /dev/null 2>&1 \
+    || refuse "$settings is not a JSON object whose permissions.allow is a list: correct it first"
+}
+
+settings_allow() {
+  if command -v jq > /dev/null; then
+    jq -e --arg rule "$2" '(.permissions.allow // []) | index($rule) != null' "$1" > /dev/null
+  else
+    grep -qF "$(json_string "$2")" "$1"
+  fi
+}
+
+# A JSON string of a value, its backslashes and double quotes escaped (control characters are refused earlier).
+json_string() {
+  local value="${1//\\/\\\\}"
+  printf '"%s"' "${value//\"/\\\"}"
+}
+
+# A skill reads its own files outside the session folder; Claude Code asks, or denies in a headless run, unless a
+# user-settings rule allows the folder. "//" starts an absolute path in a rule.
+add_read_rules() {
+  local settings="$1" rule allow="" separator=$',\n      '
+  shift
+  if [ -e "$settings" ]; then
+    for rule in "$@"; do add_read_rule "$settings" "$rule"; done
+    return
+  fi
+  for rule in "$@"; do allow="${allow:+$allow$separator}$(json_string "$rule")"; done
+  printf '{\n  "permissions": {\n    "allow": [\n      %s\n    ]\n  }\n}\n' "$allow" > "$settings"
+  echo "Created $settings allowing $*, so the skills can read their own files."
+}
+
+add_read_rule() {
+  local settings="$1" rule="$2" merged
+  if settings_allow "$settings" "$rule"; then echo "$settings already allows $rule."; return; fi
+  if ! command -v jq > /dev/null; then
+    echo "jq was not found, so $settings was not changed. Add \"$rule\" to permissions.allow there, so the skills can read their own files."
+    return
+  fi
+  merged="$(jq --arg rule "$rule" '.permissions.allow = ((.permissions.allow // []) + [$rule])' "$settings")"
+  printf '%s\n' "$merged" > "$settings"
+  echo "Added $rule to permissions.allow in $settings (jq rewrites the file's formatting), so the skills can read their own files."
+}
+
+main_user() {
+  local config skills linked real
+  config="$(config_folder)"
+  skills="$config/skills"
+  check_source
+  check_no_control_character "$config" "$(real_path "$skills")"
+  check_settings "$config/$USER_SETTINGS"
+  check_user_no_downgrade "$skills"
+  backup_changed_skills "$config"
+  TARGET="$config"
+  replace_skills skills
+  echo "$PACK $(source_version) (commit $(source_commit)) installed in $skills: $(skill_names | tr '\n' ' ')"
+  # Claude Code checks the path it reads, the linked one when the folder is reached through a symlink, so both.
+  linked="$(cd "$skills" && pwd -L)"
+  real="$(cd "$skills" && pwd -P)"
+  if [ "$linked" = "$real" ]; then
+    add_read_rules "$config/$USER_SETTINGS" "Read(/$real/**)"
+  else
+    add_read_rules "$config/$USER_SETTINGS" "Read(/$real/**)" "Read(/$linked/**)"
+  fi
+}
+
 main() {
   parse_args "$@"
+  if [ "$USER_MODE" = true ]; then main_user; return; fi
   check_source
   check_target
   resolve_custom_dir

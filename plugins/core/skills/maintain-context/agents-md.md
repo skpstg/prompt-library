@@ -7,7 +7,7 @@ to verify and group them under headings.
 ## What goes in
 
 - The project in one line.
-- The required rules below.
+- The shared rules block below.
 - The exact commands to build, test, lint and type-check.
 - A pointer to `ai-workspace/context/README.md` for everything else.
 - Gotchas a new person would get wrong, and where things live, as paths.
@@ -21,17 +21,33 @@ past work, decision records or evidence. Per-change notes go in the change folde
 in `ai-workspace/context/decisions/`, other detail in a context doc listed in the index; link to
 them, never `@`-import them.
 
-## Required rules
+## Shared rules block
 
-Add each one that is missing, matching by meaning so nothing is duplicated.
+The shared rules are [general.md](general.md), a copy of this library's always-on instructions. Write them into
+`AGENTS.md` between these two markers, after the project line, where `<version>` is the skill's
+`metadata.version`:
 
-- Minimal responses — Fewest words needed. No fluff.
-- Update context in same session as code changes.
-- Never assume — If unsure, ask. Decide only what the approved plan or existing codebase conventions settle; ask about everything else.
-- Human-readable artifacts — All generated files (code, docs, reports, plans, handoffs) must be clear, well-structured, and comprehensible to humans. No machine-optimized or opaque formats.
+```markdown
+<!-- prompt-library core <version>: start -->
+<the text of general.md>
+<!-- prompt-library core: end -->
+```
 
-If an existing rule says "never decide without asking" or contradicts the third rule, show the user
-both and ask which to keep.
+The marker carries a version to compare, not history. Writing or refreshing the block changes nothing outside the
+markers; never move a repo rule inside them. When `AGENTS.md` already has a block, compare its version with the skill's:
+
+- If the skill's version is newer, replace the block with the text of general.md.
+- If the block's version is newer, leave it and tell the user to update their skills.
+- If the versions match but the text differs, show the user the diff and ask: someone edited inside the markers.
+
+If `AGENTS.md` holds general.md's rules without the markers (a hand copy), show the user and replace it with the
+block only after the user approves.
+
+If a rule outside the markers repeats a rule in the block word for word (an earlier version of this skill added
+some), list them to the user and remove them only after the user approves.
+
+If a rule outside the markers says "never decide without asking" or contradicts the block's "Never assume" rule,
+show the user both and ask which to keep.
 
 ## Size
 
@@ -40,9 +56,9 @@ Delete statements the code now contradicts.
 
 When it is over the budget or holds history, list each block to move with its target, show the
 user, and move only what they approve. Move detail into `ai-workspace/context/` docs and leave a
-one-line pointer in its place. Never move a required rule or a rule the repo wrote itself; if the
-rules alone exceed the budget, report the estimate and say so. Delete history that has no home only
-when the user approves.
+one-line pointer in its place. Never move a required rule (the shared rules block, which counts toward the
+budget) or a rule the repo wrote itself; if the rules alone exceed the budget, report the estimate and say
+so. Delete history that has no home only when the user approves.
 
 ## Harness files
 
@@ -50,7 +66,8 @@ when the user approves.
 
 - Claude Code reads `CLAUDE.md`, and reads `AGENTS.md` directly only when no `CLAUDE.md` exists. If
   the repo has a `CLAUDE.md`, make sure it contains `@AGENTS.md`, which expands in place. If it has
-  none, create nothing.
+  none, create nothing. A `CLAUDE.local.md` (personal, usually not committed) also stops Claude Code reading
+  `AGENTS.md` directly: if one exists and no `CLAUDE.md` imports `@AGENTS.md`, warn the user; do not edit it.
 - GitHub Copilot, Copilot CLI, pi, OpenCode, Codex and Antigravity read `AGENTS.md` directly. Create
   no pointer file for them.
 

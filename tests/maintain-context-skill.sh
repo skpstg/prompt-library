@@ -79,11 +79,36 @@ for rule in "Minimal responses — Fewest words needed. No fluff." \
             "Update context in same session as code changes." \
             "Never assume — If unsure, ask. Decide only what the approved plan or existing codebase conventions settle; ask about everything else." \
             "Human-readable artifacts — All generated files (code, docs, reports, plans, handoffs) must be clear, well-structured, and comprehensible to humans. No machine-optimized or opaque formats."; do
-  has "$AGENTS_GUIDE" "$rule"
+  has "$DIR/general.md" "$rule"
 done
 has "$AGENTS_GUIDE" "concrete enough to verify"
 has "$AGENTS_GUIDE" "Move detail"
 has "$AGENTS_GUIDE" "directly only when no"
+# The skill never creates CLAUDE.md: it only points an existing one at AGENTS.md.
+flat_has "$AGENTS_GUIDE" "If it has none, create nothing"
+
+# The shared rules block: maintain-context writes its copy of general.md into AGENTS.md between
+# versioned markers, rewrites only inside them, and lets the newer version win.
+has "$AGENTS_GUIDE" "<!-- prompt-library core <version>: start -->"
+has "$AGENTS_GUIDE" "<!-- prompt-library core: end -->"
+flat_has "$AGENTS_GUIDE" "\`<version>\` is the skill's \`metadata.version\`"
+has "$AGENTS_GUIDE" "(general.md)"
+for link in $(grep -o '](\.\{0,2\}[^)#:<]*\.md)' "$AGENTS_GUIDE" | sed 's/^](//; s/)$//'); do
+  [ -f "$DIR/$link" ] || fail "$AGENTS_GUIDE links to missing $link"
+done
+flat_has "$AGENTS_GUIDE" "Writing or refreshing the block changes nothing outside the markers"
+flat_has "$AGENTS_GUIDE" "never move a repo rule inside them"
+flat_has "$AGENTS_GUIDE" "If the skill's version is newer, replace the block"
+flat_has "$AGENTS_GUIDE" "If the block's version is newer, leave it and tell the user to update their skills"
+flat_has "$AGENTS_GUIDE" "If the versions match but the text differs, show the user the diff and ask"
+flat_has "$AGENTS_GUIDE" "without the markers"
+flat_has "$AGENTS_GUIDE" "replace it with the block only after the user approves"
+# A repo maintained by 1.0.0 holds required rules outside the markers that the block now repeats.
+flat_has "$AGENTS_GUIDE" "outside the markers repeats a rule in the block word for word"
+flat_has "$AGENTS_GUIDE" "remove them only after the user approves"
+has "$AGENTS_GUIDE" "CLAUDE.local.md"
+flat_has "$AGENTS_GUIDE" "stops Claude Code reading \`AGENTS.md\`"
+step_has 5 "shared rules block"
 
 # Path-blocking settings: Claude Code and OpenCode only, built from the repo's .gitignore, approved
 # by the user first; never lockfiles or the agent's credentials folder; other harnesses are listed.
